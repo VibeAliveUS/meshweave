@@ -141,7 +141,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     capabilities:
       "Operational ground gateways that terminate feeder links into terrestrial fiber. The modeled path ends at the highest-elevation live gateway reachable from the serving satellite via laser hops.",
     detail:
-      "Red markers. Each site is a licensed earth station (FCC IBFS and community lists) with large Ka- or E-band dishes that stare at passing Starlink spacecraft and hand traffic to terrestrial fiber. This app does not know live gateway load. The gold/red feeder line is simply the satellite currently highest above a 25° elevation mask. A modeled user path exits the constellation at one of these.",
+      "Green markers. Each site is a licensed earth station (FCC IBFS and community lists) with large Ka- or E-band dishes that stare at passing Starlink spacecraft and hand traffic to terrestrial fiber. This app does not know live gateway load. The gold/red feeder line is simply the satellite currently highest above a 25° elevation mask. A modeled user path exits the constellation at one of these.",
   },
   planned: {
     name: "Planned GW",
@@ -149,7 +149,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     capabilities:
       "Sites from FCC IBFS and community lists that are not confirmed operational. Drawn dimmer; not used as a path exit.",
     detail:
-      "Dim red markers. Filed, reported, or under construction. They are shown for siting context and are never used as the end of a modeled user path.",
+      "Dim green markers. Filed, reported, or under construction. They are shown for siting context and are never used as the end of a modeled user path.",
   },
   isl: {
     name: "Laser mesh",
@@ -165,7 +165,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     capabilities:
       "Straight line from each live gateway to the satellite with the highest elevation above a 25° mask. Not a live traffic map.",
     detail:
-      "Lines from red gateway dots up to a spacecraft. Each operational gateway is paired with the satellite currently highest in its sky (25° mask, Earth-clearing). That is how this globe guesses a landing point for a modeled path after laser hops. It is not a live map of which gateway a given user is actually using.",
+      "Lines from green gateway dots up to a spacecraft. Each operational gateway is paired with the satellite currently highest in its sky (25° mask, Earth-clearing). That is how this globe guesses a landing point for a modeled path after laser hops. It is not a live map of which gateway a given user is actually using.",
   },
 };
 
@@ -183,8 +183,8 @@ export const LAYER_SWATCH: Record<LayerId, string> = {
   polar: "#baadf9",
   raising: "#5eebcf",
   deorbit: "#fb7385",
-  gateway: "#e23b3b",
-  planned: "#a35454",
+  gateway: "#3ee07a",
+  planned: "#1f8a4c",
   isl: "#e0b43a",
   feeder: "#ff7a6a",
 };

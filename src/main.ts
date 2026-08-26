@@ -60,6 +60,7 @@ let lastRoute = 0;
 let dishOn = false;
 let dishTimer: number | null = null;
 let dishLock = -1;
+let lastDishApply = 0;
 let dishFramed = false;
 let phoneGps: { lat: number; lon: number } | null = null;
 let lastDish: DishSample | null = null;
@@ -96,8 +97,8 @@ function applyNow(): void {
   const now = Date.now();
   const xyz = lerpEcef(now);
   globe.setSatellites(xyz, sats, visible);
-  globe.setGateways(gateways, visible);
-  const relink = now - lastLink > 2500 || dirtyLinks;
+  if (!dishOn) globe.setGateways(gateways, visible);
+  const relink = !dishOn && (now - lastLink > 2500 || dirtyLinks);
   if (relink) {
     const isl = visible.isl ? buildIsl(xyz, sats, now, skyOn()) : new Float32Array(0);
     const feeder = visible.feeder
@@ -118,12 +119,21 @@ function applyNow(): void {
     lastLink = now;
     dirtyLinks = false;
   }
-  if (dishOn) applyDishLook(xyz, false);
-  if (users.length && (now - lastRoute > 1000 || relink)) {
+  if (dishOn) {
+    if (dishLock >= 0 && xyz.length >= dishLock * 3 + 3) {
+      globe.updateDishLock(
+        ecefKmToScene(xyz[dishLock * 3], xyz[dishLock * 3 + 1], xyz[dishLock * 3 + 2]),
+      );
+    }
+    if (now - lastDishApply > 200) {
+      applyDishLook(xyz);
+      lastDishApply = now;
+    }
+  } else if (users.length && (now - lastRoute > 1000 || relink)) {
     refreshUserRoutes(xyz, now);
     lastRoute = now;
   }
-  if (selected >= 0) showPick(selected, false);
+  if (!dishOn && selected >= 0) showPick(selected, false);
 }
 
 function addUser(lat: number, lon: number): void {
@@ -146,8 +156,7 @@ function refreshUserRoutes(xyz: Float32Array, now: number): void {
   const routes = routeUsers(users, xyz, sats, gateways, now, skyOn());
   const line: number[] = [];
   for (const r of routes) {
-    if (r.pin.dish && r.line.length >= 6) line.push(...r.line.slice(6));
-    else line.push(...r.line);
+    line.push(...r.line);
   }
   globe.setUserPath(new Float32Array(line));
   const dishRoute = routes.find((r) => r.pin.dish);
@@ -170,15 +179,21 @@ function onDishButton(): void {
     return;
   }
   dishOn = true;
-  dishFramed = false;
   dishLock = -1;
+  lastDishApply = 0;
+  dishFramed = false;
+  selected = -1;
+  globe.setTrail(null);
+  globe.setTracking(true);
+  globe.setLines(new Float32Array(0), new Float32Array(0), false, false);
+  globe.setUserPath(new Float32Array(0));
   hud.setDishArmed(true);
   hud.setStatus("Polling this dish for GPS and look angle…");
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         phoneGps = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-        if (dishOn) applyDishLook(lerpEcef(Date.now()), true);
+        if (dishOn) applyDishLook(lerpEcef(Date.now()));
       },
       () => undefined,
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 },
@@ -197,9 +212,13 @@ function stopDish(): void {
   }
   lastDish = null;
   dishLock = -1;
+  lastDishApply = 0;
+  dishFramed = false;
   users = users.filter((u) => !u.dish);
+  globe.setTracking(false);
   globe.setDishLook(null);
   globe.setUsers(users);
+  dirtyLinks = true;
   if (!users.length) {
     globe.setUserPath(new Float32Array(0));
     hud.setInspect(null);
@@ -215,15 +234,31 @@ async function tickDish(): Promise<void> {
   if (!dishOn) return;
   const sample = await pollDish();
   lastDish = sample;
-  applyDishLook(lerpEcef(Date.now()), !dishFramed);
+  const xyz = lerpEcef(Date.now());
+  if (!applyDishLook(xyz)) return;
+  const lat = lastDish?.lat ?? phoneGps?.lat;
+  const lon = lastDish?.lon ?? phoneGps?.lon;
+  if (lat == null || lon == null) return;
+  users = [
+    {
+      id: DISH_ID,
+      lat,
+      lon,
+      dish: true,
+      label: "This dish",
+      lockedServe: dishLock >= 0 ? dishLock : undefined,
+    },
+    ...users.filter((u) => !u.dish),
+  ];
+  refreshUserRoutes(xyz, Date.now());
 }
 
-function applyDishLook(xyz: Float32Array, frame: boolean): void {
+function applyDishLook(xyz: Float32Array): boolean {
   const lat = lastDish?.lat ?? phoneGps?.lat;
   const lon = lastDish?.lon ?? phoneGps?.lon;
   if (lat == null || lon == null) {
     hud.setStatus(lastDish?.reachable ? "Dish reachable — waiting on GPS" : "Dish not on LAN — enable location, or join Starlink Wi‑Fi");
-    return;
+    return false;
   }
   const origin = dishOrigin(lat, lon, (lastDish?.altKm ?? 0) + 0.012);
   let az = lastDish?.az;
@@ -231,12 +266,16 @@ function applyDishLook(xyz: Float32Array, frame: boolean): void {
   const kind = skyOn();
   let modeledLook = false;
   if (az == null || el == null) {
-    const serve = bestSatOver(origin, xyz, sats, kind);
-    if (serve < 0) return;
-    const p = ecefKmToScene(xyz[serve * 3], xyz[serve * 3 + 1], xyz[serve * 3 + 2]);
-    const ae = azElToScenePoint(lat, lon, p);
-    az = ae.az;
-    el = ae.el;
+    const serve = xyz.length ? bestSatOver(origin, xyz, sats, kind) : -1;
+    if (serve >= 0) {
+      const p = ecefKmToScene(xyz[serve * 3], xyz[serve * 3 + 1], xyz[serve * 3 + 2]);
+      const ae = azElToScenePoint(lat, lon, p);
+      az = ae.az;
+      el = ae.el;
+    } else {
+      az = 0;
+      el = 90;
+    }
     modeledLook = true;
   }
   const dir = lookSceneDir(lat, lon, az, el);
@@ -254,20 +293,9 @@ function applyDishLook(xyz: Float32Array, frame: boolean): void {
     el,
     dir,
     lock: lockPos,
-    frame: frame && !dishFramed,
+    frame: !dishFramed,
   });
-  if (frame && !dishFramed) dishFramed = true;
-
-  const dishPin: UserPin = {
-    id: DISH_ID,
-    lat,
-    lon,
-    dish: true,
-    label: "This dish",
-    lockedServe: dishLock >= 0 ? dishLock : undefined,
-  };
-  users = [dishPin, ...users.filter((u) => !u.dish)];
-  refreshUserRoutes(xyz, Date.now());
+  dishFramed = true;
 
   const src = lastDish?.reachable
     ? lastDish.lat != null
@@ -282,6 +310,7 @@ function applyDishLook(xyz: Float32Array, frame: boolean): void {
   hud.setStatus(
     `${lat.toFixed(3)}°, ${lon.toFixed(3)}° · ${az.toFixed(1)}° az ${el.toFixed(1)}° el · ${lockTxt} · ${src}, ${lookSrc}`,
   );
+  return true;
 }
 
 function showPick(i: number, requestTrail = true): void {

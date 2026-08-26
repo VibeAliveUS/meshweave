@@ -171,7 +171,8 @@ export function routeUsers(
       pts.push(latLonToScene(gw.lat, gw.lon, 18));
     }
     const line: number[] = [];
-    for (let i = 0; i < pts.length - 1; i++) {
+    const start = pin.dish ? 1 : 0;
+    for (let i = start; i < pts.length - 1; i++) {
       line.push(pts[i][0], pts[i][1], pts[i][2], pts[i + 1][0], pts[i + 1][1], pts[i + 1][2]);
     }
     routes.push({ pin, hops, line });

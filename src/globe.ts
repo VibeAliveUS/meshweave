@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { ecefKmToScene, latLonToScene, OBLIQUITY_RAD, sunSceneDir } from "./math";
+import { ecefKmToScene, latLonToScene, sunSceneDir } from "./math";
 import { SKY_COLOR, type Gateway, type LayerId, type SatMeta, type SkyKind } from "./types";
 
 const SKY_SIZE: Record<SkyKind, number> = {
@@ -120,18 +120,12 @@ export class Globe {
   private dishLook: {
     origin: THREE.Vector3;
     dir: THREE.Vector3;
+    boresight: THREE.Vector3;
     beamLen: number;
     lock: THREE.Vector3 | null;
   } | null = null;
-  private fly:
-    | {
-        fromCam: THREE.Vector3;
-        toCam: THREE.Vector3;
-        fromTarget: THREE.Vector3;
-        toTarget: THREE.Vector3;
-        t: number;
-      }
-    | null = null;
+  private tracking = false;
+  private fly: { from: THREE.Vector3; to: THREE.Vector3; t: number } | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({
@@ -146,22 +140,21 @@ export class Globe {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 80);
-    this.camera.position.set(2.55, 0.85, 1.55);
-    // World-up is ecliptic north: Earth's axis sits at 23.4° so seasons read as a lean,
-    // while OrbitControls can still swing over both geographic poles.
-    this.camera.up.set(0, Math.cos(OBLIQUITY_RAD), Math.sin(OBLIQUITY_RAD));
+    this.camera.up.set(0, 1, 0);
+    this.camera.position.set(0.2, 0.45, 1);
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.06;
-    this.controls.enablePan = true;
+    this.controls.dampingFactor = 0.08;
+    this.controls.enablePan = false;
+    this.controls.enableRotate = true;
+    this.controls.enableZoom = true;
+    this.controls.zoomSpeed = 0.9;
     this.controls.screenSpacePanning = false;
-    this.controls.minDistance = 1.18;
-    this.controls.maxDistance = 8;
     this.controls.minPolarAngle = 0;
     this.controls.maxPolarAngle = Math.PI;
-    this.controls.rotateSpeed = 0.45;
-    this.controls.zoomSpeed = 0.85;
+    this.controls.rotateSpeed = 0.55;
+    this.applyZoomLimits(true);
 
     const night = new THREE.TextureLoader().load("/textures/earth-night.jpg");
     night.colorSpace = THREE.SRGBColorSpace;
@@ -325,6 +318,7 @@ export class Globe {
       }),
     );
     this.lookRay.frustumCulled = false;
+    this.lookRay.visible = false;
 
     this.dishPanel = new THREE.Mesh(
       new THREE.CylinderGeometry(0.011, 0.011, 0.0024, 6),
@@ -383,7 +377,7 @@ export class Globe {
     this.packets.frustumCulled = false;
     const pktColor = new THREE.Color();
     for (let i = 0; i < 16; i++) {
-      pktColor.set(i < 8 ? 0xb9f4ff : 0xff5a62);
+      pktColor.set(0xb9f4ff);
       this.packets.setColorAt(i, pktColor);
     }
     if (this.packets.instanceColor) this.packets.instanceColor.needsUpdate = true;
@@ -413,7 +407,7 @@ export class Globe {
 
     this.gwMesh = new THREE.InstancedMesh(
       new THREE.SphereGeometry(0.011, 12, 10),
-      new THREE.MeshBasicMaterial({ color: 0xe23b3b }),
+      new THREE.MeshBasicMaterial({ color: 0x3ee07a }),
       400,
     );
     this.gwMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -426,8 +420,43 @@ export class Globe {
   resize(): void {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    this.camera.aspect = w / h;
+    this.camera.aspect = w / h || 1;
     this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h, false);
+    this.applyZoomLimits(false);
+  }
+
+  /** Full-disk distance for the short viewport edge. */
+  private coverDistance(): number {
+    const vFov = (this.camera.fov * Math.PI) / 180;
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * Math.max(this.camera.aspect, 0.05));
+    return 1.02 / Math.tan(Math.min(vFov, hFov) / 2);
+  }
+
+  private zoomLimits(): { min: number; max: number; cover: number } {
+    const cover = this.coverDistance();
+    return { min: 1.22, max: Math.max(cover * 1.12, 2.2), cover };
+  }
+
+  private applyZoomLimits(resetDistance: boolean): void {
+    const { min, max, cover } = this.zoomLimits();
+    this.controls.target.set(0, 0, 0);
+    this.controls.minDistance = min;
+    this.controls.maxDistance = max;
+    const offset = this.camera.position.clone();
+    if (offset.lengthSq() < 1e-8) offset.set(0.2, 0.45, 1);
+    const d = resetDistance ? cover : THREE.MathUtils.clamp(offset.length(), min, max);
+    offset.setLength(d);
+    this.camera.position.copy(offset);
+    this.controls.update();
+  }
+
+  setTracking(on: boolean): void {
+    if (this.tracking === on) return;
+    this.tracking = on;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, on ? 1.25 : 2));
+    const w = window.innerWidth;
+    const h = window.innerHeight;
     this.renderer.setSize(w, h, false);
   }
 
@@ -479,7 +508,7 @@ export class Globe {
       this.dummy.scale.setScalar(on ? (live ? 1 : 0.75) : 0);
       this.dummy.updateMatrix();
       this.gwMesh.setMatrixAt(i, this.dummy.matrix);
-      color.set(live ? 0xe23b3b : 0x7a3030);
+      color.set(live ? 0x3ee07a : 0x176b3c);
       this.gwMesh.setColorAt(i, color);
     }
     this.gwMesh.instanceMatrix.needsUpdate = true;
@@ -533,43 +562,35 @@ export class Globe {
       this.dishLook = null;
       this.packets.count = 0;
       this.downCone.visible = false;
+      this.fly = null;
+      this.controls.enabled = true;
       return;
     }
     const origin = new THREE.Vector3(...latLonToScene(look.lat, look.lon, look.altKm ?? 0.012));
-    const dir = new THREE.Vector3(look.dir[0], look.dir[1], look.dir[2]).normalize();
+    const boresight = new THREE.Vector3(look.dir[0], look.dir[1], look.dir[2]).normalize();
     const lock = look.lock ? new THREE.Vector3(...look.lock) : null;
+    const dir = this.beamDir(origin, boresight, lock);
     const cloudHit = raySphereForward(origin, dir, CLOUD_R);
-    const beamLen = lock
-      ? Math.max(0.035, lock.distanceTo(origin))
-      : cloudHit;
-    this.dishLook = { origin, dir, beamLen, lock };
+    const beamLen = lock ? Math.max(0.035, lock.distanceTo(origin)) : cloudHit;
+    this.dishLook = { origin, dir, boresight, beamLen, lock };
     this.dishGroup.visible = true;
+    this.lookRay.visible = false;
+    this.downCone.visible = false;
 
     const yAxis = new THREE.Vector3(0, 1, 0);
-    const quat = new THREE.Quaternion().setFromUnitVectors(yAxis, dir);
-    const quatDown = new THREE.Quaternion().setFromUnitVectors(yAxis, dir.clone().negate());
+    const panelQuat = new THREE.Quaternion().setFromUnitVectors(yAxis, boresight);
+    const beamQuat = new THREE.Quaternion().setFromUnitVectors(yAxis, dir);
     this.dishGroup.position.copy(origin);
-    this.dishPanel.quaternion.copy(quat);
-    this.dishPanel.position.copy(dir.clone().multiplyScalar(0.004));
+    this.dishPanel.quaternion.copy(panelQuat);
+    this.dishPanel.position.copy(boresight.clone().multiplyScalar(0.004));
     const up = origin.clone().normalize();
     this.dishStem.position.copy(up.clone().multiplyScalar(-0.006));
     this.dishStem.quaternion.setFromUnitVectors(yAxis, up);
 
     const mid = dir.clone().multiplyScalar(beamLen * 0.5);
     this.lookCone.position.copy(mid);
-    this.lookCone.quaternion.copy(quat);
+    this.lookCone.quaternion.copy(beamQuat);
     this.lookCone.scale.set(1, beamLen, 1);
-
-    this.downCone.visible = !!lock;
-    this.downCone.position.copy(mid);
-    this.downCone.quaternion.copy(quatDown);
-    this.downCone.scale.set(1, beamLen, 1);
-
-    const far = dir.clone().multiplyScalar(beamLen);
-    this.lookRay.geometry.setAttribute(
-      "position",
-      new THREE.BufferAttribute(new Float32Array([0, 0, 0, far.x, far.y, far.z]), 3),
-    );
 
     if (lock) {
       const atSat = lock.clone().sub(origin);
@@ -581,29 +602,55 @@ export class Globe {
       this.lockMark.visible = false;
       this.lockMarkRed.visible = false;
     }
-    this.packets.count = lock ? 16 : 0;
-
-    if (look.frame) this.frameLook(origin, dir, beamLen);
+    this.packets.count = lock ? 8 : 0;
+    if (look.frame) this.frameToDish(origin, dir);
   }
 
-  frameLook(origin: THREE.Vector3, dir: THREE.Vector3, beamLen: number): void {
-    const up = origin.clone().normalize();
-    const side = new THREE.Vector3().crossVectors(up, dir);
-    if (side.lengthSq() < 1e-8) side.set(0, 1, 0);
-    side.normalize();
-    const toCam = origin
-      .clone()
-      .addScaledVector(dir, beamLen * 0.22)
-      .addScaledVector(side, 0.42)
-      .addScaledVector(up, 0.18);
-    const target = origin.clone().addScaledVector(dir, beamLen * 0.45);
+  private beamDir(origin: THREE.Vector3, boresight: THREE.Vector3, lock: THREE.Vector3 | null): THREE.Vector3 {
+    if (!lock) return boresight.clone();
+    const toBird = lock.clone().sub(origin);
+    if (toBird.lengthSq() < 1e-8) return boresight.clone();
+    return toBird.normalize();
+  }
+
+  /** Rotate/zoom about Earth's center so the dish faces the camera. */
+  frameToDish(origin: THREE.Vector3, dir: THREE.Vector3): void {
+    const { min, max } = this.zoomLimits();
+    const toDist = THREE.MathUtils.clamp(1.58, min, max);
+    const radial = origin.clone().normalize();
+    if (radial.lengthSq() < 1e-8) return;
+    const aim = radial.clone().addScaledVector(dir, 0.35);
+    if (aim.lengthSq() < 1e-8) aim.copy(radial);
+    aim.normalize().multiplyScalar(toDist);
     this.fly = {
-      fromCam: this.camera.position.clone(),
-      toCam: toCam,
-      fromTarget: this.controls.target.clone(),
-      toTarget: target,
+      from: this.camera.position.clone(),
+      to: aim,
       t: 0,
     };
+    this.controls.enabled = false;
+  }
+
+  updateDishLock(lock: [number, number, number] | null): void {
+    if (!this.dishLook) return;
+    this.dishLook.lock = lock ? new THREE.Vector3(...lock) : null;
+    const { origin, boresight } = this.dishLook;
+    this.dishLook.dir = this.beamDir(origin, boresight, this.dishLook.lock);
+    const dir = this.dishLook.dir;
+    const beamLen = this.dishLook.lock
+      ? Math.max(0.035, this.dishLook.lock.distanceTo(origin))
+      : this.dishLook.beamLen;
+    this.dishLook.beamLen = beamLen;
+    const yAxis = new THREE.Vector3(0, 1, 0);
+    const beamQuat = new THREE.Quaternion().setFromUnitVectors(yAxis, dir);
+    const mid = dir.clone().multiplyScalar(beamLen * 0.5);
+    this.lookCone.position.copy(mid);
+    this.lookCone.quaternion.copy(beamQuat);
+    this.lookCone.scale.set(1, beamLen, 1);
+    this.downCone.visible = false;
+    this.lookRay.visible = false;
+    this.lockMark.visible = !!this.dishLook.lock;
+    this.lockMarkRed.visible = !!this.dishLook.lock;
+    this.packets.count = this.dishLook.lock ? 8 : 0;
   }
 
   pickEarth(cssX: number, cssY: number): { lat: number; lon: number } | null {
@@ -718,14 +765,23 @@ export class Globe {
   }
 
   render(): void {
+    this.controls.target.set(0, 0, 0);
     if (this.fly) {
-      this.fly.t = Math.min(1, this.fly.t + 0.035);
+      this.fly.t = Math.min(1, this.fly.t + 0.03);
       const u = 1 - (1 - this.fly.t) ** 3;
-      this.camera.position.lerpVectors(this.fly.fromCam, this.fly.toCam, u);
-      this.controls.target.lerpVectors(this.fly.fromTarget, this.fly.toTarget, u);
-      if (this.fly.t >= 1) this.fly = null;
+      this.camera.position.lerpVectors(this.fly.from, this.fly.to, u);
+      const d0 = this.fly.from.length();
+      const d1 = this.fly.to.length();
+      this.camera.position.setLength(d0 + (d1 - d0) * u);
+      this.camera.lookAt(0, 0, 0);
+      if (this.fly.t >= 1) {
+        this.fly = null;
+        this.controls.enabled = true;
+        this.controls.update();
+      }
+    } else {
+      this.controls.update();
     }
-    this.controls.update();
     const cam = this.camera.position;
     this.islMat.uniforms.uCam.value.copy(cam);
     this.feederMat.uniforms.uCam.value.copy(cam);
@@ -746,30 +802,21 @@ export class Globe {
         const r = 0.0016 + u * Math.min(0.007, beamLen * 0.06);
         placeRing(this.holoRings[i], dir, quat, dist, r, (1 - u) * 0.8);
       }
-      const nDn = this.downRings.length;
-      for (let i = 0; i < nDn; i++) {
-        const ring = this.downRings[i];
-        ring.visible = !!lock;
-        if (!lock) continue;
-        const u = (t * 0.22 + i / nDn) % 1;
-        const dist = beamLen - 0.012 - u * Math.max(0.02, beamLen - 0.02);
-        const r = 0.0016 + (1 - u) * Math.min(0.007, beamLen * 0.06);
-        placeRing(ring, dir, quat, dist, r, (1 - u) * 0.85);
-      }
+      for (const ring of this.downRings) ring.visible = false;
       if (lock) {
+        const atSat = lock.clone().sub(this.dishLook.origin);
+        this.lockMark.position.copy(atSat);
+        this.lockMarkRed.position.copy(atSat);
         const pulse = 1 + 0.18 * Math.sin(t * 5);
         this.lockMark.scale.setScalar(pulse);
         this.lockMarkRed.scale.setScalar(1.15 + 0.2 * Math.sin(t * 3.4 + 1.2));
         const nPkt = this.packets.count;
         for (let i = 0; i < nPkt; i++) {
-          const up = i < 8;
-          const k = up ? i : i - 8;
-          const u = (t * (up ? 0.42 : -0.42) + k / 8) % 1;
-          const uu = u < 0 ? u + 1 : u;
-          const dist = 0.01 + uu * Math.max(0.02, beamLen - 0.02);
+          const u = (t * 0.42 + i / Math.max(1, nPkt)) % 1;
+          const dist = 0.01 + u * Math.max(0.02, beamLen - 0.02);
           this.dummy.position.copy(dir).multiplyScalar(dist);
           this.dummy.quaternion.copy(quat);
-          this.dummy.scale.setScalar(up ? 1 : 1.15);
+          this.dummy.scale.setScalar(1);
           this.dummy.updateMatrix();
           this.packets.setMatrixAt(i, this.dummy.matrix);
         }

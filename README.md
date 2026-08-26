@@ -35,7 +35,7 @@ Positions are SGP4 in ECEF, then mapped onto a sphere of radius 6378.137 km.
 
 ## Controls
 
-- Drag to orbit, scroll to zoom
+- Drag to spin the globe in place (any direction). Pinch to zoom. The globe stays centered; pan is off. Dish tracking flies to your terminal.
 - Bottom icons toggle asset types
 - Upper-right **About** tab is the data/method note
 - Click a satellite for NORAD id, altitude, and a ~95 minute trail
