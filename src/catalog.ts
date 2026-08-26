@@ -1,0 +1,67 @@
+import { classifyOmm } from "./classify";
+import type { Catalog, CatalogSource, Gateway, Omm } from "./types";
+
+async function fetchJson(url: string, ms: number): Promise<unknown> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error(`${url} → ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function asOmmList(raw: unknown): Omm[] {
+  if (!Array.isArray(raw)) throw new Error("catalog is not an array");
+  return raw.filter((row) => row && typeof row === "object" && "MEAN_MOTION" in row) as Omm[];
+}
+
+function toCatalog(omm: Omm[], source: CatalogSource): Catalog {
+  return { omm, sats: omm.map(classifyOmm), source, fetchedAt: Date.now() };
+}
+
+export async function loadCachedCatalog(): Promise<Catalog> {
+  const omm = asOmmList(await fetchJson("/data/starlink-omm.json", 20000));
+  if (omm.length < 100) throw new Error(`cached catalog only ${omm.length} records`);
+  return toCatalog(omm, "cache");
+}
+
+export async function loadLiveCatalog(): Promise<Catalog> {
+  const attempts: { url: string; source: CatalogSource }[] = [
+    { url: "/api/supgp", source: "supgp" },
+    { url: "/api/gp", source: "gp" },
+  ];
+  let lastError: unknown = null;
+  for (const attempt of attempts) {
+    try {
+      const omm = asOmmList(await fetchJson(attempt.url, 20000));
+      if (omm.length < 100) throw new Error(`only ${omm.length} records`);
+      return toCatalog(omm, attempt.source);
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("live catalog failed");
+}
+
+export async function loadCatalog(): Promise<Catalog> {
+  try {
+    return await loadCachedCatalog();
+  } catch {
+    return loadLiveCatalog();
+  }
+}
+
+export async function loadGateways(): Promise<Gateway[]> {
+  const raw = await fetchJson("/data/gateways.json", 10000);
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((g) => g && typeof g.lat === "number" && typeof g.lon === "number") as Gateway[];
+}
+
+export function sourceLabel(source: CatalogSource): string {
+  if (source === "supgp") return "CelesTrak Supplemental GP (SpaceX ephemeris fit)";
+  if (source === "gp") return "CelesTrak GP / TLE";
+  return "Cached snapshot shipped with the app";
+}

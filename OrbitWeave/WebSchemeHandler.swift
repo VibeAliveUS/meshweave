@@ -1,0 +1,155 @@
+import Foundation
+import WebKit
+
+final class WebSchemeHandler: NSObject, WKURLSchemeHandler {
+    static let scheme = "starlinkweb"
+    static let rootURL = URL(string: "starlinkweb://localhost/index.html")!
+
+    private let lock = NSLock()
+    private var stopped: Set<ObjectIdentifier> = []
+
+    func webView(_ webView: WKWebView, start urlSchemeTask: any WKURLSchemeTask) {
+        guard let url = urlSchemeTask.request.url else {
+            urlSchemeTask.didFailWithError(URLError(.badURL))
+            return
+        }
+
+        var path = url.path
+        if path.isEmpty || path == "/" {
+            path = "/index.html"
+        }
+
+        if path == "/api/supgp" || path == "/api/gp" {
+            proxy(urlSchemeTask, path: path)
+            return
+        }
+
+        if path == "/api/dish" {
+            proxyDish(urlSchemeTask)
+            return
+        }
+
+        serveFile(urlSchemeTask, path: path)
+    }
+
+    func webView(_ webView: WKWebView, stop urlSchemeTask: any WKURLSchemeTask) {
+        lock.lock()
+        stopped.insert(ObjectIdentifier(urlSchemeTask))
+        lock.unlock()
+    }
+
+    private func isStopped(_ task: any WKURLSchemeTask) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return stopped.contains(ObjectIdentifier(task))
+    }
+
+    private func serveFile(_ task: any WKURLSchemeTask, path: String) {
+        guard let file = locate(path) else {
+            fail(task, URLError(.fileDoesNotExist))
+            return
+        }
+        do {
+            let data = try Data(contentsOf: file)
+            let mime = mimeType(for: file.pathExtension)
+            finish(task, data: data, mime: mime, status: 200, cache: "public, max-age=60")
+        } catch {
+            fail(task, error)
+        }
+    }
+
+    private func proxyDish(_ task: any WKURLSchemeTask) {
+        Task {
+            let data = await DishGrpc.poll()
+            await MainActor.run {
+                self.finish(task, data: data, mime: "application/json", status: 200, cache: "no-store")
+            }
+        }
+    }
+
+    private func proxy(_ task: any WKURLSchemeTask, path: String) {
+        let remote: URL? = switch path {
+        case "/api/supgp":
+            URL(string: "https://celestrak.org/NORAD/elements/supplemental/sup-gp.php?FILE=starlink&FORMAT=json")
+        case "/api/gp":
+            URL(string: "https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=json")
+        default:
+            nil
+        }
+        guard let remote else {
+            fail(task, URLError(.badURL))
+            return
+        }
+
+        var request = URLRequest(url: remote, timeoutInterval: 45)
+        request.setValue("OrbitWeave/1.0 (iOS)", forHTTPHeaderField: "User-Agent")
+        URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if let error {
+                    self.fail(task, error)
+                    return
+                }
+                let payload = data ?? Data()
+                let mime = (response as? HTTPURLResponse).flatMap { $0.value(forHTTPHeaderField: "Content-Type") } ?? "application/json"
+                let status = (response as? HTTPURLResponse)?.statusCode ?? 200
+                self.finish(task, data: payload, mime: mime, status: status, cache: status == 200 ? "public, max-age=60" : "no-store")
+            }
+        }.resume()
+    }
+
+    private func finish(_ task: any WKURLSchemeTask, data: Data, mime: String, status: Int, cache: String) {
+        if isStopped(task) { return }
+        let response = HTTPURLResponse(
+            url: task.request.url ?? WebSchemeHandler.rootURL,
+            statusCode: status,
+            httpVersion: "HTTP/1.1",
+            headerFields: [
+                "Content-Type": mime,
+                "Content-Length": String(data.count),
+                "Cache-Control": cache,
+                "Access-Control-Allow-Origin": "*",
+            ]
+        )!
+        task.didReceive(response)
+        task.didReceive(data)
+        task.didFinish()
+    }
+
+    private func fail(_ task: any WKURLSchemeTask, _ error: Error) {
+        if isStopped(task) { return }
+        task.didFailWithError(error)
+    }
+
+    private func locate(_ path: String) -> URL? {
+        let relative = path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        guard !relative.isEmpty, !relative.contains("..") else { return nil }
+        let name = URL(fileURLWithPath: relative).lastPathComponent
+        let root = Bundle.main.resourceURL
+        let candidates = [
+            root?.appendingPathComponent("Web").appendingPathComponent(relative),
+            root?.appendingPathComponent(relative),
+            root?.appendingPathComponent(name),
+            Bundle.main.bundleURL.appendingPathComponent("Web").appendingPathComponent(relative),
+        ]
+        return candidates.compactMap(\.self).first { FileManager.default.fileExists(atPath: $0.path) }
+    }
+
+    private func mimeType(for ext: String) -> String {
+        switch ext.lowercased() {
+        case "html": "text/html; charset=utf-8"
+        case "js", "mjs": "text/javascript; charset=utf-8"
+        case "css": "text/css; charset=utf-8"
+        case "json": "application/json"
+        case "jpg", "jpeg": "image/jpeg"
+        case "png": "image/png"
+        case "svg": "image/svg+xml"
+        case "webp": "image/webp"
+        case "wasm": "application/wasm"
+        case "woff2": "font/woff2"
+        case "map": "application/json"
+        case "bin": "application/octet-stream"
+        default: "application/octet-stream"
+        }
+    }
+}

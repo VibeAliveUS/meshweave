@@ -1,0 +1,103 @@
+export const EARTH_R_KM = 6378.137;
+export const MU_KM3_S2 = 398600.4418;
+/** Mean obliquity of the ecliptic (IAU 2006, J2000). */
+export const OBLIQUITY_DEG = 23.439;
+export const OBLIQUITY_RAD = (OBLIQUITY_DEG * Math.PI) / 180;
+
+export function altitudeFromMeanMotion(revPerDay: number): number {
+  const period = 86400 / revPerDay;
+  const a = Math.cbrt(MU_KM3_S2 * (period / (2 * Math.PI)) ** 2);
+  return a - EARTH_R_KM;
+}
+
+export function ecefKmToScene(x: number, y: number, z: number): [number, number, number] {
+  const s = 1 / EARTH_R_KM;
+  return [x * s, z * s, -y * s];
+}
+
+export function latLonToScene(latDeg: number, lonDeg: number, altKm = 0): [number, number, number] {
+  const lat = (latDeg * Math.PI) / 180;
+  const lon = (lonDeg * Math.PI) / 180;
+  const r = (EARTH_R_KM + altKm) / EARTH_R_KM;
+  const cl = Math.cos(lat);
+  const x = r * cl * Math.cos(lon);
+  const y = r * cl * Math.sin(lon);
+  const z = r * Math.sin(lat);
+  return [x, z, -y];
+}
+
+export function sceneLengthToKm(len: number): number {
+  return len * EARTH_R_KM;
+}
+
+export function clamp(v: number, a: number, b: number): number {
+  return Math.max(a, Math.min(b, v));
+}
+
+export function wrap360(deg: number): number {
+  const x = deg % 360;
+  return x < 0 ? x + 360 : x;
+}
+
+export function deltaDeg(a: number, b: number): number {
+  return Math.abs(((a - b + 540) % 360) - 180);
+}
+
+export function julianDate(date: Date): number {
+  return date.getTime() / 86400000 + 2440587.5;
+}
+
+export function gmstRad(date: Date): number {
+  const jd = julianDate(date);
+  const t = (jd - 2451545.0) / 36525;
+  let gmst =
+    67310.54841 +
+    (876600 * 3600 + 8640184.812866) * t +
+    0.093104 * t * t -
+    6.2e-6 * t * t * t;
+  gmst = ((gmst % 86400) + 86400) % 86400;
+  return (gmst / 240) * (Math.PI / 180);
+}
+
+export function sunSceneDir(date: Date): [number, number, number] {
+  const jd = julianDate(date);
+  const n = jd - 2451545.0;
+  const L = ((280.46 + 0.9856474 * n) % 360) * (Math.PI / 180);
+  const g = ((357.528 + 0.9856003 * n) % 360) * (Math.PI / 180);
+  const lambda = L + (1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * (Math.PI / 180);
+  const eps = (23.439 - 0.0000004 * n) * (Math.PI / 180);
+  const xEci = Math.cos(lambda);
+  const yEci = Math.cos(eps) * Math.sin(lambda);
+  const zEci = Math.sin(eps) * Math.sin(lambda);
+  const gmst = gmstRad(date);
+  const cos = Math.cos(gmst);
+  const sin = Math.sin(gmst);
+  const x = xEci * cos + yEci * sin;
+  const y = -xEci * sin + yEci * cos;
+  const z = zEci;
+  const [sx, sy, sz] = ecefKmToScene(x, y, z);
+  const len = Math.hypot(sx, sy, sz) || 1;
+  return [sx / len, sy / len, sz / len];
+}
+
+export function segmentClearsEarth(
+  ax: number,
+  ay: number,
+  az: number,
+  bx: number,
+  by: number,
+  bz: number,
+  minR = 1.02,
+): boolean {
+  const abx = bx - ax;
+  const aby = by - ay;
+  const abz = bz - az;
+  const ab2 = abx * abx + aby * aby + abz * abz;
+  if (ab2 < 1e-12) return false;
+  let t = -(ax * abx + ay * aby + az * abz) / ab2;
+  t = clamp(t, 0, 1);
+  const cx = ax + abx * t;
+  const cy = ay + aby * t;
+  const cz = az + abz * t;
+  return cx * cx + cy * cy + cz * cz > minR * minR;
+}

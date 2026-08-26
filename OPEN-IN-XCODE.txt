@@ -1,0 +1,7 @@
+Open OrbitWeave.xcodeproj (this folder).
+
+After changing the globe:
+
+    npm run ios:web
+
+Then Run in Xcode (iPhone or iPad simulator).
