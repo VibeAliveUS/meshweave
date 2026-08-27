@@ -15,6 +15,29 @@ export function ecefKmToScene(x: number, y: number, z: number): [number, number,
   return [x * s, z * s, -y * s];
 }
 
+/** Half-angle of the dish look volume; same gate used to lock a TLE bird. */
+export const LOOK_LOCK_HALF_RAD = (8 * Math.PI) / 180;
+export const HOLO_CONE_TOP = 0.0042;
+export const HOLO_CONE_BASE = 0.001;
+
+/** World scale for the unit hologram cone so the mouth is an 8° lock volume. */
+export function holoConeScale(beamLen: number): {
+  radial: number;
+  length: number;
+  satR: number;
+  dishR: number;
+} {
+  const satR = Math.max(0.0025, beamLen * Math.tan(LOOK_LOCK_HALF_RAD));
+  const radial = satR / HOLO_CONE_TOP;
+  return { radial, length: beamLen, satR, dishR: HOLO_CONE_BASE * radial };
+}
+
+export function holoRingRadius(beamLen: number, along: number): number {
+  const { satR, dishR } = holoConeScale(beamLen);
+  const u = Math.max(0, Math.min(1, along));
+  return dishR + (satR - dishR) * u;
+}
+
 export function latLonToScene(latDeg: number, lonDeg: number, altKm = 0): [number, number, number] {
   const lat = (latDeg * Math.PI) / 180;
   const lon = (lonDeg * Math.PI) / 180;
@@ -24,6 +47,21 @@ export function latLonToScene(latDeg: number, lonDeg: number, altKm = 0): [numbe
   const y = r * cl * Math.sin(lon);
   const z = r * Math.sin(lat);
   return [x, z, -y];
+}
+
+/** Camera on the location zenith at the current orbital distance, looking at Earth's center. */
+export function nadirOrbitCamera(args: {
+  location: readonly [number, number, number];
+  camera: readonly [number, number, number];
+  minDist: number;
+  maxDist: number;
+}): [number, number, number] {
+  const [lx, ly, lz] = args.location;
+  const len = Math.hypot(lx, ly, lz);
+  if (len < 1e-8) return [args.camera[0], args.camera[1], args.camera[2]];
+  const dist = clamp(Math.hypot(args.camera[0], args.camera[1], args.camera[2]), args.minDist, args.maxDist);
+  const s = dist / len;
+  return [lx * s, ly * s, lz * s];
 }
 
 export function sceneLengthToKm(len: number): number {

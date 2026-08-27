@@ -35,7 +35,7 @@ Positions are SGP4 in ECEF, then mapped onto a sphere of radius 6378.137 km.
 
 ## Controls
 
-- Drag to spin the globe in place (any direction). Pinch to zoom. The globe stays centered; pan is off. Dish tracking flies to your terminal.
-- Bottom icons toggle asset types
-- Upper-right **About** tab is the data/method note
-- Click a satellite for NORAD id, altitude, and a ~95 minute trail
+- Top bar: Information, Location (this dish), Equipment (layers), Interface (gestures)
+- One-finger drag: polar rotation and polar tilt (the globe stays centered). Pinch zooms; two-finger drag rolls the horizon. Location flies to a nadir shot over the terminal.
+- Equipment opens a two-column layer grid. Swipe the tiles up to dismiss the tray and any notes. Scroll the right-hand page to read — that does not close it.
+- Tap a satellite for NORAD id, altitude, and a ~96 minute trail

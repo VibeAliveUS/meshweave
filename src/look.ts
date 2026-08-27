@@ -1,4 +1,4 @@
-import { ecefKmToScene, latLonToScene } from "./math";
+import { ecefKmToScene, latLonToScene, LOOK_LOCK_HALF_RAD } from "./math";
 import type { SatMeta, SkyKind } from "./types";
 
 /** Local east, north, up. Azimuth 0 = north, clockwise; elevation 0 = horizon. */
@@ -31,12 +31,10 @@ export function lookSceneDir(lat: number, lon: number, azDeg: number, elDeg: num
   return [sx / len, sy / len, sz / len];
 }
 
-export type LookMatch = {
-  index: number;
-  angleDeg: number;
-};
+import { rankLookSats, type LookMatch } from "./look-rank";
+export { rankLookSats, type LookMatch };
 
-const LOCK_MAX_RAD = (8 * Math.PI) / 180;
+const LOCK_MAX_RAD = LOOK_LOCK_HALF_RAD;
 const HOLD_RAD = (6 * Math.PI) / 180;
 const SWITCH_RAD = (1.8 * Math.PI) / 180;
 

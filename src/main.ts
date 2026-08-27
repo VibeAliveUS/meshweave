@@ -1,10 +1,11 @@
 import "./style.css";
 import { loadCachedCatalog, loadGateways, loadLiveCatalog } from "./catalog";
 import { pollDish, type DishSample } from "./dish";
-import { Globe } from "./globe";
+import { dishLockSlots, EMPTY_DISH_LOCKS, fillDishLocks, type DishLockState } from "./dish-locks";
+import { Globe, type HoloLock } from "./globe";
 import { createHud } from "./hud";
 import { buildFeeders, buildIsl } from "./links";
-import { azElToScenePoint, dishOrigin, lookSceneDir, matchLookSat } from "./look";
+import { azElToScenePoint, dishOrigin, lookSceneDir, rankLookSats } from "./look";
 import { bestSatOver, routeUsers, type UserPin } from "./path";
 import { ecefKmToScene, sceneLengthToKm } from "./math";
 import {
@@ -60,8 +61,11 @@ let lastRoute = 0;
 let dishOn = false;
 let dishTimer: number | null = null;
 let dishLock = -1;
+let dishLocks: DishLockState = EMPTY_DISH_LOCKS;
 let lastDishApply = 0;
 let dishFramed = false;
+let lastTrailLock = -1;
+let lastTrailAt = 0;
 let phoneGps: { lat: number; lon: number } | null = null;
 let lastDish: DishSample | null = null;
 
@@ -97,8 +101,8 @@ function applyNow(): void {
   const now = Date.now();
   const xyz = lerpEcef(now);
   globe.setSatellites(xyz, sats, visible);
-  if (!dishOn) globe.setGateways(gateways, visible);
-  const relink = !dishOn && (now - lastLink > 2500 || dirtyLinks);
+  globe.setGateways(gateways, visible);
+  const relink = now - lastLink > 2500 || dirtyLinks;
   if (relink) {
     const isl = visible.isl ? buildIsl(xyz, sats, now, skyOn()) : new Float32Array(0);
     const feeder = visible.feeder
@@ -120,14 +124,11 @@ function applyNow(): void {
     dirtyLinks = false;
   }
   if (dishOn) {
-    if (dishLock >= 0 && xyz.length >= dishLock * 3 + 3) {
-      globe.updateDishLock(
-        ecefKmToScene(xyz[dishLock * 3], xyz[dishLock * 3 + 1], xyz[dishLock * 3 + 2]),
-      );
-    }
     if (now - lastDishApply > 200) {
       applyDishLook(xyz);
       lastDishApply = now;
+    } else {
+      globe.updateDishLocks(holoLocks(xyz, now));
     }
   } else if (users.length && (now - lastRoute > 1000 || relink)) {
     refreshUserRoutes(xyz, now);
@@ -162,14 +163,11 @@ function refreshUserRoutes(xyz: Float32Array, now: number): void {
   const dishRoute = routes.find((r) => r.pin.dish);
   const focus = dishRoute ?? routes[routes.length - 1];
   if (!focus) return;
+  if (dishOn) return;
   const hops = focus.hops.map((h) => h.name).join(" → ");
   const lasers = Math.max(0, focus.hops.filter((h) => h.kind === "sat").length - 1);
-  const lockBit =
-    dishOn && dishLock >= 0 && sats[dishLock]
-      ? `Locked ${sats[dishLock].name}`
-      : "Modeled user path";
   hud.setInspect(
-    `<b>${lockBit}</b><br>${hops}<br>${lasers} laser hop${lasers === 1 ? "" : "s"}. Not live Starlink traffic.`,
+    `<b>Modeled user path</b><br>${hops}<br>${lasers} laser hop${lasers === 1 ? "" : "s"}. Not live Starlink traffic.`,
   );
 }
 
@@ -180,12 +178,14 @@ function onDishButton(): void {
   }
   dishOn = true;
   dishLock = -1;
+  dishLocks = EMPTY_DISH_LOCKS;
   lastDishApply = 0;
   dishFramed = false;
+  lastTrailLock = -1;
+  lastTrailAt = 0;
   selected = -1;
   globe.setTrail(null);
   globe.setTracking(true);
-  globe.setLines(new Float32Array(0), new Float32Array(0), false, false);
   globe.setUserPath(new Float32Array(0));
   hud.setDishArmed(true);
   hud.setStatus("Polling this dish for GPS and look angle…");
@@ -212,9 +212,13 @@ function stopDish(): void {
   }
   lastDish = null;
   dishLock = -1;
+  dishLocks = EMPTY_DISH_LOCKS;
   lastDishApply = 0;
   dishFramed = false;
+  lastTrailLock = -1;
+  lastTrailAt = 0;
   users = users.filter((u) => !u.dish);
+  globe.setTrail(null);
   globe.setTracking(false);
   globe.setDishLook(null);
   globe.setUsers(users);
@@ -279,12 +283,16 @@ function applyDishLook(xyz: Float32Array): boolean {
     modeledLook = true;
   }
   const dir = lookSceneDir(lat, lon, az, el);
-  const match = matchLookSat(origin, dir, xyz, sats, kind, dishLock);
-  dishLock = match?.index ?? -1;
-  const lockPos =
-    dishLock >= 0
-      ? ecefKmToScene(xyz[dishLock * 3], xyz[dishLock * 3 + 1], xyz[dishLock * 3 + 2])
-      : null;
+  const ranked = xyz.length ? rankLookSats(origin, dir, xyz, sats, kind, 2) : [];
+  const now = Date.now();
+  dishLocks = fillDishLocks(
+    dishLocks,
+    ranked.map((r) => r.index),
+    now,
+  );
+  dishLock = dishLocks.active;
+  const locks = holoLocks(xyz, now);
+  const lockPos = locks.find((l) => l.role === "active")?.pos ?? null;
   globe.setDishLook({
     lat,
     lon,
@@ -293,9 +301,12 @@ function applyDishLook(xyz: Float32Array): boolean {
     el,
     dir,
     lock: lockPos,
+    locks,
     frame: !dishFramed,
   });
   dishFramed = true;
+  const activeMatch = ranked.find((r) => r.index === dishLock);
+  showLockedBird(dishLock, xyz, activeMatch?.angleDeg);
 
   const src = lastDish?.reachable
     ? lastDish.lat != null
@@ -303,33 +314,86 @@ function applyDishLook(xyz: Float32Array): boolean {
       : "phone GPS + dish look"
     : "phone GPS";
   const lookSrc = modeledLook ? "modeled look (no boresight)" : "dish boresight";
-  const lockTxt =
-    dishLock >= 0 && sats[dishLock]
-      ? `${sats[dishLock].name} · ${match?.angleDeg.toFixed(1)}° off axis`
-      : "no TLE lock";
+  const lockTxt = lockStatusText(activeMatch?.angleDeg);
   hud.setStatus(
     `${lat.toFixed(3)}°, ${lon.toFixed(3)}° · ${az.toFixed(1)}° az ${el.toFixed(1)}° el · ${lockTxt} · ${src}, ${lookSrc}`,
   );
   return true;
 }
 
-function showPick(i: number, requestTrail = true): void {
-  selected = i;
-  if (i < 0) {
-    if (!dishOn) hud.setInspect(null);
-    globe.setTrail(null);
+function holoLocks(xyz: Float32Array, now: number): HoloLock[] {
+  const out: HoloLock[] = [];
+  for (const slot of dishLockSlots(dishLocks, now)) {
+    if (xyz.length < slot.index * 3 + 3) continue;
+    const pos = ecefKmToScene(xyz[slot.index * 3], xyz[slot.index * 3 + 1], xyz[slot.index * 3 + 2]);
+    if (pos[0] === 0 && pos[1] === 0 && pos[2] === 0) continue;
+    out.push({ pos, role: slot.role, strength: slot.strength });
+  }
+  return out;
+}
+
+function lockStatusText(angleDeg?: number): string {
+  if (dishLock < 0 || !sats[dishLock]) return "no TLE lock";
+  const bits = [`${sats[dishLock].name}`];
+  if (angleDeg != null && Number.isFinite(angleDeg)) bits.push(`${angleDeg.toFixed(1)}° off axis`);
+  if (dishLocks.previous >= 0 && sats[dishLocks.previous]) bits.push(`prev ${sats[dishLocks.previous].name}`);
+  const fading = dishLockSlots(dishLocks, Date.now()).some((s) => s.role === "fading");
+  if (fading) bits.push("handover");
+  return bits.join(" · ");
+}
+
+function satCard(i: number, xyz: Float32Array | null, extra = ""): string {
+  const sat = sats[i];
+  const [x, y, z] =
+    xyz && xyz.length >= i * 3 + 3
+      ? ecefKmToScene(xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2])
+      : globe.satScenePos(i);
+  const alt = Math.max(0, sceneLengthToKm(Math.hypot(x, y, z)) - 6378.137);
+  return `<b>${sat.name}</b><br>NORAD ${sat.norad} · ${sat.objectId}<br>${sat.inc.toFixed(2)}° inc · ${alt.toFixed(0)} km alt · ${sat.kind}${extra}`;
+}
+
+function requestTrail(i: number, force = false): void {
+  const now = Date.now();
+  if (!force && i === lastTrailLock && now - lastTrailAt < 18000) return;
+  lastTrailLock = i;
+  lastTrailAt = now;
+  worker.postMessage({ type: "trail", index: i, t: now, minutes: 96, samples: 128 });
+}
+
+function showLockedBird(i: number, xyz: Float32Array, angleDeg?: number): void {
+  const listed = dishLockSlots(dishLocks, Date.now()).filter((s) => s.role !== "fading" && sats[s.index]);
+  if (!listed.length || i < 0 || !sats[i]) {
+    if (dishOn) hud.setInspect(`<b>This dish</b><br>Waiting for a bird in the look beam.`);
+    if (lastTrailLock !== -1) {
+      globe.setTrail(null);
+      lastTrailLock = -1;
+    }
     return;
   }
-  const sat = sats[i];
-  const [x, y, z] = globe.satScenePos(i);
-  const r = Math.hypot(x, y, z);
-  const alt = Math.max(0, sceneLengthToKm(r) - 6378.137);
-  hud.setInspect(
-    `<b>${sat.name}</b><br>NORAD ${sat.norad} · ${sat.objectId}<br>${sat.inc.toFixed(2)}° inc · ${alt.toFixed(0)} km alt · ${sat.kind}`,
-  );
-  if (requestTrail) {
-    worker.postMessage({ type: "trail", index: i, t: Date.now(), minutes: 95, samples: 96 });
+  selected = i;
+  const cards = listed.map((s) => {
+    const extraBits: string[] = [s.role];
+    if (s.role === "active" && angleDeg != null && Number.isFinite(angleDeg)) {
+      extraBits.push(`${angleDeg.toFixed(1)}° off boresight`);
+    }
+    return satCard(s.index, xyz, `<br>${extraBits.join(" · ")}`);
+  });
+  hud.setInspect(cards.join("<br><br>"));
+  requestTrail(i);
+}
+
+function showPick(i: number, request = true): void {
+  selected = i;
+  if (i < 0) {
+    if (!dishOn) {
+      hud.setInspect(null);
+      globe.setTrail(null);
+      lastTrailLock = -1;
+    }
+    return;
   }
+  hud.setInspect(satCard(i, null));
+  if (request) requestTrail(i, true);
 }
 
 worker.onerror = (err) => {
@@ -372,7 +436,7 @@ worker.onmessage = (ev: MessageEvent) => {
     }
     return;
   }
-  if (msg.type === "trail" && msg.index === selected) {
+  if (msg.type === "trail" && (msg.index === selected || (dishOn && msg.index === dishLock))) {
     globe.setTrail(msg.xyz);
   }
 };

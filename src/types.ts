@@ -157,15 +157,15 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     capabilities:
       "SpaceX does not publish live laser topology. This is a geometric 4-neighbor model: in-plane neighbors plus an adjacent-plane crosslink inside laser range, Earth-occultation culled.",
     detail:
-      "Gold lines between spacecraft. Real Starlink ISL is a flown optical mesh; the live graph is not public. Here each operational bird is wired to its in-plane neighbors and a nearby bird in an adjacent plane, if the link clears Earth and sits inside a geometric laser range. It is a connectivity cartoon, not routing. The dish hologram is separate: that cyan/red beam is the user link, not an ISL.",
+      "Gold lines between spacecraft. Real Starlink ISL is a flown optical mesh; the live graph is not public. Here each operational bird is wired to its in-plane neighbors and a nearby bird in an adjacent plane, if the link clears Earth and sits inside a geometric laser range. It is a connectivity cartoon, not routing. The dish hologram is separate: cyan beams are the user link (active + previous bird), not ISL.",
   },
   feeder: {
     name: "Feeder",
     type: "Gateway downlink (modeled)",
     capabilities:
-      "Straight line from each live gateway to the satellite with the highest elevation above a 25° mask. Not a live traffic map.",
+      "Teal line from each live gateway to the satellite with the highest elevation above a 25° mask. Not a live traffic map.",
     detail:
-      "Lines from green gateway dots up to a spacecraft. Each operational gateway is paired with the satellite currently highest in its sky (25° mask, Earth-clearing). That is how this globe guesses a landing point for a modeled path after laser hops. It is not a live map of which gateway a given user is actually using.",
+      "Teal lines from green gateway dots up into the orbital mesh. Each operational gateway is paired with the satellite currently highest in its sky (25° mask, Earth-clearing). That is how this globe guesses a landing point for a modeled path after laser hops. It is not a live map of which gateway a given user is actually using.",
   },
 };
 
@@ -186,5 +186,5 @@ export const LAYER_SWATCH: Record<LayerId, string> = {
   gateway: "#3ee07a",
   planned: "#1f8a4c",
   isl: "#e0b43a",
-  feeder: "#ff7a6a",
+  feeder: "#2ee0c8",
 };

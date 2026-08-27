@@ -57,7 +57,11 @@ struct GlobeWebView: UIViewRepresentable {
         webView.scrollView.delaysContentTouches = false
         webView.scrollView.minimumZoomScale = 1
         webView.scrollView.maximumZoomScale = 1
+        webView.isMultipleTouchEnabled = true
+        webView.scrollView.isMultipleTouchEnabled = true
         webView.scrollView.pinchGestureRecognizer?.isEnabled = false
+        webView.scrollView.panGestureRecognizer.isEnabled = false
+        webView.scrollView.panGestureRecognizer.cancelsTouchesInView = false
         if #available(iOS 16.4, *) {
             webView.isInspectable = true
         }
