@@ -25,21 +25,78 @@ const visible = Object.fromEntries(LAYER_ORDER.map((id) => [id, true])) as Recor
 
 const hud = createHud(
   hudRoot,
-  (id) => {
-    visible[id] = !visible[id];
-    hud.setPressed(id, visible[id]);
+  (id, on) => {
+    visible[id] = on;
+    hud.setPressed(id, on);
     dirtyLinks = true;
+    if (id === "orbit" && on) {
+      if (dishOn && dishLock >= 0) requestTrail(dishLock, true);
+      else if (selected >= 0) requestTrail(selected, true);
+    }
+    globe.setGalaxyLayer(visible.galaxy);
+    globe.setCoastLayer(visible.coast);
     applyNow();
   },
   onDishButton,
   restoreAllLayers,
+  (id, value) => {
+    globe.setLayerBright(id, value);
+  },
+  (id, hue) => {
+    globe.setLayerHue(id, hue);
+  },
+  captureGlobe,
+  subscribeYearly,
+  restorePurchases,
+  () => globe.frameSgrA(),
+  () => globe.clearSgrHold(),
+  (t) => globe.setSgrZoom(t),
 );
+
+function nativeMessage(payload: Record<string, unknown>): void {
+  const wk = (window as unknown as { webkit?: { messageHandlers?: { orbitweave?: { postMessage: (v: unknown) => void } } } }).webkit;
+  wk?.messageHandlers?.orbitweave?.postMessage(payload);
+}
+
+function captureGlobe(): void {
+  hud.setStatus("Rendering 8K…");
+  void globe.captureJpeg().then((dataUrl) => {
+    const wk = (window as unknown as { webkit?: { messageHandlers?: { orbitweave?: { postMessage: (v: unknown) => void } } } }).webkit;
+    if (wk?.messageHandlers?.orbitweave) {
+      nativeMessage({ type: "capture", dataUrl });
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = `orbitweave-${Date.now()}.jpg`;
+    a.click();
+  }).catch(() => {
+    hud.setStatus("Could not render 8K capture");
+  });
+}
+
+window.addEventListener("orbitweave-photos", ((ev: Event) => {
+  const detail = (ev as CustomEvent<string>).detail;
+  if (detail === "saved") hud.setStatus("Saved to Photos");
+  else if (detail === "denied") hud.setStatus("Photos access needed to save");
+  else hud.setStatus("Could not save to Photos");
+}) as EventListener);
+
+function subscribeYearly(): void {
+  nativeMessage({ type: "subscribe" });
+}
+
+function restorePurchases(): void {
+  nativeMessage({ type: "restore" });
+}
 
 function restoreAllLayers(): void {
   for (const id of LAYER_ORDER) {
     visible[id] = true;
     hud.setPressed(id, true);
   }
+  globe.setGalaxyLayer(true);
+  globe.setCoastLayer(true);
   dirtyLinks = true;
   applyNow();
 }
@@ -59,6 +116,7 @@ let users: UserPin[] = [];
 let userSeq = 1;
 let lastRoute = 0;
 let dishOn = false;
+let dishGpsHidden = false;
 let dishTimer: number | null = null;
 let dishLock = -1;
 let dishLocks: DishLockState = EMPTY_DISH_LOCKS;
@@ -68,6 +126,9 @@ let lastTrailLock = -1;
 let lastTrailAt = 0;
 let phoneGps: { lat: number; lon: number } | null = null;
 let lastDish: DishSample | null = null;
+let lastPickCard = 0;
+let lastClockMs = 0;
+let raf = 0;
 
 const DISH_ID = 0;
 
@@ -101,9 +162,12 @@ function applyNow(): void {
   const now = Date.now();
   const xyz = lerpEcef(now);
   globe.setSatellites(xyz, sats, visible);
-  globe.setGateways(gateways, visible);
   const relink = now - lastLink > 2500 || dirtyLinks;
   if (relink) {
+    globe.setGateways(gateways, visible);
+    globe.setOrbitLayer(visible.orbit);
+    globe.setGalaxyLayer(visible.galaxy);
+    globe.setCoastLayer(visible.coast);
     const isl = visible.isl ? buildIsl(xyz, sats, now, skyOn()) : new Float32Array(0);
     const feeder = visible.feeder
       ? buildFeeders(xyz, sats, gateways, skyOn(), visible.gateway)
@@ -119,6 +183,9 @@ function applyNow(): void {
       planned: gateways.filter((g) => g.status !== "operational").length,
       isl: isl.length / 6,
       feeder: feeder.length / 6,
+      orbit: visible.orbit && (selected >= 0 || (dishOn && dishLock >= 0)) ? 1 : 0,
+      coast: visible.coast ? 1 : 0,
+      galaxy: visible.galaxy ? 1 : 0,
     });
     lastLink = now;
     dirtyLinks = false;
@@ -134,7 +201,10 @@ function applyNow(): void {
     refreshUserRoutes(xyz, now);
     lastRoute = now;
   }
-  if (!dishOn && selected >= 0) showPick(selected, false);
+  if (!dishOn && selected >= 0 && now - lastPickCard > 500) {
+    showPick(selected, false);
+    lastPickCard = now;
+  }
 }
 
 function addUser(lat: number, lon: number): void {
@@ -172,11 +242,20 @@ function refreshUserRoutes(xyz: Float32Array, now: number): void {
 }
 
 function onDishButton(): void {
+  if (dishOn && !dishGpsHidden) {
+    dishGpsHidden = true;
+    hud.setDishMode("obscure");
+    const xyz = lerpEcef(Date.now());
+    if (ecef.length) applyDishLook(xyz);
+    else hud.setStatus("GPS hidden");
+    return;
+  }
   if (dishOn) {
     stopDish();
     return;
   }
   dishOn = true;
+  dishGpsHidden = false;
   dishLock = -1;
   dishLocks = EMPTY_DISH_LOCKS;
   lastDishApply = 0;
@@ -187,7 +266,7 @@ function onDishButton(): void {
   globe.setTrail(null);
   globe.setTracking(true);
   globe.setUserPath(new Float32Array(0));
-  hud.setDishArmed(true);
+  hud.setDishMode("on");
   hud.setStatus("Polling this dish for GPS and look angle…");
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
@@ -205,7 +284,8 @@ function onDishButton(): void {
 
 function stopDish(): void {
   dishOn = false;
-  hud.setDishArmed(false);
+  dishGpsHidden = false;
+  hud.setDishMode("off");
   if (dishTimer != null) {
     clearInterval(dishTimer);
     dishTimer = null;
@@ -315,8 +395,9 @@ function applyDishLook(xyz: Float32Array): boolean {
     : "phone GPS";
   const lookSrc = modeledLook ? "modeled look (no boresight)" : "dish boresight";
   const lockTxt = lockStatusText(activeMatch?.angleDeg);
+  const place = dishGpsHidden ? "GPS hidden" : `${lat.toFixed(3)}°, ${lon.toFixed(3)}°`;
   hud.setStatus(
-    `${lat.toFixed(3)}°, ${lon.toFixed(3)}° · ${az.toFixed(1)}° az ${el.toFixed(1)}° el · ${lockTxt} · ${src}, ${lookSrc}`,
+    `${place} · ${az.toFixed(1)}° az ${el.toFixed(1)}° el · ${lockTxt} · ${src}, ${lookSrc}`,
   );
   return true;
 }
@@ -349,10 +430,14 @@ function satCard(i: number, xyz: Float32Array | null, extra = ""): string {
       ? ecefKmToScene(xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2])
       : globe.satScenePos(i);
   const alt = Math.max(0, sceneLengthToKm(Math.hypot(x, y, z)) - 6378.137);
-  return `<b>${sat.name}</b><br>NORAD ${sat.norad} · ${sat.objectId}<br>${sat.inc.toFixed(2)}° inc · ${alt.toFixed(0)} km alt · ${sat.kind}${extra}`;
+  return `<div class="inspect-card" data-layer="${sat.kind}"><b>${sat.name}</b><br>NORAD ${sat.norad} · ${sat.objectId}<br>${sat.inc.toFixed(2)}° inc · ${alt.toFixed(0)} km alt · ${sat.kind}${extra}</div>`;
 }
 
 function requestTrail(i: number, force = false): void {
+  if (!visible.orbit) {
+    globe.setTrail(null);
+    return;
+  }
   const now = Date.now();
   if (!force && i === lastTrailLock && now - lastTrailAt < 18000) return;
   lastTrailLock = i;
@@ -363,7 +448,7 @@ function requestTrail(i: number, force = false): void {
 function showLockedBird(i: number, xyz: Float32Array, angleDeg?: number): void {
   const listed = dishLockSlots(dishLocks, Date.now()).filter((s) => s.role !== "fading" && sats[s.index]);
   if (!listed.length || i < 0 || !sats[i]) {
-    if (dishOn) hud.setInspect(`<b>This dish</b><br>Waiting for a bird in the look beam.`);
+    if (dishOn) hud.setInspect(`<div class="inspect-card"><b>This dish</b><br>Waiting for a bird in the look beam.</div>`);
     if (lastTrailLock !== -1) {
       globe.setTrail(null);
       lastTrailLock = -1;
@@ -378,7 +463,7 @@ function showLockedBird(i: number, xyz: Float32Array, angleDeg?: number): void {
     }
     return satCard(s.index, xyz, `<br>${extraBits.join(" · ")}`);
   });
-  hud.setInspect(cards.join("<br><br>"));
+  hud.setInspect(cards.join(""));
   requestTrail(i);
 }
 
@@ -437,7 +522,7 @@ worker.onmessage = (ev: MessageEvent) => {
     return;
   }
   if (msg.type === "trail" && (msg.index === selected || (dishOn && msg.index === dishLock))) {
-    globe.setTrail(msg.xyz);
+    globe.setTrail(visible.orbit ? msg.xyz : null);
   }
 };
 
@@ -459,7 +544,8 @@ canvas.addEventListener("pointerup", (e) => {
 
 function startWorker(catalog: Catalog): void {
   sats = catalog.sats;
-  hud.setStatus(`${sats.length.toLocaleString()} spacecraft · ${sourceShort(catalog.source)}`);
+  hud.setSource(catalog.source, sats.length);
+  hud.setStatus("");
   hud.setLoading("Initializing SGP4");
   worker.postMessage({ type: "init", omm: catalog.omm });
 }
@@ -474,7 +560,8 @@ async function boot(): Promise<void> {
       .then((live) => {
         if (live.omm.length < sats.length * 0.9) return;
         sats = live.sats;
-        hud.setStatus(`${live.sats.length.toLocaleString()} spacecraft · ${sourceShort(live.source)}`);
+        hud.setSource(live.source, live.sats.length);
+        hud.setStatus("");
         worker.postMessage({ type: "init", omm: live.omm });
       })
       .catch(() => undefined);
@@ -490,27 +577,32 @@ async function boot(): Promise<void> {
   }
 }
 
-function sourceShort(source: string): string {
-  if (source === "supgp") return "CelesTrak SupGP";
-  if (source === "gp") return "CelesTrak GP";
-  return "cached OMM";
-}
-
 function frame(): void {
+  if (document.hidden) {
+    raf = 0;
+    return;
+  }
+  raf = requestAnimationFrame(frame);
   try {
     const now = Date.now();
     globe.setSun(new Date(now));
-    hud.setClock(new Date(now));
+    if (now - lastClockMs >= 250) {
+      hud.setClock(new Date(now));
+      lastClockMs = now;
+    }
     if (ready) applyNow();
   } catch (err) {
     console.error(err);
     hud.setStatus(err instanceof Error ? err.message : "update failed");
   }
   globe.render();
-  requestAnimationFrame(frame);
 }
 
-requestAnimationFrame(frame);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !raf) raf = requestAnimationFrame(frame);
+});
+
+raf = requestAnimationFrame(frame);
 void boot();
 
 setInterval(() => {

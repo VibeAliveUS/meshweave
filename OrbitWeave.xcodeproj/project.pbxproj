@@ -292,7 +292,7 @@
 				CODE_SIGN_ENTITLEMENTS = OrbitWeave/OrbitWeave.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = P6CW3SY4GC;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -305,6 +305,7 @@
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Anthony Taves. Designed by Anthony Taves. Made with Grok, from xAI.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "OrbitWeave reads GPS and look angle from your dish on the local network so the globe can lock onto the satellite it is tracking.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "OrbitWeave can place this dish at the iPhone’s location when the user terminal does not publish GPS.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "OrbitWeave saves a generated image of the globe to Photos when you tap Capture.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = NO;
@@ -344,7 +345,7 @@
 				CODE_SIGN_ENTITLEMENTS = OrbitWeave/OrbitWeave.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = P6CW3SY4GC;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -357,6 +358,7 @@
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Anthony Taves. Designed by Anthony Taves. Made with Grok, from xAI.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "OrbitWeave reads GPS and look angle from your dish on the local network so the globe can lock onto the satellite it is tracking.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "OrbitWeave can place this dish at the iPhone’s location when the user terminal does not publish GPS.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "OrbitWeave saves a generated image of the globe to Photos when you tap Capture.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = NO;

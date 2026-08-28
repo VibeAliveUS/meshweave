@@ -1,5 +1,15 @@
-import { LAYER_HINT, LAYER_INFO, LAYER_LABEL, LAYER_ORDER, LAYER_SWATCH, type CatalogSource, type LayerId } from "./types";
-import { sourceLabel } from "./catalog";
+import { defaultHueFromHex, lookCss } from "./color";
+import {
+  FLEET_LAYERS,
+  GLOBE_LAYERS,
+  LAYER_HINT,
+  LAYER_INFO,
+  LAYER_LABEL,
+  LAYER_ORDER,
+  LAYER_SWATCH,
+  type CatalogSource,
+  type LayerId,
+} from "./types";
 
 const ICONS: Record<LayerId, string> = {
   leo53: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
@@ -49,225 +59,577 @@ const ICONS: Record<LayerId, string> = {
     <path d="M8 20.2h10"/>
     <path d="M13 15.2 9.4 20.2h7.2Z"/>
   </svg>`,
+  orbit: `<svg viewBox="0 0 26 26" fill="currentColor" aria-hidden="true">
+    <path d="M2.1 8.6 10.4 7.35 6.55 13.15 2.85 12.45Z"/>
+    <path d="M14.35 12.85 23.6 21.05 16.7 21.55 11.85 16.4Z"/>
+    <path d="M2.05 19.85C6.7 14.9 13.4 8.55 24.85 2.15L22.7 4.85C13.55 11.15 8.15 16.55 5.35 20.7Z"/>
+  </svg>`,
+  galaxy: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+    <circle cx="13" cy="13" r="8.4"/>
+    <circle cx="13" cy="13" r="3.1" fill="currentColor" stroke="none"/>
+  </svg>`,
+  coast: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="13" cy="13" r="9.25"/>
+    <path d="M7.6 6.6c1.1.2 2.1 1.2 2.2 2.4.1 1.1-.6 1.8-1.4 2.5.6 1.2.4 2.4-.4 3.6-.7 1.1-1.5 1.7-1.2 2.6"/>
+    <path d="M13.2 6.4c1.8.2 3.4 1.2 3.9 2.6.5 1.2-.4 2-1.2 2.7.3.4 1 .8 1.4 1.5.7 1.1-.2 2.4-1.5 3-1.1.5-2.1 0-2.8-.9"/>
+    <path d="M18.4 16.2c.9.2 1.6.9 1.3 1.5-.3.7-1.2.7-1.9.3"/>
+  </svg>`,
 };
 
-const NETWORK_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.45">
-  <rect x="10" y="11.2" width="6" height="3.6" rx="0.5"/>
-  <path d="M4.2 13h5.8M16 13h5.8"/>
-  <path d="M6.2 10.6v4.8M19.8 10.6v4.8"/>
-  <circle cx="13" cy="13" r="1" fill="currentColor" stroke="none"/>
-  <path d="M8.2 7.2a7.2 7.2 0 0 1 9.6 0M9.6 5.4a9.4 9.4 0 0 1 6.8 0" stroke-width="1.2"/>
+const SAT_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="8.15" y="9.15" width="9.7" height="9.7" rx="1.15"/>
+  <path d="M1.25 6.6 8.15 14 1.25 21.4"/>
+  <path d="M3.15 9.1v9.8"/>
+  <path d="M24.75 6.6 17.85 14 24.75 21.4"/>
+  <path d="M22.85 9.1v9.8"/>
+  <path d="M13 9.15V2.2"/>
+  <circle cx="13" cy="1.85" r="1.35" fill="currentColor" stroke="none"/>
 </svg>`;
 
-/** SpaceX-flavored waypoint: gold pin, hexagonal Starlink dish, look-plume. */
-const DISH_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.45">
-  <path d="M13 22.4 8.2 14.6a5.4 5.4 0 1 1 9.6 0Z" fill="rgba(224,180,58,0.16)"/>
-  <path d="M13 22.4 8.2 14.6a5.4 5.4 0 1 1 9.6 0Z"/>
-  <rect x="10.2" y="8.1" width="5.6" height="2.2" rx="0.4" transform="rotate(-18 13 9.2)" fill="currentColor" stroke="none"/>
-  <path d="M13 10.6v2.4"/>
-  <path d="M11.2 6.4 13 4.4 14.8 6.4" stroke-linejoin="round"/>
+/** Waypoint pin, Starlink dish, look-plume — fills the top-bar square. */
+const DISH_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M13 25.2 2.6 13.8a11 11 0 1 1 20.8 0Z" fill="currentColor" fill-opacity="0.14"/>
+  <rect x="7.4" y="7.8" width="11.2" height="4.1" rx="0.55" transform="rotate(-17 13 9.85)" fill="currentColor" stroke="none"/>
+  <path d="M13 11.2v3.4"/>
+  <path d="M9.8 5.5 13 2.5 16.2 5.5"/>
 </svg>`;
 
-const ABOUT_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5">
-  <circle cx="13" cy="13" r="8.2"/>
-  <path d="M13 11.2v6.2" stroke-linecap="round"/>
-  <circle cx="13" cy="8.4" r="1" fill="currentColor" stroke="none"/>
+const ABOUT_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
+  <path d="M13 10.7v9.05" stroke-width="2.7"/>
+  <circle cx="13" cy="7.35" r="1.7" fill="currentColor" stroke="none"/>
 </svg>`;
 
-const INFO_SMALL = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-  <circle cx="8" cy="8" r="6"/>
-  <path d="M8 7.2v3.6" stroke-linecap="round"/>
-  <circle cx="8" cy="5.2" r="0.7" fill="currentColor" stroke="none"/>
+const CHECK_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.2 14.4 10.4 22.4 22.8 4.2"/>
 </svg>`;
 
-const UI_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.45">
-  <rect x="4.5" y="5" width="17" height="16" rx="2.2"/>
-  <path d="M8 8.4h3.2M13.4 8.4h3.2M18.8 8.4h1.2" stroke-linecap="round"/>
-  <rect x="7.6" y="11.4" width="4.2" height="4.2" rx="0.6"/>
-  <rect x="13.2" y="11.4" width="4.2" height="4.2" rx="0.6"/>
-  <path d="M8.2 19.2h9.6" stroke-linecap="round"/>
+const CAPTURE_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3.1" y="6.2" width="19.8" height="14.2" rx="1.35"/>
+  <circle cx="13" cy="13.3" r="4.15"/>
+  <path d="M8.4 6.2 9.7 3.55h6.6L17.6 6.2"/>
 </svg>`;
+
+const POWER_ON_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" aria-hidden="true">
+  <path d="M13 4.6v16.8"/>
+</svg>`;
+
+const POWER_OFF_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+  <circle cx="13" cy="13" r="7.35"/>
+</svg>`;
+
+const SAVE_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" aria-hidden="true">
+  <path d="M5.1 5.1h12.2L20.9 8.7V20.9H5.1Z"/>
+  <path d="M8.6 5.1v5.2h8.4V5.1"/>
+  <rect x="8.2" y="13.8" width="9.6" height="7.1"/>
+</svg>`;
+
+const RESET_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M8.1 7.2a7.35 7.35 0 1 1-1.55 5.55"/>
+  <path d="M8.1 3.4v4.5H3.6"/>
+</svg>`;
+
+export type DishHudMode = "off" | "on" | "obscure";
 
 export type HudState = {
   visible: Record<LayerId, boolean>;
   counts: Record<LayerId, number>;
 };
 
+const DEFAULT_BRIGHT = 1;
+const BRIGHT_MIN = 0;
+const BRIGHT_MAX = 2.25;
+const LOOK_STORE = "orbitweave.layerLook.v1";
+
+type LayerLook = { lum: number; hue: number };
+
+function clampBright(v: number): number {
+  return Math.max(BRIGHT_MIN, Math.min(BRIGHT_MAX, v));
+}
+
+function clampHue(v: number): number {
+  return ((v % 360) + 360) % 360;
+}
+
+function factoryLook(id: LayerId): LayerLook {
+  return { lum: DEFAULT_BRIGHT, hue: defaultHueFromHex(LAYER_SWATCH[id]) };
+}
+
+function loadLook(): Record<LayerId, LayerLook> {
+  const out = Object.fromEntries(LAYER_ORDER.map((id) => [id, factoryLook(id)])) as Record<LayerId, LayerLook>;
+  try {
+    const raw = JSON.parse(localStorage.getItem(LOOK_STORE) || "");
+    if (raw && typeof raw === "object") {
+      for (const id of LAYER_ORDER) {
+        const row = (raw as Record<string, { lum?: unknown; hue?: unknown }>)[id];
+        if (!row || typeof row !== "object") continue;
+        const lum = Number(row.lum);
+        const hue = Number(row.hue);
+        if (Number.isFinite(lum)) out[id].lum = clampBright(lum);
+        if (Number.isFinite(hue)) out[id].hue = clampHue(hue);
+      }
+    }
+  } catch {
+    /* factory defaults */
+  }
+  return out;
+}
+
+function persistLook(map: Record<LayerId, LayerLook>): void {
+  try {
+    localStorage.setItem(LOOK_STORE, JSON.stringify(map));
+  } catch {
+    /* private mode */
+  }
+}
+
 export function createHud(
   root: HTMLElement,
-  onToggle: (id: LayerId) => void,
+  onVisible: (id: LayerId, on: boolean) => void,
   onDish: () => void,
   onRestoreAll: () => void,
+  onBright: (id: LayerId, value: number) => void,
+  onHue: (id: LayerId, hue: number) => void,
+  onCapture: () => void,
+  onSubscribe: () => void,
+  onRestorePurchases: () => void,
+  onFrameGalaxy: () => void,
+  onReleaseGalaxy: () => void,
+  onSgrZoom: (t: number) => void,
 ) {
   root.innerHTML = `
     <div class="chrome">
       <div class="toolbar">
-        <button type="button" class="tool about-btn" id="info-toggle" aria-expanded="false" aria-controls="copy-pane" title="Information">
+        <button type="button" class="tool about-btn" id="info-toggle" aria-expanded="false" aria-controls="data-sheet" title="Information">
           ${ABOUT_ICON}<span class="sr">Information</span>
         </button>
         <button type="button" class="tool dish-btn" id="dish-toggle" aria-pressed="false" title="Location — this dish">
           ${DISH_ICON}<span class="sr">Location</span>
         </button>
         <button type="button" class="tool net-btn on" id="net-toggle" aria-pressed="true" aria-expanded="false" aria-controls="tray" title="Equipment — Starlink network layers">
-          ${NETWORK_ICON}<span class="sr">Equipment</span>
+          ${SAT_ICON}<span class="sr">Equipment</span>
         </button>
-        <button type="button" class="tool ui-btn" id="ui-toggle" aria-expanded="false" aria-controls="copy-pane" title="Interface — gestures and controls">
-          ${UI_ICON}<span class="sr">Interface</span>
+        <button type="button" class="tool ui-btn" id="ui-toggle" aria-expanded="false" aria-controls="ui-sheet" title="Ui — gestures and controls">
+          <span class="ui-letters" aria-hidden="true">Ui</span><span class="sr">Ui</span>
+        </button>
+        <button type="button" class="tool capture-btn" id="capture-toggle" title="Capture — save to Photos">
+          ${CAPTURE_ICON}<span class="sr">Capture</span>
         </button>
       </div>
+      <section class="data-sheet" id="data-sheet">
+        <article class="info-body">
+          <p class="brand">OrbitWeave</p>
+          <p>
+            Live positions of every published Starlink spacecraft on a black Earth,
+            propagated with SGP4 from public orbital data. Version 1.0.
+            Not an official SpaceX, Starlink, or xAI product.
+          </p>
+          <h2>Sky</h2>
+          <p>
+            Catalog from CelesTrak. Primary feed is Supplemental GP, which Dr. T.S. Kelso
+            fits to SpaceX’s public ephemerides. Fallback is the operational GP / TLE group.
+            SpaceX also posts 72-hour Modified ITC ephemeris files, refreshed about every
+            eight hours, at
+            <a href="https://api.starlink.com/public-files/ephemerides/README.md" target="_blank" rel="noreferrer">api.starlink.com</a>.
+          </p>
+          <p>
+            The star shell is NASA Goddard SVS Deep Star Maps 2020
+            (<a href="https://svs.gsfc.nasa.gov/4851/" target="_blank" rel="noreferrer">SVS 4851</a>):
+            Hipparcos-2, Tycho-2, and ESA Gaia DR2 in celestial coordinates, with help from
+            the Yale Bright Star Catalog, UCAC3, and XHIP. It is locked to Earth
+            and turns with sidereal time.
+          </p>
+          <h2>Ground</h2>
+          <p>
+            Gateway markers come from
+            <a href="https://huggingface.co/datasets/juliensimon/starlink-ground-stations" target="_blank" rel="noreferrer">juliensimon/starlink-ground-stations</a>
+            (CC-BY-4.0): 250 operational, 53 planned. That dataset is compiled from
+            FCC IBFS earth-station filings and the community list at Starlink Insider.
+          </p>
+          <h2>This dish</h2>
+          <p>
+            On the Starlink LAN the app polls the user terminal at 192.168.100.1 for GPS
+            and boresight azimuth / elevation. That look vector is drawn as holographic
+            beams from the dish into space, then matched to the nearest TLE spacecraft.
+            The hologram holds the active bird and the previous one (make-before-break);
+            a third beam can flash for half a second at handover. The gold path is a
+            modeled dish → serving satellite → laser hops → gateway route locked to the
+            active bird. Consumer firmware does not publish the live hop chain or a
+            satellite ID — the lock is geometric.
+          </p>
+          <h2>Gold lines</h2>
+          <p>
+            Starlink does not publish live per-user traffic. Laser mesh is a geometric
+            4-neighbor model. Tap the Earth to drop extra user terminals. Not SpaceX routing.
+          </p>
+          <h2>Error</h2>
+          <p>
+            SGP4 is an approximation. Maneuvers, drag, and stale elements show up as
+            kilometers of error — typically about a degree at shell altitude. Tap a
+            spacecraft for name, NORAD id, and current altitude.
+          </p>
+          <h2>Credits</h2>
+          <p>
+            Conceived and designed by Anthony Taves. Copyright © 2026 Anthony Taves.
+            Written with Grok, from xAI.
+          </p>
+          <p>
+            Anthony Taves publishes software for iPhone at
+            <a href="https://vibealive.us" target="_blank" rel="noreferrer">vibealive.us</a>.
+          </p>
+          <p>
+            App Store privacy and support pages for this app are published under the
+            GitHub organization PatternWeave:
+            <a href="https://github.com/PatternWeave/orbitweave-legal" target="_blank" rel="noreferrer">github.com/PatternWeave/orbitweave-legal</a>.
+          </p>
+          <p>
+            Contact:
+            <a href="mailto:lumina.support@icloud.com">lumina.support@icloud.com</a>.
+          </p>
+          <p>
+            CelesTrak, created by Dr. T.S. Kelso — Supplemental GP fitted to SpaceX public
+            ephemerides, and GP / TLE.
+            <a href="https://celestrak.org/" target="_blank" rel="noreferrer">celestrak.org</a>.
+          </p>
+          <p>
+            SpaceX public Starlink ephemerides (72-hour Modified ITC) at
+            <a href="https://api.starlink.com/public-files/ephemerides/README.md" target="_blank" rel="noreferrer">api.starlink.com</a>.
+          </p>
+          <p>
+            NASA/Goddard Space Flight Center Scientific Visualization Studio,
+            Deep Star Maps 2020 (SVS 4851). Visualizations by Ernie Wright (USRA).
+            Gaia DR2: ESA/Gaia/DPAC.
+            Constellation figures based on those developed for the IAU by Alan MacRobert
+            of Sky and Telescope magazine (Roger Sinnott and Rick Fienberg).
+            <a href="https://svs.gsfc.nasa.gov/4851/" target="_blank" rel="noreferrer">svs.gsfc.nasa.gov/4851</a>.
+          </p>
+          <p>
+            Starlink ground stations:
+            <a href="https://huggingface.co/datasets/juliensimon/starlink-ground-stations" target="_blank" rel="noreferrer">juliensimon/starlink-ground-stations</a>,
+            Hugging Face, 2026, CC-BY-4.0. Dataset sources: FCC IBFS;
+            <a href="https://starlinkinsider.com/starlink-gateway-locations/" target="_blank" rel="noreferrer">Starlink Insider</a>;
+            OpenStreetMap Nominatim.
+          </p>
+          <p>
+            three.js 0.170.0 — Copyright © 2010–2024 three.js authors. MIT License.
+            <a href="https://github.com/mrdoob/three.js" target="_blank" rel="noreferrer">github.com/mrdoob/three.js</a>.
+          </p>
+          <p>
+            satellite.js 6.0.2 (SGP4/SDP4) — Copyright (C) 2013 Shashwat Kandadai,
+            UCSC Jack Baskin School of Engineering. MIT License.
+            <a href="https://github.com/shashwatak/satellite-js" target="_blank" rel="noreferrer">github.com/shashwatak/satellite-js</a>.
+          </p>
+          <p>
+            IBM Plex Sans and IBM Plex Mono — Copyright © 2017 IBM Corp. with Reserved Font
+            Name “Plex”. Designed by Mike Abbink at IBM with Bold Monday. SIL Open Font License.
+            <a href="https://github.com/IBM/plex" target="_blank" rel="noreferrer">github.com/IBM/plex</a>.
+          </p>
+          <p>
+            Galactic plane and Sagittarius A* use the existing NASA SVS 4851 Gaia shell.
+            J2000 for Sgr A*: RA 17h 45m 40s, Dec −29° 00′ 28″.
+            The Hammer teaching map is
+            <a href="https://www.physik.uzh.ch/~psaha/mus/globemw/" target="_blank" rel="noreferrer">The Globe in Milky-Way Projection</a>
+            (Prasenjit Saha, 2016). The ring is a didactic Schwarzschild lens of the Gaia
+            shell (shadow, photon ring, Einstein wrap) — not a science-grade Kerr render.
+            Science-grade rendering is
+            <a href="https://github.com/aplavin/Synchray.jl" target="_blank" rel="noreferrer">Synchray.jl</a>
+            /
+            <a href="https://blackhole.plav.in" target="_blank" rel="noreferrer">blackhole.plav.in</a>
+            (Alexander Plavin, MIT License). True Sgr A* shadow ~50 μas — the in-app ring is scaled so Earth can occult it.
+          </p>
+          <p>
+            Not an official SpaceX, Starlink, NASA, ESA, IBM, EHT, or xAI product.
+          </p>
+          <h2>Subscribe</h2>
+          <p>
+            OrbitWeave Yearly is an auto-renewing one-year subscription. The only export from the app is a generated image of the globe, saved to Photos.
+          </p>
+          <button type="button" class="sheet-action" id="sub-yearly">Subscribe yearly</button>
+          <button type="button" class="sheet-action" id="sub-restore">Restore purchases</button>
+        </article>
+      </section>
+      <section class="data-sheet" id="ui-sheet">
+        <article class="info-body">
+          <p class="brand">Ui</p>
+          <p class="credit">Every control, in order.</p>
+          <h2>1 · Top row</h2>
+          <p>
+            Five neon marks on the globe, left to right. No bar.
+            <b>Information</b> (magenta) opens the full-screen data sheet — catalog, model, credits, and yearly subscribe. Tap it again to close.
+            <b>Location</b> (violet) is this dish, in three steps.
+            <b>Equipment</b> (blue) opens the layer tray; tap again to put it away.
+            <b>Ui</b> (purple) is this page.
+            <b>Capture</b> (gold) saves an 8K render of the globe to Photos, sampling the NASA SVS 4851 Gaia map. That is the only export.
+          </p>
+          <h2>2 · Globe</h2>
+          <p>
+            One-finger drag spins and tilts; the Earth stays centered and will not flip over.
+            Pinch zooms. Two-finger drag rolls the horizon for a side slice through the atmosphere.
+          </p>
+          <h2>3 · Spacecraft</h2>
+          <p>
+            Tap a spacecraft for name, NORAD id, altitude, and a ~96 minute orbital path
+            (one revolution at shell altitude). Cards appear under the top row.
+            In Equipment, select <b>Orbital path</b>, then use on / off to show or hide the trail.
+          </p>
+          <h2>4 · User pins</h2>
+          <p>
+            Tap the Earth to drop a modeled user terminal. Gold lines from a pin are a geometric route, not live traffic.
+          </p>
+          <h2>5 · Equipment</h2>
+          <p>
+            Equipment opens a 12 mm strip of constellation tiles. Continent outlines and
+            <b>Galactic center</b> sit in their own two-tile stack at the bottom.
+            Tap a tile and a separate slider column opens — hue above luminosity, split at φ.
+            Tapping <b>Galactic center</b> locks Earth onto Sgr A* and opens a zoom slider
+            in that slider column — it dollies in and out on the Earth–Sgr A* line.
+            Turning that layer off, or leaving the tile, drops the lock so the globe
+            orbits and rolls as usual.
+            Notes open in the right column. The six-square grid at the top of those notes
+            is the layer mark, close, on, off, save, and reset.
+            The checkmark closes the notes; tap the same tile again to bring them back.
+            Tap the tile while notes are open to close notes and sliders.
+            Active tiles glow in their color; inactive tiles dim.
+            Swipe up on the tiles to dismiss the tray, or tap Equipment again.
+          </p>
+          <h2>6 · Layer look</h2>
+          <p>
+            With a tile selected, the slider column is hue above and luminosity below, split at φ.
+            The layer name lives in the notes pane, not over the sliders.
+            On / off, save, and reset live in the notes grid: green <b>I</b> and red <b>O</b> show or hide
+            the layer completely; hue and luminosity on the dock recolor it; luminosity to the bottom
+            also extinguishes it. Save stores the look; reset restores factory hue and luminosity.
+          </p>
+          <h2>7 · Location</h2>
+          <p>
+            <b>1.</b> Tap Location once to lock this dish. The camera flies to a nadir shot over the terminal.
+            Hologram beams lock the active bird and the previous one. GPS coordinates show in the status line.
+          </p>
+          <p>
+            <b>2.</b> Tap again to hide those GPS coordinates. Tracking stays on.
+          </p>
+          <p>
+            <b>3.</b> Tap again to stop tracking and leave the dish.
+          </p>
+          <p>
+            Join Starlink Wi‑Fi so the phone can reach 192.168.100.1. Local Network permission is for
+            the dish. Location When In Use is only used if the terminal does not publish GPS.
+          </p>
+          <h2>8 · Status</h2>
+          <p>
+            A slim bar on the bottom edge keeps <b>CelesTrak SupGP</b> (or GP / cache), spacecraft count,
+            UTC, dish lock, and Photos save. It stays put while Equipment, sliders, and notes are open.
+            Full-screen Information and Ui cover it.
+            Selecting a spacecraft or locking the dish fills inspect cards under the top row.
+            Those cards hide while the Equipment tray is open.
+          </p>
+        </article>
+      </section>
+      <div class="inspect" id="inspect"></div>
       <div class="tray" id="tray">
-        <div class="dock" id="dock"></div>
+        <div class="dock" id="dock">
+          <div class="dock-icons">
+            <div class="dock-tiles" id="dock-tiles"></div>
+            <div class="dock-globe" id="dock-globe"></div>
+          </div>
+          <div class="dock-sliders" id="dock-sliders">
+            <div class="bright-panel" id="bright-panel">
+              <div class="bright-split">
+                <div
+                  class="bright-slide hue-slide"
+                  id="hue-slide"
+                  role="slider"
+                  aria-valuemin="0"
+                  aria-valuemax="360"
+                  aria-valuenow="0"
+                  aria-label="Layer hue"
+                >
+                  <div class="bright-track hue-track">
+                    <span class="bright-thumb hue-thumb" id="hue-thumb"></span>
+                  </div>
+                </div>
+                <div
+                  class="bright-slide lum-slide"
+                  id="lum-slide"
+                  role="slider"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="44"
+                  aria-label="Layer luminosity"
+                >
+                  <div class="bright-track lum-track">
+                    <i class="bright-fill" id="lum-fill"></i>
+                    <span class="bright-thumb lum-thumb" id="lum-thumb"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="sgr-zoom" id="sgr-zoom">
+              <div
+                class="bright-slide sgr-slide"
+                id="sgr-slide"
+                role="slider"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+                aria-label="Earth zoom along Sagittarius A*"
+              >
+                <div class="bright-track sgr-track">
+                  <i class="bright-fill" id="sgr-fill"></i>
+                  <span class="bright-thumb sgr-thumb" id="sgr-thumb"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
         <aside class="copy-pane" id="copy-pane">
-          <article class="info-panel" id="info-tab">
-            <div class="info-body" id="info-body">
-              <p class="brand">OrbitWeave</p>
-              <p class="credit">
-                Designed by Anthony Taves.<br />
-                Made with Grok, from xAI.
-              </p>
-              <p>
-                Live positions of every published Starlink spacecraft on a black Earth,
-                propagated with SGP4 from public orbital data.
-              </p>
-              <h2>Sky</h2>
-              <p>
-                Catalog from CelesTrak. Primary feed is Supplemental GP, which T.S. Kelso
-                fits to SpaceX’s public ephemerides. Fallback is the operational GP / TLE group.
-                SpaceX also posts 72-hour Modified ITC ephemeris files, refreshed about every
-                eight hours, at
-                <a href="https://api.starlink.com/public-files/ephemerides/README.md" target="_blank" rel="noreferrer">api.starlink.com</a>.
-              </p>
-              <h2>Ground</h2>
-              <p>
-                Gateway markers come from FCC IBFS filings and the community list published as
-                <a href="https://huggingface.co/datasets/juliensimon/starlink-ground-stations" target="_blank" rel="noreferrer">juliensimon/starlink-ground-stations</a>
-                (CC-BY-4.0): 250 operational, 53 planned.
-              </p>
-              <h2>This dish</h2>
-              <p>
-                On the Starlink LAN the app polls the user terminal at 192.168.100.1 for GPS
-                and boresight azimuth / elevation. That look vector is drawn as holographic
-                beams from the dish into space, then matched to the nearest TLE spacecraft.
-                The hologram holds the active bird and the previous one (make-before-break);
-                a third beam can flash for half a second at handover. The gold path is a
-                modeled dish → serving satellite → laser hops → gateway route locked to the
-                active bird. Consumer firmware does not publish the live hop chain or a
-                satellite ID — the lock is geometric.
-              </p>
-              <h2>Gold lines</h2>
-              <p>
-                Starlink does not publish live per-user traffic. Laser mesh is a geometric
-                4-neighbor model. Tap the Earth to drop extra user terminals. Not SpaceX routing.
-              </p>
-              <h2>Error</h2>
-              <p>
-                SGP4 is an approximation. Maneuvers, drag, and stale elements show up as
-                kilometers of error — typically about a degree at shell altitude. Click a
-                satellite for name, NORAD id, and current altitude.
-              </p>
-              <h2>Colophon</h2>
-              <p>
-                Conceived and designed by Anthony Taves. Written with Grok, xAI’s model,
-                in 2026. The sky is CelesTrak and SpaceX’s public ephemerides; the ground
-                is community gateway filings. Not an official SpaceX, Starlink, or xAI
-                product — just a globe made in their orbit.
-              </p>
-            </div>
-          </article>
-          <article class="info-panel" id="ui-tab">
-            <div class="info-body">
-              <p class="brand">Interface</p>
-              <p class="credit">How to drive the globe and the chrome.</p>
-              <h2>Top buttons</h2>
-              <p>
-                Left to right: <b>Information</b> (data and method), <b>Location</b> (this dish),
-                <b>Equipment</b> (layer tiles), <b>Interface</b> (this page). All four stay on screen.
-              </p>
-              <h2>Globe</h2>
-              <p>
-                One finger drag spins and tilts; the Earth stays centered and will not flip over.
-                Pinch zooms. Two-finger drag rolls the horizon for a side slice through the atmosphere.
-              </p>
-              <p>
-                Tap a spacecraft for name, NORAD id, altitude, and a ~96 minute trail.
-                Tap the Earth to drop a modeled user pin.
-              </p>
-              <h2>Equipment tray</h2>
-              <p>
-                Equipment opens a two-column grid of layer tiles on the left. Tap a tile to show or hide
-                that asset. The small <b>(i)</b> on a tile opens full notes for that layer on the right.
-              </p>
-              <p>
-                Swipe <b>up on the tiles</b> to put the tray away. The grid and any open notes slide up
-                together. You can also tap Equipment again.
-              </p>
-              <h2>Reading notes</h2>
-              <p>
-                Scroll the page on the right to read. Scrolling that text does not close it.
-                Information and Interface use the same right-hand page.
-              </p>
-              <h2>Location / this dish</h2>
-              <p>
-                Location arms dish tracking. The camera flies to a look-down orbital shot over the terminal.
-                Hologram beams lock one or two birds (active and previous). The inspect card lists them.
-                Optional gold path is a geometric guess to a gateway, not live Starlink traffic.
-              </p>
-              <p>
-                Join Starlink Wi‑Fi so the phone can reach 192.168.100.1. Local Network permission is for
-                the dish. Location When In Use is only used if the terminal does not publish GPS.
-              </p>
-            </div>
-          </article>
           <aside class="layer-info" id="layer-info"></aside>
         </aside>
       </div>
+      <div class="floor" id="floor">
+        <span class="floor-source" id="source-line">CelesTrak</span>
+        <span class="floor-clock" id="clock"></span>
+        <span class="floor-status" id="status-line">Loading catalog…</span>
+      </div>
     </div>
-    <div class="credit-line">Designed by Anthony Taves · Grok / xAI</div>
-    <div class="status" id="status-line">Loading element sets…</div>
-    <div class="clock" id="clock"></div>
-    <div class="inspect" id="inspect"></div>
     <div class="load" id="load"><div class="bar"><i></i></div><div id="load-text">Fetching catalog</div></div>
   `;
 
+  const tiles = root.querySelector<HTMLElement>("#dock-tiles")!;
+  const globeTiles = root.querySelector<HTMLElement>("#dock-globe")!;
   const dock = root.querySelector<HTMLElement>("#dock")!;
+  const brightPanel = root.querySelector<HTMLElement>("#bright-panel")!;
+  const hueSlide = root.querySelector<HTMLElement>("#hue-slide")!;
+  const hueThumb = root.querySelector<HTMLElement>("#hue-thumb")!;
+  const lumSlide = root.querySelector<HTMLElement>("#lum-slide")!;
+  const lumFill = root.querySelector<HTMLElement>("#lum-fill")!;
+  const lumThumb = root.querySelector<HTMLElement>("#lum-thumb")!;
+  const sgrZoom = root.querySelector<HTMLElement>("#sgr-zoom")!;
+  const sgrSlide = root.querySelector<HTMLElement>("#sgr-slide")!;
+  const sgrFill = root.querySelector<HTMLElement>("#sgr-fill")!;
+  const sgrThumb = root.querySelector<HTMLElement>("#sgr-thumb")!;
+  const clockEl = root.querySelector<HTMLElement>("#clock");
+  let clockText = "";
+  const lookMap = loadLook();
+  let brightId: LayerId | null = null;
   const tray = root.querySelector<HTMLElement>("#tray")!;
   const copyPane = root.querySelector<HTMLElement>("#copy-pane")!;
   const layerInfo = root.querySelector<HTMLElement>("#layer-info")!;
-  const tab = root.querySelector<HTMLElement>("#info-tab")!;
-  const uiTab = root.querySelector<HTMLElement>("#ui-tab")!;
+  const sheet = root.querySelector<HTMLElement>("#data-sheet")!;
+  const uiSheet = root.querySelector<HTMLElement>("#ui-sheet")!;
   const toggle = root.querySelector<HTMLButtonElement>("#info-toggle")!;
   const uiBtn = root.querySelector<HTMLButtonElement>("#ui-toggle")!;
   const netBtn = root.querySelector<HTMLButtonElement>("#net-toggle")!;
 
   const syncCopyPane = () => {
-    copyPane.classList.toggle(
-      "open",
-      tab.classList.contains("open") || uiTab.classList.contains("open") || layerInfo.classList.contains("open"),
-    );
+    copyPane.classList.toggle("open", layerInfo.classList.contains("open"));
+  };
+
+  const syncSheets = () => {
+    root.classList.toggle("sheet-open", sheet.classList.contains("open") || uiSheet.classList.contains("open"));
   };
 
   const closeAbout = () => {
-    tab.classList.remove("open");
+    sheet.classList.remove("open");
     toggle.classList.remove("on");
     toggle.setAttribute("aria-expanded", "false");
-    syncCopyPane();
+    syncSheets();
   };
 
   const closeUi = () => {
-    uiTab.classList.remove("open");
+    uiSheet.classList.remove("open");
     uiBtn.classList.remove("on");
     uiBtn.setAttribute("aria-expanded", "false");
+    syncSheets();
+  };
+
+  const lookCssFor = (id: LayerId) => lookCss(LAYER_SWATCH[id], lookMap[id].hue, lookMap[id].lum);
+
+  const paintTile = (id: LayerId) => {
+    const btn = root.querySelector<HTMLElement>(`.layer[data-layer="${id}"]`);
+    if (!btn) return;
+    btn.style.color = lookCssFor(id);
+  };
+
+  const paintLook = (id: LayerId) => {
+    const css = lookCssFor(id);
+    paintTile(id);
+    if (brightId === id) {
+      brightPanel.style.setProperty("--bright", css);
+      layerInfo.style.setProperty("--look", css);
+      const mark = layerInfo.querySelector<HTMLElement>(".sheet-mark");
+      if (mark) mark.style.color = css;
+    }
+    for (const card of root.querySelectorAll<HTMLElement>(`.inspect-card[data-layer="${id}"]`)) {
+      card.style.color = css;
+    }
+  };
+
+  const paintHue = (hue: number) => {
+    const t = clampHue(hue) / 360;
+    hueThumb.style.bottom = `${t * 100}%`;
+    hueSlide.setAttribute("aria-valuenow", String(Math.round(clampHue(hue))));
+  };
+
+  const paintLum = (v: number) => {
+    const t = (clampBright(v) - BRIGHT_MIN) / (BRIGHT_MAX - BRIGHT_MIN);
+    lumFill.style.height = `${t * 100}%`;
+    lumThumb.style.bottom = `${t * 100}%`;
+    lumSlide.setAttribute("aria-valuenow", String(Math.round(t * 100)));
+  };
+
+  const paintSgrZoom = (t: number) => {
+    const u = Math.max(0, Math.min(1, t));
+    sgrFill.style.height = `${u * 100}%`;
+    sgrThumb.style.bottom = `${u * 100}%`;
+    sgrSlide.setAttribute("aria-valuenow", String(Math.round(u * 100)));
+  };
+
+  const showSgrZoom = (on: boolean) => {
+    sgrZoom.classList.toggle("open", on);
+    dock.classList.toggle("sgr-locked", on);
+  };
+
+  const syncPower = (on: boolean) => {
+    const visOn = layerInfo.querySelector<HTMLButtonElement>("#vis-on");
+    const visOff = layerInfo.querySelector<HTMLButtonElement>("#vis-off");
+    if (!visOn || !visOff) return;
+    visOn.classList.toggle("on", on);
+    visOff.classList.toggle("on", !on);
+    visOn.setAttribute("aria-pressed", String(on));
+    visOff.setAttribute("aria-pressed", String(!on));
+  };
+
+  const setLum = (id: LayerId, v: number, persist: boolean) => {
+    lookMap[id].lum = clampBright(v);
+    onBright(id, lookMap[id].lum);
+    paintLook(id);
+    if (brightId === id) paintLum(lookMap[id].lum);
+    if (persist) persistLook(lookMap);
+  };
+
+  const setHue = (id: LayerId, v: number, persist: boolean) => {
+    lookMap[id].hue = clampHue(v);
+    onHue(id, lookMap[id].hue);
+    paintLook(id);
+    if (brightId === id) paintHue(lookMap[id].hue);
+    if (persist) persistLook(lookMap);
+  };
+
+  const hideLayerCopy = () => {
+    layerInfo.classList.remove("open");
     syncCopyPane();
   };
 
   const closeLayerSheet = () => {
+    if (brightId === "galaxy" || layerInfo.dataset.layer === "galaxy") onReleaseGalaxy();
     layerInfo.classList.remove("open");
     layerInfo.innerHTML = "";
     layerInfo.dataset.layer = "";
-    for (const b of root.querySelectorAll(".chip-info")) {
-      b.classList.remove("on");
-      b.setAttribute("aria-expanded", "false");
-    }
+    brightPanel.classList.remove("open");
+    dock.classList.remove("expanded");
+    showSgrZoom(false);
+    brightId = null;
+    for (const b of root.querySelectorAll(".layer[data-layer]")) b.classList.remove("picked");
     syncCopyPane();
   };
 
@@ -290,8 +652,6 @@ export function createHud(
     tray.classList.remove("open");
     root.classList.remove("tray-open");
     netBtn.setAttribute("aria-expanded", "false");
-    closeAbout();
-    closeUi();
     closeLayerSheet();
   };
 
@@ -319,47 +679,192 @@ export function createHud(
     closeAbout();
     closeUi();
     openTray();
-    for (const b of root.querySelectorAll(".chip-info")) {
-      b.classList.toggle("on", (b as HTMLElement).dataset.info === id);
-      b.setAttribute("aria-expanded", String((b as HTMLElement).dataset.info === id));
+    for (const b of root.querySelectorAll<HTMLElement>(".layer[data-layer]")) {
+      b.classList.toggle("picked", b.dataset.layer === id);
     }
     layerInfo.dataset.layer = id;
     layerInfo.classList.add("open");
-    layerInfo.innerHTML = `<section class="sheet-row focus" style="border-left-color:${LAYER_SWATCH[id]}">
+    brightId = id;
+    brightPanel.classList.add("open");
+    dock.classList.add("expanded");
+    showSgrZoom(id === "galaxy");
+    if (id === "galaxy") {
+      paintSgrZoom(0);
+      root.querySelector<HTMLElement>('.layer[data-layer="galaxy"]')?.closest(".chip")?.scrollIntoView({
+        block: "nearest",
+      });
+    } else {
+      onReleaseGalaxy();
+    }
+    const look = lookMap[id];
+    const css = lookCssFor(id);
+    brightPanel.style.setProperty("--bright", css);
+    layerInfo.style.setProperty("--look", css);
+    paintHue(look.hue);
+    paintLum(look.lum);
+    const pressed = root.querySelector(`.layer[data-layer="${id}"]`)?.getAttribute("aria-pressed") === "true";
+    layerInfo.innerHTML = `<section class="sheet">
       <div class="sheet-head">
-        <div class="sheet-copy">
-          <h2>${row.name}</h2>
-          <p class="sheet-type">${row.type}</p>
-        </div>
-        <div class="sheet-mark" style="color:${LAYER_SWATCH[id]}" aria-hidden="true">${ICONS[id]}</div>
+        <button type="button" class="sheet-btn sheet-mark" style="color:${css}" title="${LAYER_LABEL[id]}">${ICONS[id]}<span class="sr">${LAYER_LABEL[id]}</span></button>
+        <button type="button" class="sheet-btn sheet-check" title="Close notes">${CHECK_ICON}<span class="sr">Close notes</span></button>
+        <button type="button" class="sheet-btn vis-on" id="vis-on" title="On">${POWER_ON_ICON}<span class="sr">On</span></button>
+        <button type="button" class="sheet-btn vis-off" id="vis-off" title="Off">${POWER_OFF_ICON}<span class="sr">Off</span></button>
+        <button type="button" class="sheet-btn sheet-save" id="bright-save" title="Save">${SAVE_ICON}<span class="sr">Save</span></button>
+        <button type="button" class="sheet-btn sheet-reset" id="bright-reset" title="Reset">${RESET_ICON}<span class="sr">Reset</span></button>
       </div>
-      <p>${row.capabilities}</p>
-      <p>${row.detail}</p>
+      <h2>${row.name}</h2>
+      <p class="sheet-type">${row.type}</p>
+      <p class="sheet-detail">${row.capabilities}</p>
+      <p class="sheet-detail">${row.detail}</p>
     </section>`;
+    syncPower(pressed);
+    layerInfo.querySelector(".sheet-check")?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      hideLayerCopy();
+    });
+    layerInfo.querySelector("#vis-on")?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      onVisible(id, true);
+      if (id === "galaxy") {
+        showSgrZoom(true);
+        onFrameGalaxy();
+      }
+    });
+    layerInfo.querySelector("#vis-off")?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      onVisible(id, false);
+      if (id === "galaxy") {
+        showSgrZoom(false);
+        onReleaseGalaxy();
+      }
+    });
+    layerInfo.querySelector("#bright-save")?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      persistLook(lookMap);
+      paintLook(id);
+      const btn = ev.currentTarget as HTMLElement;
+      btn.classList.add("flash");
+      window.setTimeout(() => btn.classList.remove("flash"), 520);
+    });
+    layerInfo.querySelector("#bright-reset")?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const fresh = factoryLook(id);
+      setHue(id, fresh.hue, false);
+      setLum(id, fresh.lum, true);
+      const btn = ev.currentTarget as HTMLElement;
+      btn.classList.add("flash");
+      window.setTimeout(() => btn.classList.remove("flash"), 520);
+    });
     syncCopyPane();
   };
 
-  for (const id of LAYER_ORDER) {
-    const info = LAYER_INFO[id];
+  const mountTile = (host: HTMLElement, id: LayerId) => {
     const chip = document.createElement("div");
     chip.className = "chip";
     chip.innerHTML = `
       <button type="button" class="layer tile" data-layer="${id}" aria-pressed="true" aria-label="${LAYER_LABEL[id]}" title="${LAYER_HINT[id]}" style="color:${LAYER_SWATCH[id]}">
         ${ICONS[id]}<span class="sr" data-count>0</span>
       </button>
-      <button type="button" class="chip-info" data-info="${id}" title="${info.name} — type and capabilities" aria-expanded="false">${INFO_SMALL}</button>
     `;
-    dock.appendChild(chip);
-    chip.querySelector(".layer")?.addEventListener("click", () => onToggle(id));
-    chip.querySelector(".chip-info")?.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      const closing = layerInfo.classList.contains("open") && layerInfo.dataset.layer === id;
-      if (closing) {
+    host.appendChild(chip);
+    chip.querySelector(".layer")?.addEventListener("click", () => {
+      if (layerInfo.classList.contains("open") && layerInfo.dataset.layer === id) {
         closeLayerSheet();
         return;
       }
+      if (id === "galaxy") {
+        onVisible(id, true);
+        onFrameGalaxy();
+      }
       showLayerCopy(id);
     });
+  };
+  for (const id of FLEET_LAYERS) mountTile(tiles, id);
+  for (const id of GLOBE_LAYERS) mountTile(globeTiles, id);
+
+  const tFromPointer = (slide: HTMLElement, clientY: number) => {
+    const r = slide.querySelector(".bright-track")!.getBoundingClientRect();
+    if (r.height <= 0) return 0;
+    return Math.max(0, Math.min(1, (r.bottom - clientY) / r.height));
+  };
+
+  const bindSlide = (
+    slide: HTMLElement,
+    apply: (id: LayerId, t: number) => void,
+  ) => {
+    let sliding = false;
+    const down = (ev: PointerEvent) => {
+      if (!brightId) return;
+      sliding = true;
+      slide.setPointerCapture(ev.pointerId);
+      apply(brightId, tFromPointer(slide, ev.clientY));
+      ev.preventDefault();
+      ev.stopPropagation();
+    };
+    const move = (ev: PointerEvent) => {
+      if (!sliding || !brightId) return;
+      apply(brightId, tFromPointer(slide, ev.clientY));
+      ev.preventDefault();
+      ev.stopPropagation();
+    };
+    const up = (ev: PointerEvent) => {
+      if (!sliding) return;
+      sliding = false;
+      try {
+        slide.releasePointerCapture(ev.pointerId);
+      } catch {
+        /* already released */
+      }
+      ev.stopPropagation();
+    };
+    slide.addEventListener("pointerdown", down);
+    slide.addEventListener("pointermove", move);
+    slide.addEventListener("pointerup", up);
+    slide.addEventListener("pointercancel", up);
+  };
+
+  bindSlide(hueSlide, (id, t) => setHue(id, t * 360, false));
+  bindSlide(lumSlide, (id, t) => setLum(id, BRIGHT_MIN + t * (BRIGHT_MAX - BRIGHT_MIN), false));
+
+  {
+    let sliding = false;
+    const down = (ev: PointerEvent) => {
+      sliding = true;
+      sgrSlide.setPointerCapture(ev.pointerId);
+      const t = tFromPointer(sgrSlide, ev.clientY);
+      paintSgrZoom(t);
+      onSgrZoom(t);
+      ev.preventDefault();
+      ev.stopPropagation();
+    };
+    const move = (ev: PointerEvent) => {
+      if (!sliding) return;
+      const t = tFromPointer(sgrSlide, ev.clientY);
+      paintSgrZoom(t);
+      onSgrZoom(t);
+      ev.preventDefault();
+      ev.stopPropagation();
+    };
+    const up = (ev: PointerEvent) => {
+      if (!sliding) return;
+      sliding = false;
+      try {
+        sgrSlide.releasePointerCapture(ev.pointerId);
+      } catch {
+        /* already released */
+      }
+      ev.stopPropagation();
+    };
+    sgrSlide.addEventListener("pointerdown", down);
+    sgrSlide.addEventListener("pointermove", move);
+    sgrSlide.addEventListener("pointerup", up);
+    sgrSlide.addEventListener("pointercancel", up);
+  }
+
+  for (const id of LAYER_ORDER) {
+    onBright(id, lookMap[id].lum);
+    onHue(id, lookMap[id].hue);
+    paintTile(id);
   }
 
   const syncNet = () => {
@@ -385,33 +890,55 @@ export function createHud(
     syncNet();
   });
 
-  root.querySelector("#dish-toggle")?.addEventListener("click", onDish);
+  root.querySelector("#dish-toggle")?.addEventListener("click", () => {
+    closeAbout();
+    closeUi();
+    onDish();
+  });
 
   toggle.addEventListener("click", () => {
-    const open = !tab.classList.contains("open");
+    const open = !sheet.classList.contains("open");
     if (open) {
       closeUi();
       closeLayerSheet();
-      openTray();
-      tab.classList.add("open");
+      if (tray.classList.contains("open")) hideTray();
+      sheet.classList.add("open");
+      root.classList.add("sheet-open");
       toggle.classList.add("on");
       toggle.setAttribute("aria-expanded", "true");
-      syncCopyPane();
       return;
     }
     closeAbout();
   });
 
+  root.querySelector("#capture-toggle")?.addEventListener("click", () => {
+    closeAbout();
+    closeUi();
+    if (tray.classList.contains("open")) hideTray();
+    const cap = root.querySelector("#capture-toggle");
+    cap?.classList.add("on");
+    window.setTimeout(() => cap?.classList.remove("on"), 420);
+    onCapture();
+  });
+  root.querySelector("#sub-yearly")?.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    onSubscribe();
+  });
+  root.querySelector("#sub-restore")?.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    onRestorePurchases();
+  });
+
   uiBtn.addEventListener("click", () => {
-    const open = !uiTab.classList.contains("open");
+    const open = !uiSheet.classList.contains("open");
     if (open) {
       closeAbout();
       closeLayerSheet();
-      openTray();
-      uiTab.classList.add("open");
+      if (tray.classList.contains("open")) hideTray();
+      uiSheet.classList.add("open");
+      root.classList.add("sheet-open");
       uiBtn.classList.add("on");
       uiBtn.setAttribute("aria-expanded", "true");
-      syncCopyPane();
       return;
     }
     closeUi();
@@ -431,6 +958,7 @@ export function createHud(
   };
   const onDockMove = (ev: TouchEvent) => {
     if (!swiping || ev.touches.length !== 1) return;
+    if (tiles.scrollTop > 1) return;
     const dx = ev.touches[0].clientX - swipeX;
     const dy = ev.touches[0].clientY - swipeY;
     if (!dragging) {
@@ -459,15 +987,21 @@ export function createHud(
     }
     dragging = false;
   };
-  dock.addEventListener("touchstart", onDockStart as EventListener, { passive: true });
-  dock.addEventListener("touchmove", onDockMove as EventListener, { passive: true });
-  dock.addEventListener("touchend", onDockEnd as EventListener, { passive: true });
-  dock.addEventListener("touchcancel", onDockEnd as EventListener, { passive: true });
+  tiles.addEventListener("touchstart", onDockStart as EventListener, { passive: true });
+  tiles.addEventListener("touchmove", onDockMove as EventListener, { passive: true });
+  tiles.addEventListener("touchend", onDockEnd as EventListener, { passive: true });
+  tiles.addEventListener("touchcancel", onDockEnd as EventListener, { passive: true });
 
   return {
     setStatus(text: string) {
       const el = root.querySelector("#status-line");
       if (el) el.textContent = text;
+    },
+    setSource(source: CatalogSource, count?: number) {
+      const el = root.querySelector("#source-line");
+      if (!el) return;
+      const name = source === "supgp" ? "CelesTrak SupGP" : source === "gp" ? "CelesTrak GP" : "cached OMM";
+      el.textContent = count != null ? `${name} · ${count.toLocaleString()}` : name;
     },
     setLoading(text: string | null) {
       const wrap = root.querySelector("#load");
@@ -491,6 +1025,7 @@ export function createHud(
     setPressed(id: LayerId, on: boolean) {
       const btn = root.querySelector(`.layer[data-layer="${id}"]`);
       btn?.setAttribute("aria-pressed", String(on));
+      if (brightId === id) syncPower(on);
       const anyOn = [...root.querySelectorAll<HTMLElement>(".layer[data-layer]")].some(
         (b) => b.getAttribute("aria-pressed") === "true",
       );
@@ -499,8 +1034,10 @@ export function createHud(
       net?.setAttribute("aria-pressed", String(anyOn));
     },
     setClock(date: Date) {
-      const el = root.querySelector("#clock");
-      if (el) el.textContent = `${date.toISOString().slice(0, 19)}Z  UTC`;
+      const text = `${date.toISOString().slice(0, 19).replace("T", " ")}Z`;
+      if (text === clockText) return;
+      clockText = text;
+      if (clockEl) clockEl.textContent = text;
     },
     setInspect(html: string | null) {
       const el = root.querySelector("#inspect");
@@ -512,14 +1049,27 @@ export function createHud(
       }
       el.classList.add("show");
       el.innerHTML = html;
+      for (const card of el.querySelectorAll<HTMLElement>("[data-layer]")) {
+        const id = card.dataset.layer as LayerId;
+        if (!(id in lookMap)) continue;
+        card.style.color = lookCssFor(id);
+      }
     },
-    setSource(source: CatalogSource) {
-      this.setStatus(sourceLabel(source));
-    },
-    setDishArmed(on: boolean) {
+
+    setDishMode(mode: DishHudMode) {
       const btn = root.querySelector("#dish-toggle");
-      btn?.classList.toggle("on", on);
-      btn?.setAttribute("aria-pressed", String(on));
+      if (!btn) return;
+      btn.classList.toggle("on", mode !== "off");
+      btn.classList.toggle("obscure", mode === "obscure");
+      btn.setAttribute("aria-pressed", String(mode !== "off"));
+      btn.setAttribute(
+        "title",
+        mode === "off"
+          ? "Location — this dish"
+          : mode === "on"
+            ? "Location — hide GPS"
+            : "Location — stop tracking",
+      );
     },
   };
 }

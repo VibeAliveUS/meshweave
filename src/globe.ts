@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { DishLockRole } from "./dish-locks";
-import { ecefKmToScene, holoConeScale, holoRingRadius, HOLO_CONE_BASE, HOLO_CONE_TOP, latLonToScene, nadirOrbitCamera } from "./math";
-import { SKY_COLOR, type Gateway, type LayerId, type SatMeta, type SkyKind } from "./types";
+import { EARTH_R_KM, ecefKmToScene, gmstRad, holoConeScale, holoRingRadius, HOLO_CONE_BASE, HOLO_CONE_TOP, latLonToScene, nadirOrbitCamera } from "./math";
+import { applyLook, defaultHueFromHex, defaultHueFromRgb } from "./color";
+import { LAYER_ORDER, LAYER_SWATCH, SKY_COLOR, type Gateway, type LayerId, type SatMeta, type SkyKind } from "./types";
 
 export type HoloLock = {
   pos: [number, number, number];
@@ -76,7 +77,7 @@ const SAT_VERT = /* glsl */ `
       return;
     }
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = min(18.0, aSize * uScale / max(0.5, -mv.z));
+    gl_PointSize = min(36.0, aSize * uScale / max(0.5, -mv.z));
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -89,7 +90,162 @@ const SAT_FRAG = /* glsl */ `
     if (d > 1.0) discard;
     float core = exp(-d * 4.0);
     float halo = exp(-d * 1.6) * 0.45;
-    gl_FragColor = vec4(vColor, core + halo);
+    float gain = max(vColor.r, max(vColor.g, vColor.b));
+    if (gain < 0.012) discard;
+    gl_FragColor = vec4(vColor, (core + halo) * min(gain, 1.0));
+  }
+`;
+
+/** Didactic Schwarzschild cartoon of the Gaia shell around Sgr A*. */
+const BH_DIST = 26.2;
+/** Shadow edge in disc UV — sized so it matches Earth at max zoom. */
+const LENS_B_SH = 0.54;
+const LENS_B_PH2 = 0.61;
+const LENS_B_PH = 0.70;
+
+const LENS_VERT = /* glsl */ `
+  varying vec3 vWorld;
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    vec4 w = modelMatrix * vec4(position, 1.0);
+    vWorld = w.xyz;
+    gl_Position = projectionMatrix * viewMatrix * w;
+  }
+`;
+
+const LENS_FRAG = /* glsl */ `
+  uniform sampler2D uGaia;
+  uniform vec3 uSgr;
+  uniform mat3 uWorldToShell;
+  uniform vec3 uTint;
+  uniform float uGain;
+  uniform float uTime;
+  uniform float uBsh;
+  uniform float uBph;
+  uniform float uBph2;
+  varying vec3 vWorld;
+  varying vec2 vUv;
+
+  vec2 skyUv(vec3 d) {
+    d = normalize(d);
+    float theta = acos(clamp(d.y, -1.0, 1.0));
+    float phi = atan(d.z, -d.x);
+    float u = fract(phi / 6.28318530718);
+    float v = 1.0 - theta / 3.14159265359;
+    return vec2(u, v);
+  }
+
+  vec3 sampleGaia(vec3 d) {
+    return texture2D(uGaia, skyUv(d)).rgb * vec3(1.38, 1.34, 1.42);
+  }
+
+  vec3 rodrigues(vec3 v, vec3 axis, float a) {
+    float c = cos(a);
+    float s = sin(a);
+    return v * c + cross(axis, v) * s + axis * dot(axis, v) * (1.0 - c);
+  }
+
+  void main() {
+    vec2 q = vUv * 2.0 - 1.0;
+    float rho = length(q);
+    if (rho > 1.0) discard;
+
+    vec3 rd = normalize(uWorldToShell * (vWorld - cameraPosition));
+    vec3 sgr = normalize(uSgr);
+    vec3 west = cross(vec3(0.0, 1.0, 0.0), sgr);
+    if (dot(west, west) < 0.01) west = cross(vec3(1.0, 0.0, 0.0), sgr);
+    west = normalize(west);
+    vec3 north = normalize(cross(sgr, west));
+    vec3 perp = rd - sgr * dot(rd, sgr);
+    float perpL = length(perp);
+    vec3 around = perpL > 1e-5 ? perp / perpL : west;
+    float phi = atan(dot(around, north), dot(around, west));
+
+    float B_SH = uBsh;
+    float B_PH2 = uBph2;
+    float B_PH = uBph;
+    float gain = max(0.0, uGain);
+    float edge = 1.0 - smoothstep(0.80, 0.997, rho);
+
+    float swirl = 0.18 * sin(uTime * 0.15 + phi);
+    vec3 aroundF = rodrigues(around, sgr, swirl);
+
+    vec3 axis = cross(sgr, rd);
+    float al = length(axis);
+    float tRing = 1.0 - smoothstep(B_SH, 0.88, rho);
+    float defl = tRing * (0.42 + 1.15 * exp(-pow((rho - 0.5 * (B_PH + B_PH2)) / 0.14, 2.0)));
+    vec3 warped = rd;
+    if (al > 1e-5) warped = rodrigues(rd, axis / al, defl);
+
+    float polar = mix(0.42, 0.10, smoothstep(B_SH, B_PH, rho));
+    vec3 wrapDir = normalize(sgr * cos(polar) + aroundF * sin(polar));
+    vec3 wrapInv = normalize(-sgr * cos(polar * 0.4) + aroundF * sin(polar + 3.14159265));
+
+    float inLens = smoothstep(B_SH * 0.92, B_SH + 0.03, rho) * (1.0 - smoothstep(0.76, 0.95, rho));
+    float inSplit = smoothstep(B_SH, B_PH2, rho) * (1.0 - smoothstep(B_PH, B_PH + 0.05, rho));
+
+    vec3 sky = sampleGaia(mix(rd, warped, inLens));
+    sky = mix(sky, sampleGaia(wrapDir), inLens * 0.82);
+    sky = mix(sky, sampleGaia(wrapInv), inSplit * 0.62);
+    sky *= 1.0 + inSplit * 0.55;
+
+    float shadow = 1.0 - smoothstep(B_SH * 0.88, B_SH * 1.01, rho);
+    vec3 col = mix(sky, vec3(0.0), shadow);
+
+    float ring = exp(-pow((rho - B_PH) / 0.012, 2.0));
+    float ring2 = exp(-pow((rho - B_PH2) / 0.010, 2.0));
+    float doppler = 0.58 + 0.42 * cos(phi - 0.7 + uTime * 0.05);
+    vec3 fire = mix(uTint, vec3(1.16, 1.06, 0.92), clamp(gain, 0.0, 1.0));
+    col += fire * (ring * 1.45 + ring2 * 1.2) * doppler * gain;
+    col += fire * 0.08 * exp(-pow((rho - B_SH) / 0.04, 2.0)) * (1.0 - shadow) * gain;
+
+    float alpha = edge * mix(0.9, 1.0, max(shadow, max(inLens, ring)));
+    alpha *= clamp(gain, 0.0, 1.0);
+    if (alpha < 0.012) discard;
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
+/** Gold galactic equator on the Gaia shell — bulge only, not a 3D hoop. */
+const EQUATOR_VERT = /* glsl */ `
+  varying vec3 vDir;
+  void main() {
+    vDir = position;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const EQUATOR_FRAG = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uOpacity;
+  varying vec3 vDir;
+
+  const float NGP_RA = 3.366033;
+  const float NGP_DEC = 0.473477;
+  const float L_NCP = 2.145567;
+  const float DEG = 57.2957795;
+
+  void main() {
+    vec3 d = normalize(vDir);
+    float dec = asin(clamp(d.y, -1.0, 1.0));
+    float ra = atan(d.z, d.x);
+    float cd = cos(dec);
+    float sd = sin(dec);
+    float dRa = ra - NGP_RA;
+    float cA = cos(dRa);
+    float sA = sin(dRa);
+    float sinb = sd * sin(NGP_DEC) + cd * cos(NGP_DEC) * cA;
+    float bDeg = asin(clamp(sinb, -1.0, 1.0)) * DEG;
+    float lDeg = (L_NCP - atan(cd * sA, cos(NGP_DEC) * sd - sin(NGP_DEC) * cd * cA)) * DEG;
+    lDeg = mod(lDeg + 180.0, 360.0) - 180.0;
+
+    float inner = 1.0 - smoothstep(28.0, 48.0, abs(lDeg));
+    float core = exp(-pow(bDeg / 0.28, 2.0));
+    float glow = exp(-pow(bDeg / 0.95, 2.0)) * 0.22;
+    float a = (core + glow) * inner * uOpacity;
+    if (a < 0.03) discard;
+    gl_FragColor = vec4(uColor, a);
   }
 `;
 
@@ -102,6 +258,31 @@ function lineMaterial(color: THREE.Color, opacity: number): THREE.ShaderMaterial
     },
     vertexShader: LINE_VERT,
     fragmentShader: LINE_FRAG,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.AdditiveBlending,
+  });
+}
+
+function trailMaterial(color: THREE.Color, opacity: number): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: color },
+      uOpacity: { value: opacity },
+    },
+    vertexShader: /* glsl */ `
+      void main() {
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      void main() {
+        gl_FragColor = vec4(uColor, uOpacity);
+      }
+    `,
     transparent: true,
     depthWrite: false,
     depthTest: true,
@@ -127,12 +308,23 @@ export class Globe {
   private gwN = 0;
   private readonly gwKind = new Uint8Array(400);
   private readonly gwPhase = new Float32Array(400);
+  private readonly bright = Object.fromEntries(LAYER_ORDER.map((id) => [id, 1])) as Record<LayerId, number>;
+  private readonly hue = Object.fromEntries(
+    LAYER_ORDER.map((id) => [id, defaultHueFromHex(LAYER_SWATCH[id])]),
+  ) as Record<LayerId, number>;
+  private islShown = false;
+  private feederShown = false;
+  private pathShown = false;
+  private orbitOn = true;
+  private trailHeld = false;
   private readonly islMat: THREE.ShaderMaterial;
   private readonly feederMat: THREE.ShaderMaterial;
   private readonly pathMat: THREE.ShaderMaterial;
   private readonly pathGeo: THREE.BufferGeometry;
   private readonly userMesh: THREE.InstancedMesh;
   private readonly coastMat: THREE.ShaderMaterial;
+  private readonly coastLine: THREE.LineSegments;
+  private coastOn = true;
   private readonly atmoMat: THREE.ShaderMaterial;
   private readonly dishGroup = new THREE.Group();
   private readonly dishPanel: THREE.Mesh;
@@ -151,11 +343,29 @@ export class Globe {
   private tracking = false;
   private fly: { from: THREE.Vector3; to: THREE.Vector3; t: number } | null = null;
   private nadirHold = false;
+  private sgrHold = false;
+  private sgrDist = 0;
+  private readonly starShell: THREE.Mesh;
+  private readonly galaxyGroup: THREE.Group;
+  private readonly galaxyEquatorMat: THREE.ShaderMaterial;
+  private readonly galaxyDonut: THREE.Mesh;
+  private readonly galaxyDonutMat: THREE.ShaderMaterial;
+  private readonly sgrLocal: THREE.Vector3;
+  private readonly shellInv = new THREE.Matrix4();
+  private readonly sgrWorld = new THREE.Vector3();
+  private galaxyOn = false;
+  private gaia8k: THREE.Texture | null = null;
+  private gaia8kTried = false;
   private readonly worldUp = new THREE.Vector3(0, 1, 0);
   private readonly nadir = new THREE.Vector3();
   private readonly ahead = new THREE.Vector3();
   private readonly lookDir = new THREE.Vector3();
   private readonly visualUp = new THREE.Vector3();
+  private frameMs = 0;
+  private satStyleKey = "";
+  private readonly satRgb = {} as Record<SkyKind, [number, number, number]>;
+  private gwStyleKey = "";
+  private readonly dampBase = 0.08;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({
@@ -163,10 +373,12 @@ export class Globe {
       antialias: true,
       alpha: false,
       powerPreference: "high-performance",
+      preserveDrawingBuffer: false,
     });
+    this.frameMs = performance.now();
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
-    this.renderer.setClearColor(0x050506, 1);
+    this.renderer.setClearColor(0x000000, 1);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.008, 80);
@@ -175,7 +387,7 @@ export class Globe {
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.08;
+    this.controls.dampingFactor = this.dampBase;
     this.controls.enablePan = false;
     this.controls.enableRotate = true;
     this.controls.enableZoom = true;
@@ -188,6 +400,7 @@ export class Globe {
     this.controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
     this.controls.addEventListener("start", () => {
       this.nadirHold = false;
+      this.clearSgrHold();
     });
     this.applyZoomLimits(true);
 
@@ -255,11 +468,11 @@ export class Globe {
       depthTest: true,
       blending: THREE.NormalBlending,
     });
-    const coast = new THREE.LineSegments(new THREE.BufferGeometry(), this.coastMat);
-    coast.frustumCulled = false;
-    coast.renderOrder = 2;
-    this.scene.add(coast);
-    void this.loadCoastlines(coast);
+    this.coastLine = new THREE.LineSegments(new THREE.BufferGeometry(), this.coastMat);
+    this.coastLine.frustumCulled = false;
+    this.coastLine.renderOrder = 2;
+    this.scene.add(this.coastLine);
+    void this.loadCoastlines(this.coastLine);
 
     this.atmoMat = new THREE.ShaderMaterial({
       uniforms: {},
@@ -290,7 +503,20 @@ export class Globe {
     const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.028, 64, 64), this.atmoMat);
     this.scene.add(atmo);
 
-    this.scene.add(makeStars());
+    this.sgrLocal = eqToLocal(SGR_A_RA, SGR_A_DEC, 1);
+    const overlay = makeGalaxyOverlay(this.sgrLocal);
+    this.galaxyGroup = overlay.group;
+    this.galaxyEquatorMat = overlay.equatorMat;
+    this.galaxyDonut = overlay.donut;
+    this.galaxyDonutMat = overlay.donutMat;
+    this.starShell = makeStarShell((tex) => {
+      this.galaxyDonutMat.uniforms.uGaia.value = tex;
+    });
+    this.scene.add(this.starShell);
+    this.starShell.add(this.galaxyGroup);
+    this.galaxyOn = true;
+    this.galaxyGroup.visible = true;
+    this.syncLensScale();
 
     this.satGeo = new THREE.BufferGeometry();
     this.satGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(3), 3));
@@ -375,16 +601,7 @@ export class Globe {
     this.scene.add(this.dishGroup);
 
     this.trailGeo = new THREE.BufferGeometry();
-    this.trailLine = new THREE.Line(
-      this.trailGeo,
-      new THREE.LineBasicMaterial({
-        color: 0x8af0ff,
-        transparent: true,
-        opacity: 0.92,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
+    this.trailLine = new THREE.Line(this.trailGeo, trailMaterial(new THREE.Color(0x8af0ff), 0.92));
     this.trailLine.renderOrder = 5;
     this.trailLine.visible = false;
     this.trailLine.frustumCulled = false;
@@ -401,6 +618,7 @@ export class Globe {
     for (let i = 0; i < 400; i++) this.gwPhase[i] = Math.random() * Math.PI * 2;
 
     window.addEventListener("resize", () => this.resize());
+    this.syncSatScale();
   }
 
   resize(): void {
@@ -409,7 +627,12 @@ export class Globe {
     this.camera.aspect = w / h || 1;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
+    this.syncSatScale();
     this.applyZoomLimits(false);
+  }
+
+  private syncSatScale(): void {
+    this.satMat.uniforms.uScale.value = this.renderer.getSize(this.size2).y * 0.0011;
   }
 
   /** Full-disk distance for the short viewport edge. */
@@ -421,7 +644,7 @@ export class Globe {
 
   private zoomLimits(): { min: number; max: number; cover: number } {
     const cover = this.coverDistance();
-    return { min: 1.048, max: Math.max(cover * 1.55, 3.4), cover };
+    return { min: 1.048, max: Math.max(cover * 4.2, 12), cover };
   }
 
   private applyZoomLimits(resetDistance: boolean): void {
@@ -435,6 +658,15 @@ export class Globe {
     offset.setLength(d);
     this.camera.position.copy(offset);
     this.controls.update();
+    this.syncLensScale();
+  }
+
+  /** Photon-ring hole matches Earth's apparent radius at max zoom. */
+  private syncLensScale(): void {
+    if (!this.galaxyDonut) return;
+    const d = this.zoomLimits().max;
+    const rEarth = (d + BH_DIST) / Math.sqrt(Math.max(d * d - 1, 0.01));
+    this.galaxyDonut.scale.setScalar(rEarth / LENS_B_SH);
   }
 
   setTracking(on: boolean): void {
@@ -444,15 +676,23 @@ export class Globe {
     const w = window.innerWidth;
     const h = window.innerHeight;
     this.renderer.setSize(w, h, false);
+    this.syncSatScale();
   }
 
   allocateSats(count: number): void {
     this.satCount = count;
     this.satScene = new Float32Array(count * 3);
-    this.satGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
-    this.satGeo.setAttribute("aColor", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
-    this.satGeo.setAttribute("aSize", new THREE.BufferAttribute(new Float32Array(count), 1));
+    const pos = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
+    const col = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
+    const size = new THREE.BufferAttribute(new Float32Array(count), 1);
+    pos.setUsage(THREE.DynamicDrawUsage);
+    col.setUsage(THREE.DynamicDrawUsage);
+    size.setUsage(THREE.DynamicDrawUsage);
+    this.satGeo.setAttribute("position", pos);
+    this.satGeo.setAttribute("aColor", col);
+    this.satGeo.setAttribute("aSize", size);
     this.satGeo.setDrawRange(0, count);
+    this.satStyleKey = "";
   }
 
   setSatellites(
@@ -463,26 +703,70 @@ export class Globe {
     const pos = this.satGeo.getAttribute("position") as THREE.BufferAttribute;
     const col = this.satGeo.getAttribute("aColor") as THREE.BufferAttribute;
     const size = this.satGeo.getAttribute("aSize") as THREE.BufferAttribute;
+    const pa = pos.array as Float32Array;
+    const sa = size.array as Float32Array;
+    const ca = col.array as Float32Array;
     const n = Math.min(sats.length, this.satCount);
+    const invR = 1 / EARTH_R_KM;
+    const restyle = this.refreshSatStyle(visible);
     for (let i = 0; i < n; i++) {
-      const [x, y, z] = ecefKmToScene(ecefKm[i * 3], ecefKm[i * 3 + 1], ecefKm[i * 3 + 2]);
-      this.satScene[i * 3] = x;
-      this.satScene[i * 3 + 1] = y;
-      this.satScene[i * 3 + 2] = z;
-      pos.setXYZ(i, x, y, z);
+      const i3 = i * 3;
+      const x = ecefKm[i3] * invR;
+      const y = ecefKm[i3 + 2] * invR;
+      const z = -ecefKm[i3 + 1] * invR;
+      this.satScene[i3] = x;
+      this.satScene[i3 + 1] = y;
+      this.satScene[i3 + 2] = z;
+      pa[i3] = x;
+      pa[i3 + 1] = y;
+      pa[i3 + 2] = z;
       const kind = sats[i].kind;
-      const on = visible[kind] && (x !== 0 || y !== 0 || z !== 0) && Math.hypot(x, y, z) > 1.02;
-      const rgb = SKY_COLOR[kind];
-      col.setXYZ(i, rgb[0], rgb[1], rgb[2]);
-      size.setX(i, on ? SKY_SIZE[kind] : 0);
+      const b = this.bright[kind] ?? 1;
+      const on =
+        visible[kind] &&
+        b > 0.02 &&
+        (x !== 0 || y !== 0 || z !== 0) &&
+        Math.hypot(x, y, z) > 1.02;
+      sa[i] = on ? SKY_SIZE[kind] * Math.max(0.22, Math.min(2.2, b)) : 0;
+      if (restyle) {
+        const rgb = this.satRgb[kind];
+        ca[i3] = rgb[0];
+        ca[i3 + 1] = rgb[1];
+        ca[i3 + 2] = rgb[2];
+      }
     }
     pos.needsUpdate = true;
-    col.needsUpdate = true;
     size.needsUpdate = true;
+    if (restyle) col.needsUpdate = true;
+  }
+
+  private refreshSatStyle(visible: Record<LayerId, boolean>): boolean {
+    let key = "";
+    for (const kind of Object.keys(SKY_COLOR) as SkyKind[]) {
+      key += `${kind}:${visible[kind] ? 1 : 0}:${this.hue[kind]}:${this.bright[kind]}|`;
+    }
+    if (key === this.satStyleKey) return false;
+    this.satStyleKey = key;
+    for (const kind of Object.keys(SKY_COLOR) as SkyKind[]) {
+      const b = this.bright[kind] ?? 1;
+      this.satRgb[kind] = applyLook(SKY_COLOR[kind], this.hue[kind] ?? defaultHueFromRgb(SKY_COLOR[kind]), b);
+    }
+    return true;
   }
 
   setGateways(gateways: Gateway[], visible: Record<LayerId, boolean>): void {
     const n = Math.min(gateways.length, 400);
+    const key = `${n}:${visible.gateway ? 1 : 0}:${visible.planned ? 1 : 0}:${gateways[0]?.name ?? ""}:${gateways[n - 1]?.name ?? ""}`;
+    if (key === this.gwStyleKey && this.gwN === n) {
+      for (let i = 0; i < n; i++) {
+        const kind = classifyGateway(gateways[i].status);
+        const on =
+          kind === 1 ? visible.gateway : kind === 2 ? visible.planned : visible.gateway || visible.planned;
+        this.gwKind[i] = on ? kind : 0;
+      }
+      return;
+    }
+    this.gwStyleKey = key;
     this.gwN = n;
     const pos = this.gwGeo.getAttribute("position") as THREE.BufferAttribute;
     for (let i = 0; i < n; i++) {
@@ -510,23 +794,34 @@ export class Globe {
       }
       const ph = this.gwPhase[i];
       const twinkle = 0.5 + 0.5 * Math.sin(t * 7.4 + ph) * Math.sin(t * 3.05 + ph * 1.8);
+      const layerId = kind === 2 ? "planned" : "gateway";
+      const layerB = this.bright[layerId] ?? 1;
+      const layerH = this.hue[layerId] ?? 140;
+      if (layerB <= 0.02) {
+        size.setX(i, 0);
+        continue;
+      }
+      const sizeB = layerB;
       if (kind === 3) {
         const u = 0.5 + 0.5 * Math.sin(t * 5.8 + ph);
-        col.setXYZ(
-          i,
+        const mixed: [number, number, number] = [
           GW_AMBER_RGB[0] + (GW_TEAL_RGB[0] - GW_AMBER_RGB[0]) * u,
           GW_AMBER_RGB[1] + (GW_TEAL_RGB[1] - GW_AMBER_RGB[1]) * u,
           GW_AMBER_RGB[2] + (GW_TEAL_RGB[2] - GW_AMBER_RGB[2]) * u,
-        );
-        size.setX(i, GW_LIVE_SIZE * (0.72 + 0.5 * twinkle));
+        ];
+        const rgb = applyLook(mixed, layerH, layerB);
+        col.setXYZ(i, rgb[0], rgb[1], rgb[2]);
+        size.setX(i, GW_LIVE_SIZE * (0.72 + 0.5 * twinkle) * sizeB);
       } else if (kind === 1) {
-        const b = 0.72 + 0.4 * twinkle;
-        col.setXYZ(i, GW_LIVE_RGB[0] * b, GW_LIVE_RGB[1] * b, GW_LIVE_RGB[2] * b);
-        size.setX(i, GW_LIVE_SIZE * (0.78 + 0.34 * twinkle));
+        const pulse = 0.72 + 0.4 * twinkle;
+        const rgb = applyLook(GW_LIVE_RGB, layerH, layerB * pulse);
+        col.setXYZ(i, rgb[0], rgb[1], rgb[2]);
+        size.setX(i, GW_LIVE_SIZE * (0.78 + 0.34 * twinkle) * sizeB);
       } else {
-        const b = 0.7 + 0.35 * twinkle;
-        col.setXYZ(i, GW_PLAN_RGB[0] * b, GW_PLAN_RGB[1] * b, GW_PLAN_RGB[2] * b);
-        size.setX(i, GW_PLAN_SIZE * (0.8 + 0.3 * twinkle));
+        const pulse = 0.7 + 0.35 * twinkle;
+        const rgb = applyLook(GW_PLAN_RGB, layerH, layerB * pulse);
+        col.setXYZ(i, rgb[0], rgb[1], rgb[2]);
+        size.setX(i, GW_PLAN_SIZE * (0.8 + 0.3 * twinkle) * sizeB);
       }
     }
     col.needsUpdate = true;
@@ -538,8 +833,205 @@ export class Globe {
     setLinePositions(this.feederGeo, feeder);
     this.islGeo.computeBoundingSphere();
     this.feederGeo.computeBoundingSphere();
-    this.islMat.uniforms.uOpacity.value = showIsl ? 0.26 : 0;
-    this.feederMat.uniforms.uOpacity.value = showFeeder ? 0.78 : 0;
+    this.islShown = showIsl;
+    this.feederShown = showFeeder;
+    this.applyLinkBright();
+  }
+
+  setLayerBright(id: LayerId, value: number): void {
+    this.bright[id] = value;
+    if (id === "isl" || id === "feeder") this.applyLinkBright();
+    if (id === "orbit") this.applyTrailBright();
+    if (id === "galaxy") this.applyGalaxyLook();
+    if (id === "coast") this.applyCoastLook();
+  }
+
+  setLayerHue(id: LayerId, hue: number): void {
+    this.hue[id] = ((hue % 360) + 360) % 360;
+    if (id === "isl" || id === "feeder") this.applyLinkBright();
+    if (id === "orbit") this.applyTrailBright();
+    if (id === "galaxy") this.applyGalaxyLook();
+    if (id === "coast") this.applyCoastLook();
+  }
+
+  setGalaxyLayer(on: boolean): void {
+    if (this.galaxyOn === on) return;
+    this.galaxyOn = on;
+    if (on) this.applyGalaxyLook();
+    else {
+      this.galaxyGroup.visible = false;
+      this.galaxyEquatorMat.uniforms.uOpacity.value = 0;
+      this.galaxyDonutMat.uniforms.uGain.value = 0;
+      this.clearSgrHold();
+    }
+  }
+
+  setCoastLayer(on: boolean): void {
+    if (this.coastOn === on) return;
+    this.coastOn = on;
+    if (on) this.applyCoastLook();
+    else {
+      this.coastLine.visible = false;
+      this.coastMat.uniforms.uOpacity.value = 0;
+    }
+  }
+
+  async captureJpeg(): Promise<string> {
+    await this.ensureGaia8k();
+    const view = this.renderer.domElement;
+    const aspect = Math.max(
+      0.25,
+      (view.clientWidth || window.innerWidth) / Math.max(1, view.clientHeight || window.innerHeight),
+    );
+    const gl = this.renderer.getContext();
+    const cap = Math.min(
+      8192,
+      Number(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)) || 8192,
+      Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 8192,
+    );
+    const edges = cap >= 8192 ? [8192, 4096] : [Math.min(cap, 4096)];
+    for (const edge of edges) {
+      const shot = this.captureAt(edge, aspect);
+      if (shot) return shot;
+    }
+    this.render();
+    return this.renderer.domElement.toDataURL("image/jpeg", 0.92);
+  }
+
+  private async ensureGaia8k(): Promise<void> {
+    if (this.gaia8k || this.gaia8kTried) return;
+    this.gaia8kTried = true;
+    const starMat = this.starShell.material as THREE.MeshBasicMaterial;
+    const live = starMat.map;
+    await new Promise<void>((resolve) => {
+      new THREE.TextureLoader().load(
+        "/textures/gaia-starmap-8k.jpg",
+        (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = 8;
+          tex.flipY = true;
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.ClampToEdgeWrapping;
+          this.gaia8k = tex;
+          resolve();
+        },
+        undefined,
+        () => resolve(),
+      );
+    });
+    if (live && this.gaia8k === live) return;
+  }
+
+  private captureAt(edge: number, aspect: number): string | null {
+    const w = aspect >= 1 ? edge : Math.max(1, Math.round(edge * aspect));
+    const h = aspect >= 1 ? Math.max(1, Math.round(edge / aspect)) : edge;
+    const starMat = this.starShell.material as THREE.MeshBasicMaterial;
+    const liveMap = starMat.map;
+    const liveGaia = this.galaxyDonutMat.uniforms.uGaia.value as THREE.Texture;
+    const rt = new THREE.WebGLRenderTarget(w, h, {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      format: THREE.RGBAFormat,
+      type: THREE.UnsignedByteType,
+      colorSpace: THREE.SRGBColorSpace,
+    });
+    const prevPr = this.renderer.getPixelRatio();
+    const prevAspect = this.camera.aspect;
+    const prevScale = this.satMat.uniforms.uScale.value as number;
+    try {
+      if (this.gaia8k) {
+        starMat.map = this.gaia8k;
+        starMat.needsUpdate = true;
+        this.galaxyDonutMat.uniforms.uGaia.value = this.gaia8k;
+      }
+      this.renderer.setPixelRatio(1);
+      this.renderer.setRenderTarget(rt);
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+      this.satMat.uniforms.uScale.value = h * 0.0011;
+      this.renderer.render(this.scene, this.camera);
+      const buf = new Uint8Array(w * h * 4);
+      this.renderer.readRenderTargetPixels(rt, 0, 0, w, h, buf);
+      const off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      const ctx = off.getContext("2d");
+      if (!ctx) return null;
+      const img = ctx.createImageData(w, h);
+      const row = w * 4;
+      for (let y = 0; y < h; y++) {
+        const src = (h - 1 - y) * row;
+        img.data.set(buf.subarray(src, src + row), y * row);
+      }
+      ctx.putImageData(img, 0, 0);
+      return off.toDataURL("image/jpeg", 0.9);
+    } catch {
+      return null;
+    } finally {
+      this.renderer.setRenderTarget(null);
+      this.renderer.setPixelRatio(prevPr);
+      this.camera.aspect = prevAspect;
+      this.camera.updateProjectionMatrix();
+      this.satMat.uniforms.uScale.value = prevScale;
+      if (liveMap) {
+        starMat.map = liveMap;
+        starMat.needsUpdate = true;
+      }
+      this.galaxyDonutMat.uniforms.uGaia.value = liveGaia;
+      rt.dispose();
+    }
+  }
+
+  setOrbitLayer(on: boolean): void {
+    if (this.orbitOn === on) return;
+    this.orbitOn = on;
+    if (!on) this.trailLine.visible = false;
+    else this.applyTrailBright();
+  }
+
+  private applyTrailBright(): void {
+    const b = this.bright.orbit ?? 1;
+    const rgb = applyLook([0.12, 0.72, 0.92], this.hue.orbit ?? 188, b);
+    const mat = this.trailLine.material as THREE.ShaderMaterial;
+    mat.uniforms.uColor.value.setRGB(rgb[0], rgb[1], rgb[2]);
+    mat.uniforms.uOpacity.value = Math.min(1, 0.92 * Math.pow(b, 1.2));
+    this.trailLine.visible = this.orbitOn && this.trailHeld && b > 0.02;
+  }
+
+  private applyGalaxyLook(): void {
+    const b = this.bright.galaxy ?? 1;
+    const rgb = applyLook([1, 0.694, 0.29], this.hue.galaxy ?? 32, b);
+    this.galaxyEquatorMat.uniforms.uColor.value.setRGB(rgb[0], rgb[1], rgb[2]);
+    this.galaxyEquatorMat.uniforms.uOpacity.value = Math.min(1, 0.92 * Math.pow(b, 0.7));
+    this.galaxyDonutMat.uniforms.uTint.value.set(rgb[0], rgb[1], rgb[2]);
+    this.galaxyDonutMat.uniforms.uGain.value = Math.min(1.35, Math.pow(b, 0.7));
+    this.galaxyGroup.visible = this.galaxyOn && b > 0.02;
+  }
+
+  private applyCoastLook(): void {
+    const b = this.bright.coast ?? 1;
+    const rgb = applyLook([0.91, 0.89, 0.86], this.hue.coast ?? defaultHueFromHex(LAYER_SWATCH.coast), b);
+    this.coastMat.uniforms.uColor.value.setRGB(rgb[0], rgb[1], rgb[2]);
+    this.coastMat.uniforms.uOpacity.value = this.coastOn && b > 0.02 ? Math.min(1, Math.pow(b, 0.85)) : 0;
+    this.coastLine.visible = this.coastOn && b > 0.02;
+  }
+
+  private applyLinkBright(): void {
+    const islB = this.bright.isl ?? 1;
+    const feedB = this.bright.feeder ?? 1;
+    const islRgb = applyLook([0.878, 0.706, 0.227], this.hue.isl ?? 44, islB);
+    const feedRgb = applyLook([0.18, 0.878, 0.784], this.hue.feeder ?? 174, feedB);
+    this.islMat.uniforms.uOpacity.value =
+      this.islShown && islB > 0.02 ? Math.min(1, 0.26 * Math.pow(islB, 1.45)) : 0;
+    this.feederMat.uniforms.uOpacity.value =
+      this.feederShown && feedB > 0.02 ? Math.min(1, 0.78 * Math.pow(feedB, 1.25)) : 0;
+    this.islMat.uniforms.uColor.value.setRGB(islRgb[0], islRgb[1], islRgb[2]);
+    this.feederMat.uniforms.uColor.value.setRGB(feedRgb[0], feedRgb[1], feedRgb[2]);
+    if (this.pathShown) {
+      const pathRgb = applyLook([1, 0.945, 0.659], this.hue.isl ?? 44, islB);
+      this.pathMat.uniforms.uOpacity.value = Math.min(1, 0.95 * Math.pow(islB, 1.25));
+      this.pathMat.uniforms.uColor.value.setRGB(pathRgb[0], pathRgb[1], pathRgb[2]);
+    }
   }
 
   setUsers(pins: { lat: number; lon: number }[]): void {
@@ -558,7 +1050,9 @@ export class Globe {
   setUserPath(line: Float32Array): void {
     setLinePositions(this.pathGeo, line);
     this.pathGeo.computeBoundingSphere();
-    this.pathMat.uniforms.uOpacity.value = line.length >= 6 ? 0.95 : 0;
+    this.pathShown = line.length >= 6;
+    if (!this.pathShown) this.pathMat.uniforms.uOpacity.value = 0;
+    else this.applyLinkBright();
   }
 
   setDishLook(
@@ -583,6 +1077,7 @@ export class Globe {
       for (const beam of this.holoBeams) hideHoloBeam(beam);
       this.fly = null;
       this.nadirHold = false;
+      this.clearSgrHold();
       this.controls.enabled = true;
       return;
     }
@@ -603,6 +1098,7 @@ export class Globe {
 
   /** Nadir orbital shot over the location; keeps the current camera distance. */
   frameToDish(origin: THREE.Vector3, _dir: THREE.Vector3): void {
+    this.clearSgrHold();
     const { min, max } = this.zoomLimits();
     const [x, y, z] = nadirOrbitCamera({
       location: [origin.x, origin.y, origin.z],
@@ -610,13 +1106,75 @@ export class Globe {
       minDist: min,
       maxDist: max,
     });
-    this.nadirHold = true;
-    if (x === this.camera.position.x && y === this.camera.position.y && z === this.camera.position.z) {
+    this.startFly(new THREE.Vector3(x, y, z));
+  }
+
+  /** Camera, Earth, Sgr A* colinear — Earth sits in the lensed hole. */
+  frameSgrA(): void {
+    if (!this.galaxyOn) {
+      this.clearSgrHold();
       return;
     }
+    this.updateSgrWorld();
+    const { min, max } = this.zoomLimits();
+    this.sgrDist = THREE.MathUtils.clamp(max, min, max);
+    this.sgrHold = true;
+    this.controls.enableZoom = false;
+    this.syncLensScale();
+    this.startFly(this.sgrWorld.clone().multiplyScalar(-this.sgrDist));
+  }
+
+  /** t=0 far (Earth smallest), t=1 near. Stays on the Earth–Sgr A* line. */
+  setSgrZoom(t: number): void {
+    if (!this.galaxyOn) {
+      this.clearSgrHold();
+      return;
+    }
+    const { min, max } = this.zoomLimits();
+    const u = Math.max(0, Math.min(1, t));
+    this.sgrDist = max + u * (min - max);
+    this.sgrHold = true;
+    this.nadirHold = true;
+    this.controls.enableZoom = false;
+    this.fly = null;
+    this.controls.enabled = true;
+    this.updateSgrWorld();
+    this.poseSgrLock();
+  }
+
+  sgrZoomT(): number {
+    const { min, max } = this.zoomLimits();
+    if (max <= min) return 0;
+    return Math.max(0, Math.min(1, (max - this.sgrDist) / (max - min)));
+  }
+
+  private updateSgrWorld(): void {
+    this.starShell.updateMatrixWorld(true);
+    this.sgrWorld.copy(this.sgrLocal).transformDirection(this.starShell.matrixWorld).normalize();
+  }
+
+  private poseSgrLock(): void {
+    this.camera.position.copy(this.sgrWorld).multiplyScalar(-this.sgrDist);
+    this.camera.up.copy(this.worldUp);
+    this.camera.lookAt(0, 0, 0);
+  }
+
+  clearSgrHold(): void {
+    if (this.sgrHold && this.fly) {
+      this.fly = null;
+      this.controls.enabled = true;
+    }
+    if (this.sgrHold) this.nadirHold = false;
+    this.sgrHold = false;
+    this.controls.enableZoom = true;
+  }
+
+  private startFly(to: THREE.Vector3): void {
+    this.nadirHold = true;
+    if (to.distanceToSquared(this.camera.position) < 1e-8) return;
     this.fly = {
       from: this.camera.position.clone(),
-      to: new THREE.Vector3(x, y, z),
+      to,
       t: 0,
     };
     this.controls.enabled = false;
@@ -663,6 +1221,7 @@ export class Globe {
 
   setTrail(ecefKm: Float32Array | null): void {
     if (!ecefKm || ecefKm.length < 6) {
+      this.trailHeld = false;
       this.trailLine.visible = false;
       return;
     }
@@ -677,7 +1236,8 @@ export class Globe {
     this.trailGeo.setAttribute("position", new THREE.BufferAttribute(arr, 3));
     this.trailGeo.setDrawRange(0, n);
     this.trailGeo.computeBoundingSphere();
-    this.trailLine.visible = true;
+    this.trailHeld = true;
+    this.applyTrailBright();
   }
 
   pick(cssX: number, cssY: number, sats: SatMeta[], visible: Record<LayerId, boolean>): number {
@@ -736,8 +1296,10 @@ export class Globe {
     }
   }
 
-  setSun(_date: Date): void {
-    /* Always night: city lights are global, no terminator. */
+  setSun(date: Date): void {
+    /* Always night on the globe. The Gaia shell is inertial: rotate by GMST so
+       Earth-fixed scene axes keep the celestial sphere locked to the real sky. */
+    this.starShell.rotation.y = -gmstRad(date);
   }
 
   /**
@@ -783,10 +1345,14 @@ export class Globe {
   }
 
   render(): void {
+    const now = performance.now();
+    const dt = Math.min(0.05, Math.max(0.001, (now - this.frameMs) / 1000));
+    this.frameMs = now;
+    this.controls.dampingFactor = 1 - Math.pow(1 - this.dampBase, dt * 60);
     this.camera.up.copy(this.worldUp);
     this.controls.target.set(0, 0, 0);
     if (this.fly) {
-      this.fly.t = Math.min(1, this.fly.t + 0.036);
+      this.fly.t = Math.min(1, this.fly.t + dt / 0.45);
       const u = 1 - (1 - this.fly.t) ** 3;
       this.camera.position.lerpVectors(this.fly.from, this.fly.to, u);
       const d0 = this.fly.from.length();
@@ -798,10 +1364,13 @@ export class Globe {
         this.controls.enabled = true;
         this.controls.update();
       }
-    } else {
+    } else if (!this.sgrHold) {
       this.controls.update();
     }
-    if (this.fly || this.nadirHold) {
+    if (this.sgrHold && !this.fly) {
+      this.updateSgrWorld();
+      this.poseSgrLock();
+    } else if (this.fly || this.nadirHold) {
       this.camera.up.copy(this.worldUp);
       this.camera.lookAt(0, 0, 0);
     } else {
@@ -812,10 +1381,16 @@ export class Globe {
     this.feederMat.uniforms.uCam.value.copy(cam);
     this.pathMat.uniforms.uCam.value.copy(cam);
     this.coastMat.uniforms.uCam.value.copy(cam);
-    this.satMat.uniforms.uScale.value = this.renderer.getSize(this.size2).y * 0.0011;
-    const t = performance.now() * 0.001;
+    const t = now * 0.001;
     this.pulseGateways(t);
     if (this.dishLook) this.poseHoloBeams(t);
+    if (this.galaxyOn) {
+      this.galaxyDonut.lookAt(cam);
+      this.starShell.updateMatrixWorld(true);
+      this.shellInv.copy(this.starShell.matrixWorld).invert();
+      this.galaxyDonutMat.uniforms.uWorldToShell.value.setFromMatrix4(this.shellInv);
+      this.galaxyDonutMat.uniforms.uTime.value = t;
+    }
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -1076,29 +1651,103 @@ function setLinePositions(geo: THREE.BufferGeometry, xyz: Float32Array): void {
   geo.setDrawRange(0, xyz.length / 3);
 }
 
-function makeStars(): THREE.Points {
-  const n = 3500;
-  const pos = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    const z = Math.random() * 2 - 1;
-    const a = Math.random() * Math.PI * 2;
-    const r = Math.sqrt(1 - z * z);
-    const R = 18 + Math.random() * 10;
-    pos[i * 3] = r * Math.cos(a) * R;
-    pos[i * 3 + 1] = z * R;
-    pos[i * 3 + 2] = r * Math.sin(a) * R;
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  return new THREE.Points(
-    geo,
-    new THREE.PointsMaterial({
-      color: 0xb9c2d0,
-      size: 0.035,
-      sizeAttenuation: true,
-      transparent: true,
-      opacity: 0.7,
-      depthWrite: false,
-    }),
-  );
+/**
+ * NASA GSFC SVS 4851: equirectangular ICRF, RA=0 at image center, RA increases left, north up.
+ * Sphere +Y = NCP. Sphere U = 0.5 − RA/360 so image-center RA=0 lands at +X.
+ * Local: (cos δ cos α, sin δ, cos δ sin α). Yaw −GMST so a star transits when LST = RA.
+ */
+const SGR_A_RA = ((17 + 45 / 60 + 40.04 / 3600) / 24) * Math.PI * 2;
+const SGR_A_DEC = (-(29 + 28.12 / 3600) * Math.PI) / 180;
+
+function eqToLocal(ra: number, dec: number, radius: number): THREE.Vector3 {
+  const x = Math.cos(dec) * Math.cos(ra);
+  const y = Math.sin(dec);
+  const z = Math.cos(dec) * Math.sin(ra);
+  return new THREE.Vector3(x, y, z).multiplyScalar(radius);
+}
+
+function makeGalaxyOverlay(sgrDir: THREE.Vector3): {
+  group: THREE.Group;
+  equator: THREE.Mesh;
+  equatorMat: THREE.ShaderMaterial;
+  donut: THREE.Mesh;
+  donutMat: THREE.ShaderMaterial;
+} {
+  const group = new THREE.Group();
+  const dummy = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+  dummy.needsUpdate = true;
+  const equatorMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new THREE.Color(0xffb14a) },
+      uOpacity: { value: 0.92 },
+    },
+    vertexShader: EQUATOR_VERT,
+    fragmentShader: EQUATOR_FRAG,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    side: THREE.BackSide,
+    toneMapped: false,
+  });
+  const equator = new THREE.Mesh(new THREE.SphereGeometry(27.92, 96, 72), equatorMat);
+  equator.frustumCulled = false;
+  equator.renderOrder = -5;
+  group.add(equator);
+
+  const donutMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uGaia: { value: dummy },
+      uSgr: { value: sgrDir.clone().normalize() },
+      uWorldToShell: { value: new THREE.Matrix3() },
+      uTint: { value: new THREE.Color(1, 0.694, 0.29) },
+      uGain: { value: 1 },
+      uTime: { value: 0 },
+      uBsh: { value: LENS_B_SH },
+      uBph: { value: LENS_B_PH },
+      uBph2: { value: LENS_B_PH2 },
+    },
+    vertexShader: LENS_VERT,
+    fragmentShader: LENS_FRAG,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.NormalBlending,
+    side: THREE.FrontSide,
+    toneMapped: false,
+  });
+  const donut = new THREE.Mesh(new THREE.CircleGeometry(1, 128), donutMat);
+  donut.position.copy(sgrDir).multiplyScalar(BH_DIST);
+  donut.lookAt(0, 0, 0);
+  donut.renderOrder = -4;
+  donut.frustumCulled = false;
+  group.add(donut);
+
+  group.frustumCulled = false;
+  return { group, equator, equatorMat, donut, donutMat };
+}
+
+function makeStarShell(onTex?: (tex: THREE.Texture) => void): THREE.Mesh {
+  const mat = new THREE.MeshBasicMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    depthTest: false,
+    fog: false,
+    color: 0x000000,
+  });
+  new THREE.TextureLoader().load("/textures/gaia-starmap.jpg", (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    tex.flipY = true;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    mat.map = tex;
+    mat.color.setRGB(1.38, 1.34, 1.42);
+    mat.needsUpdate = true;
+    onTex?.(tex);
+  });
+
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(28, 96, 72), mat);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -10;
+  return mesh;
 }

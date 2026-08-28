@@ -16,6 +16,8 @@
 	<string>OrbitWeave can place this dish at the iPhone’s location when the user terminal does not publish GPS.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>OrbitWeave reads GPS and look angle from your dish on the local network so the globe can lock onto the satellite it is tracking.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>OrbitWeave saves a generated image of the globe to Photos when you tap Capture.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
