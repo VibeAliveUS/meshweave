@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct OrbitWeaveApp: App {
+struct GlobalWeaveApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()

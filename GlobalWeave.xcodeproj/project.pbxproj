@@ -7,26 +7,26 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		C05A11000000000000000003 /* OrbitWeave.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OrbitWeave.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C05A11000000000000000003 /* GlobalWeave.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GlobalWeave.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		C05A11000000000000000010 /* Exceptions for "OrbitWeave" folder in "OrbitWeave" target */ = {
+		C05A11000000000000000010 /* Exceptions for "GlobalWeave" folder in "GlobalWeave" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = C05A11000000000000000002 /* OrbitWeave */;
+			target = C05A11000000000000000002 /* GlobalWeave */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		C05A11000000000000000004 /* OrbitWeave */ = {
+		C05A11000000000000000004 /* GlobalWeave */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				C05A11000000000000000010 /* Exceptions for "OrbitWeave" folder in "OrbitWeave" target */,
+				C05A11000000000000000010 /* Exceptions for "GlobalWeave" folder in "GlobalWeave" target */,
 			);
-			path = OrbitWeave;
+			path = GlobalWeave;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -45,7 +45,7 @@
 		C05A11000000000000000005 = {
 			isa = PBXGroup;
 			children = (
-				C05A11000000000000000004 /* OrbitWeave */,
+				C05A11000000000000000004 /* GlobalWeave */,
 				C05A11000000000000000006 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -53,7 +53,7 @@
 		C05A11000000000000000006 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				C05A11000000000000000003 /* OrbitWeave.app */,
+				C05A11000000000000000003 /* GlobalWeave.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -61,9 +61,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		C05A11000000000000000002 /* OrbitWeave */ = {
+		C05A11000000000000000002 /* GlobalWeave */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = C05A1100000000000000000B /* Build configuration list for PBXNativeTarget "OrbitWeave" */;
+			buildConfigurationList = C05A1100000000000000000B /* Build configuration list for PBXNativeTarget "GlobalWeave" */;
 			buildPhases = (
 				C05A11000000000000000008 /* Sources */,
 				C05A11000000000000000007 /* Frameworks */,
@@ -75,11 +75,11 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				C05A11000000000000000004 /* OrbitWeave */,
+				C05A11000000000000000004 /* GlobalWeave */,
 			);
-			name = OrbitWeave;
-			productName = OrbitWeave;
-			productReference = C05A11000000000000000003 /* OrbitWeave.app */;
+			name = GlobalWeave;
+			productName = GlobalWeave;
+			productReference = C05A11000000000000000003 /* GlobalWeave.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -100,7 +100,7 @@
 					};
 				};
 			};
-			buildConfigurationList = C05A1100000000000000000A /* Build configuration list for PBXProject "OrbitWeave" */;
+			buildConfigurationList = C05A1100000000000000000A /* Build configuration list for PBXProject "GlobalWeave" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -114,7 +114,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				C05A11000000000000000002 /* OrbitWeave */,
+				C05A11000000000000000002 /* GlobalWeave */,
 			);
 		};
 /* End PBXProject section */
@@ -147,7 +147,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "WEB_SRC=\"${SRCROOT}/OrbitWeave/Web\"\nWEB_DST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Web\"\nmkdir -p \"${WEB_DST}\"\n/usr/bin/ditto \"${WEB_SRC}\" \"${WEB_DST}\"\n";
+			shellScript = "WEB_SRC=\"${SRCROOT}/GlobalWeave/Web\"\nWEB_DST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Web\"\nmkdir -p \"${WEB_DST}\"\n/usr/bin/ditto \"${WEB_SRC}\" \"${WEB_DST}\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -289,23 +289,23 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = OrbitWeave/OrbitWeave.entitlements;
+				CODE_SIGN_ENTITLEMENTS = GlobalWeave/GlobalWeave.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = P6CW3SY4GC;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = OrbitWeave/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = OrbitWeave;
+				INFOPLIST_FILE = GlobalWeave/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = GlobalWeave;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
 				INFOPLIST_KEY_LSRequiresIPhoneOS = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Anthony Taves. Designed by Anthony Taves. Made with Grok, from xAI.";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "OrbitWeave reads GPS and look angle from your dish on the local network so the globe can lock onto the satellite it is tracking.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "OrbitWeave can place this dish at the iPhone’s location when the user terminal does not publish GPS.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "OrbitWeave saves a generated image of the globe to Photos when you tap Capture.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GlobalWeave reads GPS and look angle from your dish on the local network so the globe can lock onto the satellite it is tracking.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "GlobalWeave can place this dish at the iPhone’s location when the user terminal does not publish GPS.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "GlobalWeave saves a generated image of the globe to Photos when you tap Capture.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = NO;
@@ -323,7 +323,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anthonytaves.starlink;
-				PRODUCT_NAME = OrbitWeave;
+				PRODUCT_NAME = GlobalWeave;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -342,23 +342,23 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = OrbitWeave/OrbitWeave.entitlements;
+				CODE_SIGN_ENTITLEMENTS = GlobalWeave/GlobalWeave.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = P6CW3SY4GC;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = OrbitWeave/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = OrbitWeave;
+				INFOPLIST_FILE = GlobalWeave/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = GlobalWeave;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
 				INFOPLIST_KEY_LSRequiresIPhoneOS = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Anthony Taves. Designed by Anthony Taves. Made with Grok, from xAI.";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "OrbitWeave reads GPS and look angle from your dish on the local network so the globe can lock onto the satellite it is tracking.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "OrbitWeave can place this dish at the iPhone’s location when the user terminal does not publish GPS.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "OrbitWeave saves a generated image of the globe to Photos when you tap Capture.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GlobalWeave reads GPS and look angle from your dish on the local network so the globe can lock onto the satellite it is tracking.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "GlobalWeave can place this dish at the iPhone’s location when the user terminal does not publish GPS.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "GlobalWeave saves a generated image of the globe to Photos when you tap Capture.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = NO;
@@ -376,7 +376,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anthonytaves.starlink;
-				PRODUCT_NAME = OrbitWeave;
+				PRODUCT_NAME = GlobalWeave;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -393,7 +393,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		C05A1100000000000000000A /* Build configuration list for PBXProject "OrbitWeave" */ = {
+		C05A1100000000000000000A /* Build configuration list for PBXProject "GlobalWeave" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				C05A1100000000000000000C /* Debug */,
@@ -402,7 +402,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		C05A1100000000000000000B /* Build configuration list for PBXNativeTarget "OrbitWeave" */ = {
+		C05A1100000000000000000B /* Build configuration list for PBXNativeTarget "GlobalWeave" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				C05A1100000000000000000E /* Debug */,

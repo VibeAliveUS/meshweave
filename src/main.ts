@@ -54,29 +54,34 @@ const hud = createHud(
   (t) => globe.setSgrZoom(t),
 );
 
+function nativeHandler(): { postMessage: (v: unknown) => void } | undefined {
+  const wk = (window as unknown as {
+    webkit?: { messageHandlers?: Record<string, { postMessage: (v: unknown) => void }> };
+  }).webkit;
+  return wk?.messageHandlers?.globalweave ?? wk?.messageHandlers?.orbitweave;
+}
+
 function nativeMessage(payload: Record<string, unknown>): void {
-  const wk = (window as unknown as { webkit?: { messageHandlers?: { orbitweave?: { postMessage: (v: unknown) => void } } } }).webkit;
-  wk?.messageHandlers?.orbitweave?.postMessage(payload);
+  nativeHandler()?.postMessage(payload);
 }
 
 function captureGlobe(): void {
   hud.setStatus("Rendering 8K…");
   void globe.captureJpeg().then((dataUrl) => {
-    const wk = (window as unknown as { webkit?: { messageHandlers?: { orbitweave?: { postMessage: (v: unknown) => void } } } }).webkit;
-    if (wk?.messageHandlers?.orbitweave) {
+    if (nativeHandler()) {
       nativeMessage({ type: "capture", dataUrl });
       return;
     }
     const a = document.createElement("a");
     a.href = dataUrl;
-    a.download = `orbitweave-${Date.now()}.jpg`;
+    a.download = `globalweave-${Date.now()}.jpg`;
     a.click();
   }).catch(() => {
     hud.setStatus("Could not render 8K capture");
   });
 }
 
-window.addEventListener("orbitweave-photos", ((ev: Event) => {
+window.addEventListener("globalweave-photos", ((ev: Event) => {
   const detail = (ev as CustomEvent<string>).detail;
   if (detail === "saved") hud.setStatus("Saved to Photos");
   else if (detail === "denied") hud.setStatus("Photos access needed to save");

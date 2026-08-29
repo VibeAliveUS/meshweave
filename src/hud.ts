@@ -145,7 +145,8 @@ export type HudState = {
 const DEFAULT_BRIGHT = 1;
 const BRIGHT_MIN = 0;
 const BRIGHT_MAX = 2.25;
-const LOOK_STORE = "orbitweave.layerLook.v1";
+const LOOK_STORE = "globalweave.layerLook.v1";
+const LOOK_STORE_LEGACY = "orbitweave.layerLook.v1";
 
 type LayerLook = { lum: number; hue: number; own?: boolean };
 
@@ -168,7 +169,7 @@ function factoryLook(id: LayerId): LayerLook {
 function loadLook(): Record<LayerId, LayerLook> {
   const out = Object.fromEntries(LAYER_ORDER.map((id) => [id, factoryLook(id)])) as Record<LayerId, LayerLook>;
   try {
-    const raw = JSON.parse(localStorage.getItem(LOOK_STORE) || "");
+    const raw = JSON.parse(localStorage.getItem(LOOK_STORE) || localStorage.getItem(LOOK_STORE_LEGACY) || "");
     if (raw && typeof raw === "object") {
       for (const id of LAYER_ORDER) {
         const row = (raw as Record<string, { lum?: unknown; hue?: unknown; own?: unknown }>)[id];
@@ -236,7 +237,7 @@ export function createHud(
       </div>
       <section class="data-sheet" id="data-sheet">
         <article class="info-body">
-          <p class="brand">OrbitWeave</p>
+          <p class="brand">GlobalWeave</p>
           <p>
             Live positions of every published Starlink spacecraft on a black Earth,
             propagated with SGP4 from public orbital data. Version 1.0.
@@ -305,7 +306,7 @@ export function createHud(
           <p>
             App Store privacy and support pages for this app are published under the
             GitHub organization PatternWeave:
-            <a href="https://github.com/PatternWeave/orbitweave-legal" target="_blank" rel="noreferrer">github.com/PatternWeave/orbitweave-legal</a>.
+            <a href="https://github.com/PatternWeave/globalweave-legal" target="_blank" rel="noreferrer">github.com/PatternWeave/globalweave-legal</a>.
           </p>
           <p>
             Contact:
@@ -367,7 +368,7 @@ export function createHud(
           </p>
           <h2>Subscribe</h2>
           <p>
-            OrbitWeave Yearly is an auto-renewing one-year subscription. The only export from the app is a generated image of the globe, saved to Photos.
+            GlobalWeave Yearly is an auto-renewing one-year subscription. The only export from the app is a generated image of the globe, saved to Photos.
           </p>
           <button type="button" class="sheet-action" id="sub-yearly">Subscribe yearly</button>
           <button type="button" class="sheet-action" id="sub-restore">Restore purchases</button>

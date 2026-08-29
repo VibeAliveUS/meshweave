@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create the OrbitWeave App Store Connect record and fill listing fields."""
+"""Create the GlobalWeave App Store Connect record and fill listing fields."""
 from __future__ import annotations
 
 import json
@@ -15,11 +15,11 @@ ISSUER = "012204dc-505d-4931-8acd-aee3284d061c"
 P8 = Path.home() / ".appstoreconnect" / "private_keys" / "AuthKey_HFKK7UPX8X.p8"
 BASE = "https://api.appstoreconnect.apple.com"
 BUNDLE_ID = "com.anthonytaves.starlink"
-APP_NAME = "OrbitWeave"
+APP_NAME = "GlobalWeave"
 SKU = "orbitweave-ios"
-PRIVACY = "https://github.com/PatternWeave/orbitweave-legal/blob/main/index.html"
-SUPPORT = "https://github.com/PatternWeave/orbitweave-legal/blob/main/SUPPORT.md"
-MARKETING = "https://github.com/PatternWeave/orbitweave"
+PRIVACY = "https://github.com/PatternWeave/globalweave-legal/blob/main/index.html"
+SUPPORT = "https://github.com/PatternWeave/globalweave-legal/blob/main/SUPPORT.md"
+MARKETING = "https://github.com/PatternWeave/globalweave"
 COPYRIGHT = "© 2026 Anthony Taves"
 PHONE = "+1 913-705-0371"
 EMAIL = "lumina.support@icloud.com"
@@ -31,7 +31,7 @@ PROMO = (
     "A live SGP4 globe of every published Starlink spacecraft, gateways, and a geometric laser mesh. "
     "Optional lock to your dish on the local network."
 )
-DESCRIPTION = """OrbitWeave is a live globe of the Starlink constellation for iPhone and iPad.
+DESCRIPTION = """GlobalWeave is a live globe of the Starlink constellation for iPhone and iPad.
 
 It plots every published Starlink spacecraft from public CelesTrak element sets on a dark Earth, with gateway earth stations and a geometric laser / feeder mesh. Drag to spin. Pinch to zoom. The globe stays centered.
 
@@ -42,7 +42,7 @@ Gold laser lines are a geometric model, not live Starlink traffic. This is not a
 Designed by Anthony Taves. Made with Grok, from xAI."""
 KEYWORDS = "starlink,satellite,globe,orbit,constellation,space,leo,dish,earth,gps"
 WHATS_NEW = "First release. Live Starlink globe, optional dish lock, pinch to zoom."
-REVIEW = """OrbitWeave is a visualization of public Starlink orbital data.
+REVIEW = """GlobalWeave is a visualization of public Starlink orbital data.
 
 The globe works without a dish: CelesTrak Supplemental GP / GP over HTTPS, bundled snapshot fallback, public gateway list.
 
@@ -384,7 +384,7 @@ def main():
     fill_review(vid)
     fill_encryption(vid)
     print("ASC_URL", f"https://appstoreconnect.apple.com/apps/{app_id}")
-    Path("/tmp/orbitweave-asc.json").write_text(
+    Path("/tmp/globalweave-asc.json").write_text(
         json.dumps({"appId": app_id, "versionId": vid, "bundleId": BUNDLE_ID}, indent=2)
     )
 

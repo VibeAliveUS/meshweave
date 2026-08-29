@@ -1,4 +1,4 @@
-# OrbitWeave
+# GlobalWeave
 
 Black-Earth view of every published Starlink spacecraft, plus gateway earth stations and a geometric laser/feeder mesh.
 
@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-iOS: `open OrbitWeave.xcodeproj` then Run. After web changes, `npm run ios:web` first.
+iOS: `open GlobalWeave.xcodeproj` then Run. After web changes, `npm run ios:web` first.
 
 Open http://localhost:5173
 

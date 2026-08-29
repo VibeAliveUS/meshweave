@@ -1,4 +1,4 @@
-Open OrbitWeave.xcodeproj (this folder).
+Open GlobalWeave.xcodeproj (this folder).
 
 After changing the globe:
 

@@ -17,6 +17,7 @@ struct GlobeWebView: UIViewRepresentable {
         config.mediaTypesRequiringUserActionForPlayback = []
         config.suppressesIncrementalRendering = false
         config.userContentController.add(context.coordinator, name: "log")
+        config.userContentController.add(context.coordinator, name: "globalweave")
         config.userContentController.add(context.coordinator, name: "orbitweave")
         config.userContentController.addUserScript(
             WKUserScript(
@@ -94,8 +95,8 @@ struct GlobeWebView: UIViewRepresentable {
         }
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-            if message.name == "orbitweave" {
-                handleOrbitweave(message.body)
+            if message.name == "globalweave" || message.name == "orbitweave" {
+                handleNative(message.body)
                 return
             }
             guard let body = message.body as? [String: Any] else { return }
@@ -108,7 +109,7 @@ struct GlobeWebView: UIViewRepresentable {
             }
         }
 
-        private func handleOrbitweave(_ body: Any) {
+        private func handleNative(_ body: Any) {
             guard let payload = body as? [String: Any], let type = payload["type"] as? String else { return }
             switch type {
             case "capture":
@@ -157,7 +158,7 @@ struct GlobeWebView: UIViewRepresentable {
             guard let root = hostController() else { return }
             let alert = UIAlertController(
                 title: "Photos Access",
-                message: "Allow OrbitWeave to add the globe image to Photos, or share it another way.",
+                message: "Allow GlobalWeave to add the globe image to Photos, or share it another way.",
                 preferredStyle: .alert
             )
             alert.addAction(UIAlertAction(title: "Settings", style: .default) { _ in
@@ -185,7 +186,7 @@ struct GlobeWebView: UIViewRepresentable {
         }
 
         private func notifyWeb(_ detail: String) {
-            let js = "window.dispatchEvent(new CustomEvent('orbitweave-photos',{detail:\(Self.jsString(detail))}))"
+            let js = "window.dispatchEvent(new CustomEvent('globalweave-photos',{detail:\(Self.jsString(detail))}))"
             webView?.evaluateJavaScript(js, completionHandler: nil)
         }
 
