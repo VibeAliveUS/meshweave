@@ -10,7 +10,7 @@
 | Open | https://appstoreconnect.apple.com/apps/6805636555 |
 | Team | Anthony Taves (`P6CW3SY4GC`) |
 | Category | Navigation |
-| Version | 1.0 |
+| Version | 1.0 (build 5) |
 | Privacy | https://github.com/PatternWeave/orbitweave-legal/blob/main/index.html |
 | Support | https://github.com/PatternWeave/orbitweave-legal/blob/main/SUPPORT.md |
 | Review email | lumina.support@icloud.com |

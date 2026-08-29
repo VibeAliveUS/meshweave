@@ -142,38 +142,38 @@ canvas#globe {
   grid-column: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0;
   min-height: 0;
   min-width: 0;
-  padding: 1px;
-  background: var(--panel);
-  border: 1px solid var(--gold-dim);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  overflow: hidden;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  overflow: visible;
 }
 
 .dock-tiles {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  justify-content: space-evenly;
+  gap: 0;
   min-height: 0;
   min-width: 0;
-  flex: 1 1 auto;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
+  flex: 10 1 0;
+  overflow: hidden;
+  touch-action: none;
 }
 
 .dock-globe {
-  flex: 0 0 auto;
+  flex: 3 1 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  justify-content: space-evenly;
+  gap: 0;
   min-width: 0;
-  padding-top: 6px;
-  border-top: 1px solid var(--gold-dim);
+  padding-top: 8px;
+  border-top: none;
 }
 
 .dock-sliders {
@@ -247,6 +247,15 @@ canvas#globe {
 .lum-slide {
   flex: 1 1 0;
   min-height: 10mm;
+}
+
+.bright-panel.hue-off .hue-slide {
+  display: none;
+}
+
+.bright-panel.hue-off .lum-slide {
+  flex: 1 1 auto;
+  min-height: 14mm;
 }
 
 .bright-slide {
@@ -358,17 +367,18 @@ canvas#globe {
 .chip {
   position: relative;
   width: 100%;
-  aspect-ratio: 1;
   height: auto;
-  flex: 0 0 auto;
+  flex: 1 1 0;
   min-width: 0;
+  min-height: 0;
+  max-height: var(--dock-btn);
   overflow: visible;
 }
 
 .data-sheet {
   display: none;
-  position: absolute;
-  top: calc(10px + var(--top-btn) + 8px);
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 10px + var(--top-btn) + 8px);
   right: 0;
   bottom: 0;
   left: 0;
@@ -401,9 +411,9 @@ canvas#globe {
 
 .copy-pane {
   display: none;
-  flex: 0 0 calc(2 * var(--info-btn) + 6px + 16px);
-  width: calc(2 * var(--info-btn) + 6px + 16px);
-  max-width: calc(2 * var(--info-btn) + 6px + 16px);
+  flex: 0 0 calc(2 * var(--info-btn) + 6px + 18px);
+  width: calc(2 * var(--info-btn) + 6px + 18px);
+  max-width: calc(2 * var(--info-btn) + 6px + 18px);
   min-width: 0;
   align-self: stretch;
   margin-left: auto;
@@ -411,7 +421,12 @@ canvas#globe {
   border: 1px solid var(--gold-dim);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overscroll-behavior-x: none;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 
 .copy-pane.open {
@@ -430,8 +445,13 @@ canvas#globe {
   padding: 8px 8px 18px;
   font-size: 13px;
   line-height: 1.45;
-  color: var(--ink);
+  color: #ece8dc;
   min-height: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .layer-info.open {
@@ -445,6 +465,7 @@ canvas#globe {
   gap: 6px;
   margin: 0 0 12px;
   justify-content: start;
+  max-width: 100%;
 }
 
 .sheet-btn {
@@ -513,7 +534,7 @@ canvas#globe {
 
 .sheet-detail {
   margin: 0 0 8px;
-  color: var(--ink);
+  color: #ece8dc;
 }
 
 .layer-info p {
@@ -569,6 +590,10 @@ canvas#globe {
   filter: none;
 }
 
+.dock-tiles .layer:not([aria-pressed="true"]):not(.on) {
+  opacity: 0.62;
+}
+
 .layer[aria-pressed="true"],
 .layer.on {
   opacity: 1;
@@ -588,8 +613,13 @@ canvas#globe {
   filter: none;
 }
 
+.dock-tiles .layer.picked[aria-pressed="false"] {
+  opacity: 0.72;
+}
+
 .layer[data-layer="galaxy"] svg,
-.layer[data-layer="coast"] svg {
+.layer[data-layer="coast"] svg,
+.layer[data-layer="earth"] svg {
   width: 72%;
   height: 72%;
 }
@@ -703,7 +733,7 @@ canvas#globe {
   padding: 16px 18px 24px;
   font-size: 15px;
   line-height: 1.55;
-  color: #c9c4b8;
+  color: #ece8dc;
 }
 
 .info-body p {
@@ -715,7 +745,7 @@ canvas#globe {
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--ink);
+  color: #f6f2e8;
 }
 
 .info-body .credit {
@@ -723,7 +753,7 @@ canvas#globe {
   font-family: var(--mono);
   font-size: 11px;
   line-height: 1.6;
-  color: var(--gold);
+  color: #f2c64f;
 }
 
 .info-body h2 {
@@ -731,12 +761,12 @@ canvas#globe {
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: #f2c64f;
   font-weight: 600;
 }
 
 .info-body a {
-  color: var(--gold);
+  color: #f2c64f;
 }
 
 .floor {
@@ -798,6 +828,7 @@ canvas#globe {
   flex-direction: row;
   flex-wrap: wrap;
   gap: 8px;
+  pointer-events: auto;
 }
 
 .inspect-card {
@@ -806,6 +837,11 @@ canvas#globe {
   padding: 0;
   background: none;
   border: none;
+  cursor: pointer;
+}
+
+#hud.dish-on .inspect-card {
+  cursor: default;
 }
 
 .inspect b {

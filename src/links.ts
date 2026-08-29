@@ -92,20 +92,38 @@ export function islNeighborPairs(
   return pairs;
 }
 
+const KIND_CODE: Record<SkyKind, number> = {
+  leo53: 0,
+  leo43: 1,
+  polar: 2,
+  raising: 3,
+  deorbit: 4,
+};
+
 export function buildIsl(
   ecef: Float32Array,
   sats: SatMeta[],
   now: number,
   kindOn: Record<SkyKind, boolean>,
-): Float32Array {
+): { xyz: Float32Array; kind: Uint8Array } {
   const idx = islNeighborPairs(ecef, sats, now, kindOn);
-  const out: number[] = [];
+  const xyz = new Float32Array(idx.length * 6);
+  const kind = new Uint8Array(idx.length * 2);
+  let p = 0;
+  let v = 0;
   for (const [i, j] of idx) {
     const [ax, ay, az] = scenePos(ecef, i);
     const [bx, by, bz] = scenePos(ecef, j);
-    out.push(ax, ay, az, bx, by, bz);
+    xyz[p++] = ax;
+    xyz[p++] = ay;
+    xyz[p++] = az;
+    xyz[p++] = bx;
+    xyz[p++] = by;
+    xyz[p++] = bz;
+    kind[v++] = KIND_CODE[sats[i].kind];
+    kind[v++] = KIND_CODE[sats[j].kind];
   }
-  return new Float32Array(out);
+  return { xyz, kind };
 }
 
 export function buildFeeders(

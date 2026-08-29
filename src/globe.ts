@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { DishLockRole } from "./dish-locks";
 import { EARTH_R_KM, ecefKmToScene, gmstRad, holoConeScale, holoRingRadius, HOLO_CONE_BASE, HOLO_CONE_TOP, latLonToScene, nadirOrbitCamera } from "./math";
-import { applyLook, defaultHueFromHex, defaultHueFromRgb } from "./color";
+import { applyLook, defaultHueFromHex, defaultHueFromRgb, hexToRgb } from "./color";
 import { LAYER_ORDER, LAYER_SWATCH, SKY_COLOR, type Gateway, type LayerId, type SatMeta, type SkyKind } from "./types";
 
 export type HoloLock = {
@@ -30,7 +30,7 @@ const SKY_SIZE: Record<SkyKind, number> = {
 const GW_LIVE_SIZE = SKY_SIZE.leo53 * 3;
 const GW_PLAN_SIZE = GW_LIVE_SIZE * 0.75;
 const GW_LIVE_RGB: [number, number, number] = [0.243, 0.878, 0.478];
-const GW_PLAN_RGB: [number, number, number] = [0.09, 0.42, 0.235];
+const GW_PLAN_RGB: [number, number, number] = [0.118, 0.91, 0.839];
 const GW_AMBER_RGB: [number, number, number] = [0.9, 0.66, 0.16];
 const GW_TEAL_RGB: [number, number, number] = [0.12, 0.82, 0.74];
 
@@ -43,7 +43,9 @@ function classifyGateway(status: string): 1 | 2 | 3 {
 }
 
 const LINE_VERT = /* glsl */ `
+  attribute vec3 aColor;
   varying float vAlpha;
+  varying vec3 vCol;
   uniform vec3 uCam;
   uniform float uOpacity;
   void main() {
@@ -51,16 +53,18 @@ const LINE_VERT = /* glsl */ `
     vec3 n = normalize(world.xyz);
     vec3 toCam = normalize(uCam - world.xyz);
     vAlpha = smoothstep(0.08, 0.5, dot(n, toCam)) * uOpacity;
+    vCol = aColor;
     gl_Position = projectionMatrix * viewMatrix * world;
   }
 `;
 
 const LINE_FRAG = /* glsl */ `
   varying float vAlpha;
+  varying vec3 vCol;
   uniform vec3 uColor;
   void main() {
     if (vAlpha < 0.01) discard;
-    gl_FragColor = vec4(uColor, vAlpha);
+    gl_FragColor = vec4(vCol * uColor, vAlpha);
   }
 `;
 
@@ -250,7 +254,7 @@ const EQUATOR_FRAG = /* glsl */ `
 `;
 
 function lineMaterial(color: THREE.Color, opacity: number): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
+  const mat = new THREE.ShaderMaterial({
     uniforms: {
       uCam: { value: new THREE.Vector3() },
       uColor: { value: color },
@@ -263,6 +267,8 @@ function lineMaterial(color: THREE.Color, opacity: number): THREE.ShaderMaterial
     depthTest: true,
     blending: THREE.AdditiveBlending,
   });
+  mat.defaultAttributeValues.aColor = [1, 1, 1];
+  return mat;
 }
 
 function trailMaterial(color: THREE.Color, opacity: number): THREE.ShaderMaterial {
@@ -297,6 +303,9 @@ export class Globe {
   readonly controls: OrbitControls;
 
   private readonly earthMat: THREE.ShaderMaterial;
+  private readonly earthMesh: THREE.Mesh;
+  private readonly atmoMesh: THREE.Mesh;
+  private earthOn = true;
   private readonly satGeo: THREE.BufferGeometry;
   private readonly satMat: THREE.ShaderMaterial;
   private readonly islGeo: THREE.BufferGeometry;
@@ -313,6 +322,7 @@ export class Globe {
     LAYER_ORDER.map((id) => [id, defaultHueFromHex(LAYER_SWATCH[id])]),
   ) as Record<LayerId, number>;
   private islShown = false;
+  private islKind: Uint8Array = new Uint8Array(0);
   private feederShown = false;
   private pathShown = false;
   private orbitOn = true;
@@ -411,6 +421,9 @@ export class Globe {
     this.earthMat = new THREE.ShaderMaterial({
       uniforms: {
         uNight: { value: night },
+        uTint: { value: new THREE.Color(0xd4b07a) },
+        uLum: { value: 1 },
+        uMix: { value: 0 },
       },
       vertexShader: /* glsl */ `
         varying vec3 vWorldN;
@@ -426,28 +439,33 @@ export class Globe {
       `,
       fragmentShader: /* glsl */ `
         uniform sampler2D uNight;
+        uniform vec3 uTint;
+        uniform float uLum;
+        uniform float uMix;
         varying vec3 vWorldN;
         varying vec3 vWorld;
         varying vec2 vUv;
         void main() {
           vec3 n = normalize(vWorldN);
           vec3 lights = texture2D(uNight, vUv).rgb;
-          vec3 color = lights * 0.95;
+          float luma = max(dot(lights, vec3(0.3, 0.59, 0.11)), 0.0);
+          vec3 tinted = uTint * luma * 2.8;
+          vec3 color = mix(lights * 0.95, tinted, uMix) * uLum;
           vec3 v = normalize(cameraPosition - vWorld);
           float fres = pow(clamp(1.0 - abs(dot(n, v)), 0.0, 1.0), 3.2);
-          color += vec3(0.022, 0.032, 0.055) * fres;
+          color += vec3(0.022, 0.032, 0.055) * fres * uLum;
           gl_FragColor = vec4(color, 1.0);
         }
       `,
     });
 
-    const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 96), this.earthMat);
-    this.scene.add(earth);
+    this.earthMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 96), this.earthMat);
+    this.scene.add(this.earthMesh);
 
     this.coastMat = new THREE.ShaderMaterial({
       uniforms: {
         uCam: { value: new THREE.Vector3() },
-        uColor: { value: new THREE.Color(0xffffff) },
+        uColor: { value: new THREE.Color(0xe7e4dc) },
         uOpacity: { value: 1 },
       },
       vertexShader: /* glsl */ `
@@ -458,24 +476,35 @@ export class Globe {
           vec4 world = modelMatrix * vec4(position, 1.0);
           vec3 n = normalize(world.xyz);
           vec3 toCam = normalize(uCam - world.xyz);
-          vAlpha = smoothstep(-0.05, 0.12, dot(n, toCam)) * uOpacity;
+          vAlpha = smoothstep(-0.02, 0.18, dot(n, toCam)) * uOpacity;
           gl_Position = projectionMatrix * viewMatrix * world;
         }
       `,
-      fragmentShader: LINE_FRAG,
+      fragmentShader: /* glsl */ `
+        varying float vAlpha;
+        uniform vec3 uColor;
+        void main() {
+          if (vAlpha < 0.02) discard;
+          gl_FragColor = vec4(uColor, vAlpha);
+        }
+      `,
       transparent: true,
       depthWrite: false,
       depthTest: true,
-      blending: THREE.NormalBlending,
+      blending: THREE.AdditiveBlending,
     });
     this.coastLine = new THREE.LineSegments(new THREE.BufferGeometry(), this.coastMat);
     this.coastLine.frustumCulled = false;
     this.coastLine.renderOrder = 2;
+    this.coastLine.scale.setScalar(1.004);
     this.scene.add(this.coastLine);
     void this.loadCoastlines(this.coastLine);
 
     this.atmoMat = new THREE.ShaderMaterial({
-      uniforms: {},
+      uniforms: {
+        uTint: { value: new THREE.Color(0.16, 0.28, 0.62) },
+        uLum: { value: 1 },
+      },
       vertexShader: /* glsl */ `
         varying vec3 vN;
         varying vec3 vView;
@@ -487,21 +516,25 @@ export class Globe {
         }
       `,
       fragmentShader: /* glsl */ `
+        uniform vec3 uTint;
+        uniform float uLum;
         varying vec3 vN;
         varying vec3 vView;
         void main() {
           vec3 n = normalize(vN);
           vec3 v = normalize(vView);
           float fres = pow(1.0 - abs(dot(n, v)), 2.6);
-          gl_FragColor = vec4(0.16, 0.28, 0.62, fres * 0.34);
+          vec3 col = mix(vec3(0.16, 0.28, 0.62), uTint, 0.4);
+          gl_FragColor = vec4(col, fres * 0.34 * uLum);
         }
       `,
       side: THREE.BackSide,
       transparent: true,
       depthWrite: false,
     });
-    const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.028, 64, 64), this.atmoMat);
-    this.scene.add(atmo);
+    this.atmoMesh = new THREE.Mesh(new THREE.SphereGeometry(1.028, 64, 64), this.atmoMat);
+    this.scene.add(this.atmoMesh);
+    this.applyEarthLook();
 
     this.sgrLocal = eqToLocal(SGR_A_RA, SGR_A_DEC, 1);
     const overlay = makeGalaxyOverlay(this.sgrLocal);
@@ -828,9 +861,16 @@ export class Globe {
     size.needsUpdate = true;
   }
 
-  setLines(isl: Float32Array, feeder: Float32Array, showIsl: boolean, showFeeder: boolean): void {
+  setLines(
+    isl: Float32Array,
+    feeder: Float32Array,
+    showIsl: boolean,
+    showFeeder: boolean,
+    islKind: Uint8Array = new Uint8Array(0),
+  ): void {
     setLinePositions(this.islGeo, isl);
     setLinePositions(this.feederGeo, feeder);
+    this.islKind = islKind;
     this.islGeo.computeBoundingSphere();
     this.feederGeo.computeBoundingSphere();
     this.islShown = showIsl;
@@ -841,17 +881,25 @@ export class Globe {
   setLayerBright(id: LayerId, value: number): void {
     this.bright[id] = value;
     if (id === "isl" || id === "feeder") this.applyLinkBright();
+    else if (id === "leo53" || id === "leo43" || id === "polar" || id === "raising" || id === "deorbit") {
+      this.paintIslColors();
+    }
     if (id === "orbit") this.applyTrailBright();
     if (id === "galaxy") this.applyGalaxyLook();
     if (id === "coast") this.applyCoastLook();
+    if (id === "earth") this.applyEarthLook();
   }
 
   setLayerHue(id: LayerId, hue: number): void {
     this.hue[id] = ((hue % 360) + 360) % 360;
     if (id === "isl" || id === "feeder") this.applyLinkBright();
+    else if (id === "leo53" || id === "leo43" || id === "polar" || id === "raising" || id === "deorbit") {
+      this.paintIslColors();
+    }
     if (id === "orbit") this.applyTrailBright();
     if (id === "galaxy") this.applyGalaxyLook();
     if (id === "coast") this.applyCoastLook();
+    if (id === "earth") this.applyEarthLook();
   }
 
   setGalaxyLayer(on: boolean): void {
@@ -864,6 +912,12 @@ export class Globe {
       this.galaxyDonutMat.uniforms.uGain.value = 0;
       this.clearSgrHold();
     }
+  }
+
+  setEarthLayer(on: boolean): void {
+    if (this.earthOn === on) return;
+    this.earthOn = on;
+    this.applyEarthLook();
   }
 
   setCoastLayer(on: boolean): void {
@@ -1008,30 +1062,75 @@ export class Globe {
     this.galaxyGroup.visible = this.galaxyOn && b > 0.02;
   }
 
+  private applyEarthLook(): void {
+    const b = this.bright.earth ?? 1;
+    const factory = defaultHueFromHex(LAYER_SWATCH.earth);
+    const hue = this.hue.earth ?? factory;
+    const rgb = applyLook(hexToRgb(LAYER_SWATCH.earth), hue, 1);
+    const dh = Math.abs(((hue - factory + 540) % 360) - 180);
+    const mix = Math.max(0, Math.min(1, dh / 18));
+    this.earthMat.uniforms.uTint.value.setRGB(rgb[0], rgb[1], rgb[2]);
+    this.earthMat.uniforms.uLum.value = Math.max(0, b);
+    this.earthMat.uniforms.uMix.value = mix;
+    this.atmoMat.uniforms.uTint.value.setRGB(rgb[0], rgb[1], rgb[2]);
+    this.atmoMat.uniforms.uLum.value = Math.max(0, b);
+    const show = this.earthOn && b > 0.02;
+    this.earthMesh.visible = show;
+    this.atmoMesh.visible = show;
+  }
+
   private applyCoastLook(): void {
     const b = this.bright.coast ?? 1;
-    const rgb = applyLook([0.91, 0.89, 0.86], this.hue.coast ?? defaultHueFromHex(LAYER_SWATCH.coast), b);
-    this.coastMat.uniforms.uColor.value.setRGB(rgb[0], rgb[1], rgb[2]);
-    this.coastMat.uniforms.uOpacity.value = this.coastOn && b > 0.02 ? Math.min(1, Math.pow(b, 0.85)) : 0;
+    const rgb = applyLook([0.91, 0.89, 0.86], this.hue.coast ?? defaultHueFromHex(LAYER_SWATCH.coast), Math.max(0, b));
+    const glow = 0.55 + 0.9 * Math.pow(Math.max(0, b), 0.65);
+    this.coastMat.uniforms.uColor.value.setRGB(rgb[0] * glow, rgb[1] * glow, rgb[2] * glow);
+    this.coastMat.uniforms.uOpacity.value = this.coastOn && b > 0.02 ? Math.min(1, 0.42 + 0.58 * Math.pow(b, 0.5)) : 0;
     this.coastLine.visible = this.coastOn && b > 0.02;
   }
 
   private applyLinkBright(): void {
     const islB = this.bright.isl ?? 1;
     const feedB = this.bright.feeder ?? 1;
-    const islRgb = applyLook([0.878, 0.706, 0.227], this.hue.isl ?? 44, islB);
     const feedRgb = applyLook([0.18, 0.878, 0.784], this.hue.feeder ?? 174, feedB);
     this.islMat.uniforms.uOpacity.value =
       this.islShown && islB > 0.02 ? Math.min(1, 0.26 * Math.pow(islB, 1.45)) : 0;
     this.feederMat.uniforms.uOpacity.value =
       this.feederShown && feedB > 0.02 ? Math.min(1, 0.78 * Math.pow(feedB, 1.25)) : 0;
-    this.islMat.uniforms.uColor.value.setRGB(islRgb[0], islRgb[1], islRgb[2]);
+    this.islMat.uniforms.uColor.value.setRGB(1, 1, 1);
     this.feederMat.uniforms.uColor.value.setRGB(feedRgb[0], feedRgb[1], feedRgb[2]);
+    this.paintIslColors();
     if (this.pathShown) {
       const pathRgb = applyLook([1, 0.945, 0.659], this.hue.isl ?? 44, islB);
       this.pathMat.uniforms.uOpacity.value = Math.min(1, 0.95 * Math.pow(islB, 1.25));
       this.pathMat.uniforms.uColor.value.setRGB(pathRgb[0], pathRgb[1], pathRgb[2]);
     }
+  }
+
+  private paintIslColors(): void {
+    const pos = this.islGeo.getAttribute("position");
+    const n = pos ? pos.count : 0;
+    if (n <= 0) return;
+    let col = this.islGeo.getAttribute("aColor") as THREE.BufferAttribute | null;
+    if (!col || col.count !== n) {
+      col = new THREE.BufferAttribute(new Float32Array(n * 3), 3);
+      col.setUsage(THREE.DynamicDrawUsage);
+      this.islGeo.setAttribute("aColor", col);
+    }
+    const ca = col.array as Float32Array;
+    const kinds: SkyKind[] = ["leo53", "leo43", "polar", "raising", "deorbit"];
+    const islRgb = applyLook([0.878, 0.706, 0.227], this.hue.isl ?? 44, this.bright.isl ?? 1);
+    for (let i = 0; i < n; i++) {
+      const code = this.islKind[i];
+      const kind = kinds[code];
+      const rgb = kind
+        ? applyLook(SKY_COLOR[kind], this.hue[kind] ?? defaultHueFromRgb(SKY_COLOR[kind]), this.bright[kind] ?? 1)
+        : islRgb;
+      const i3 = i * 3;
+      ca[i3] = rgb[0];
+      ca[i3 + 1] = rgb[1];
+      ca[i3 + 2] = rgb[2];
+    }
+    col.needsUpdate = true;
   }
 
   setUsers(pins: { lat: number; lon: number }[]): void {
@@ -1291,6 +1390,7 @@ export class Globe {
       geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       mesh.geometry.dispose();
       mesh.geometry = geo;
+      this.applyCoastLook();
     } catch {
       /* keep the globe if the outline file is missing */
     }
@@ -1377,11 +1477,11 @@ export class Globe {
       this.applyHorizonGrab();
     }
     const cam = this.camera.position;
+    const t = now * 0.001;
     this.islMat.uniforms.uCam.value.copy(cam);
     this.feederMat.uniforms.uCam.value.copy(cam);
     this.pathMat.uniforms.uCam.value.copy(cam);
     this.coastMat.uniforms.uCam.value.copy(cam);
-    const t = now * 0.001;
     this.pulseGateways(t);
     if (this.dishLook) this.poseHoloBeams(t);
     if (this.galaxyOn) {

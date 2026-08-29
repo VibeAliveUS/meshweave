@@ -35,6 +35,7 @@ const hud = createHud(
     }
     globe.setGalaxyLayer(visible.galaxy);
     globe.setCoastLayer(visible.coast);
+    globe.setEarthLayer(visible.earth);
     applyNow();
   },
   onDishButton,
@@ -97,6 +98,7 @@ function restoreAllLayers(): void {
   }
   globe.setGalaxyLayer(true);
   globe.setCoastLayer(true);
+  globe.setEarthLayer(true);
   dirtyLinks = true;
   applyNow();
 }
@@ -113,7 +115,6 @@ let dirtyLinks = true;
 let lastLink = 0;
 let ready = false;
 let users: UserPin[] = [];
-let userSeq = 1;
 let lastRoute = 0;
 let dishOn = false;
 let dishGpsHidden = false;
@@ -168,11 +169,12 @@ function applyNow(): void {
     globe.setOrbitLayer(visible.orbit);
     globe.setGalaxyLayer(visible.galaxy);
     globe.setCoastLayer(visible.coast);
-    const isl = visible.isl ? buildIsl(xyz, sats, now, skyOn()) : new Float32Array(0);
+    globe.setEarthLayer(visible.earth);
+    const isl = visible.isl ? buildIsl(xyz, sats, now, skyOn()) : { xyz: new Float32Array(0), kind: new Uint8Array(0) };
     const feeder = visible.feeder
       ? buildFeeders(xyz, sats, gateways, skyOn(), visible.gateway)
       : new Float32Array(0);
-    globe.setLines(isl, feeder, visible.isl, visible.feeder);
+    globe.setLines(isl.xyz, feeder, visible.isl, visible.feeder, isl.kind);
     hud.setCounts({
       leo53: sats.filter((s) => s.kind === "leo53").length,
       leo43: sats.filter((s) => s.kind === "leo43").length,
@@ -181,9 +183,10 @@ function applyNow(): void {
       deorbit: sats.filter((s) => s.kind === "deorbit").length,
       gateway: gateways.filter((g) => g.status === "operational").length,
       planned: gateways.filter((g) => g.status !== "operational").length,
-      isl: isl.length / 6,
+      isl: isl.xyz.length / 6,
       feeder: feeder.length / 6,
       orbit: visible.orbit && (selected >= 0 || (dishOn && dishLock >= 0)) ? 1 : 0,
+      earth: visible.earth ? 1 : 0,
       coast: visible.coast ? 1 : 0,
       galaxy: visible.galaxy ? 1 : 0,
     });
@@ -207,19 +210,8 @@ function applyNow(): void {
   }
 }
 
-function addUser(lat: number, lon: number): void {
-  const extras = users.filter((u) => !u.dish);
-  if (extras.length >= 7) {
-    const drop = extras[0];
-    users = users.filter((u) => u.id !== drop.id);
-  }
-  users.push({ id: userSeq++, lat, lon });
-  const xyz = lerpEcef(Date.now());
-  refreshUserRoutes(xyz, Date.now());
-}
-
 function refreshUserRoutes(xyz: Float32Array, now: number): void {
-  globe.setUsers(users.filter((u) => !u.dish));
+  globe.setUsers([]);
   if (!users.length) {
     globe.setUserPath(new Float32Array(0));
     return;
@@ -298,17 +290,14 @@ function stopDish(): void {
   lastTrailLock = -1;
   lastTrailAt = 0;
   users = users.filter((u) => !u.dish);
+  selected = -1;
   globe.setTrail(null);
   globe.setTracking(false);
   globe.setDishLook(null);
   globe.setUsers(users);
   dirtyLinks = true;
-  if (!users.length) {
-    globe.setUserPath(new Float32Array(0));
-    hud.setInspect(null);
-  } else {
-    refreshUserRoutes(lerpEcef(Date.now()), Date.now());
-  }
+  globe.setUserPath(new Float32Array(0));
+  hud.setInspect(null);
   hud.setStatus(
     sats.length ? `${sats.length.toLocaleString()} spacecraft` : "Dish tracking off",
   );
@@ -533,13 +522,17 @@ canvas.addEventListener("pointerdown", (e) => {
 });
 canvas.addEventListener("pointerup", (e) => {
   if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) return;
+  if (dishOn) return;
   const i = globe.pick(e.clientX, e.clientY, sats, visible);
-  if (i >= 0) {
-    showPick(i);
-    return;
-  }
-  const ground = globe.pickEarth(e.clientX, e.clientY);
-  if (ground) addUser(ground.lat, ground.lon);
+  if (i >= 0) showPick(i);
+});
+
+hudRoot.querySelector("#inspect")?.addEventListener("click", (ev) => {
+  if (dishOn) return;
+  const t = ev.target as HTMLElement | null;
+  if (!t?.closest(".inspect-card")) return;
+  ev.preventDefault();
+  showPick(-1);
 });
 
 function startWorker(catalog: Catalog): void {

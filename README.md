@@ -35,7 +35,9 @@ Positions are SGP4 in ECEF, then mapped onto a sphere of radius 6378.137 km.
 
 ## Controls
 
-- Top bar: Information, Location (this dish), Equipment (layers), Interface (gestures)
-- One-finger drag: polar rotation and polar tilt (the globe stays centered). Pinch zooms; two-finger drag rolls the horizon. Location flies to a nadir shot over the terminal.
-- Equipment opens a two-column layer grid. Swipe the tiles up to dismiss the tray and any notes. Scroll the right-hand page to read — that does not close it.
-- Tap a satellite for NORAD id, altitude, and a ~96 minute trail
+- Top tools (circles): Information, Location (this dish), Equipment, Ui, Capture
+- One-finger drag: polar rotation and polar tilt (the globe stays centered). Pinch zooms; pinch out of a close limb view to leave horizon roll-in. Two-finger drag rolls the horizon. Location flies to a nadir shot over the terminal.
+- Equipment is an icon column hanging in space (no panel). Polar, 53°, then 43° sit at the top. Earth, Continents, and Galactic center sit in a three-tile stack at the bottom. Hue / luminosity float beside a selected tile (Laser mesh is luminosity only). Notes on the right scroll vertically only.
+- Laser mesh luminosity can paint both 53° and 43° shells; a shell you adjust or save keeps its own color.
+- Tap a satellite for NORAD id, altitude, and a ~96 minute trail. Tap the card to dismiss. Globe taps pick spacecraft only. Location’s third tap drops the dish lock and its birds.
+- Information and Ui cover the globe to the bottom of the screen.

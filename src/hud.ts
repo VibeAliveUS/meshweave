@@ -6,6 +6,7 @@ import {
   LAYER_INFO,
   LAYER_LABEL,
   LAYER_ORDER,
+  ISL_SHELLS,
   LAYER_SWATCH,
   type CatalogSource,
   type LayerId,
@@ -63,6 +64,12 @@ const ICONS: Record<LayerId, string> = {
     <path d="M2.1 8.6 10.4 7.35 6.55 13.15 2.85 12.45Z"/>
     <path d="M14.35 12.85 23.6 21.05 16.7 21.55 11.85 16.4Z"/>
     <path d="M2.05 19.85C6.7 14.9 13.4 8.55 24.85 2.15L22.7 4.85C13.55 11.15 8.15 16.55 5.35 20.7Z"/>
+  </svg>`,
+  earth: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round">
+    <circle cx="13" cy="13" r="9.25"/>
+    <ellipse cx="13" cy="13" rx="3.7" ry="9.25"/>
+    <path d="M3.75 13h18.5"/>
+    <path d="M5.6 8.2h14.8M5.6 17.8h14.8"/>
   </svg>`,
   galaxy: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
     <circle cx="13" cy="13" r="8.4"/>
@@ -140,7 +147,11 @@ const BRIGHT_MIN = 0;
 const BRIGHT_MAX = 2.25;
 const LOOK_STORE = "orbitweave.layerLook.v1";
 
-type LayerLook = { lum: number; hue: number };
+type LayerLook = { lum: number; hue: number; own?: boolean };
+
+function isIslShell(id: LayerId): boolean {
+  return (ISL_SHELLS as LayerId[]).includes(id);
+}
 
 function clampBright(v: number): number {
   return Math.max(BRIGHT_MIN, Math.min(BRIGHT_MAX, v));
@@ -160,12 +171,20 @@ function loadLook(): Record<LayerId, LayerLook> {
     const raw = JSON.parse(localStorage.getItem(LOOK_STORE) || "");
     if (raw && typeof raw === "object") {
       for (const id of LAYER_ORDER) {
-        const row = (raw as Record<string, { lum?: unknown; hue?: unknown }>)[id];
+        const row = (raw as Record<string, { lum?: unknown; hue?: unknown; own?: unknown }>)[id];
         if (!row || typeof row !== "object") continue;
         const lum = Number(row.lum);
         const hue = Number(row.hue);
         if (Number.isFinite(lum)) out[id].lum = clampBright(lum);
         if (Number.isFinite(hue)) out[id].hue = clampHue(hue);
+        if (isIslShell(id)) {
+          if (row.own === true) out[id].own = true;
+          else if (row.own === false) out[id].own = false;
+          else {
+            const fresh = factoryLook(id);
+            if (out[id].hue !== fresh.hue || Math.abs(out[id].lum - fresh.lum) > 1e-3) out[id].own = true;
+          }
+        }
       }
     }
   } catch {
@@ -245,6 +264,10 @@ export function createHud(
             (CC-BY-4.0): 250 operational, 53 planned. That dataset is compiled from
             FCC IBFS earth-station filings and the community list at Starlink Insider.
           </p>
+          <p>
+            <b>Earth</b> is the night globe. Recolor and dim it from Equipment.
+            <b>Continents</b> are glowing coastline outlines on top of it. They are a map, not political borders.
+          </p>
           <h2>This dish</h2>
           <p>
             On the Starlink LAN the app polls the user terminal at 192.168.100.1 for GPS
@@ -259,7 +282,10 @@ export function createHud(
           <h2>Gold lines</h2>
           <p>
             Starlink does not publish live per-user traffic. Laser mesh is a geometric
-            4-neighbor model. Tap the Earth to drop extra user terminals. Not SpaceX routing.
+            4-neighbor model: in-plane neighbors plus an adjacent-plane crosslink, Earth-occulted.
+            Laser mesh luminosity paints both the 53° and 43° shells; that tile has no hue slider.
+            A shell you then adjust or save keeps its own color. Feeder lines go from each live gateway to the satellite
+            highest above a 25° mask. Not SpaceX routing.
           </p>
           <h2>Error</h2>
           <p>
@@ -354,52 +380,59 @@ export function createHud(
           <h2>1 · Top row</h2>
           <p>
             Five neon marks on the globe, left to right. No bar.
-            <b>Information</b> (magenta) opens the full-screen data sheet — catalog, model, credits, and yearly subscribe. Tap it again to close.
+            <b>Information</b> (magenta) opens the full-screen data sheet — catalog, model, credits, and yearly subscribe. It covers the globe down to the home bar. Tap it again to close.
             <b>Location</b> (violet) is this dish, in three steps.
             <b>Equipment</b> (blue) opens the layer tray; tap again to put it away.
-            <b>Ui</b> (purple) is this page.
+            <b>Ui</b> (purple) is this page. Same full-screen cover as Information.
             <b>Capture</b> (gold) saves an 8K render of the globe to Photos, sampling the NASA SVS 4851 Gaia map. That is the only export.
           </p>
           <h2>2 · Globe</h2>
           <p>
             One-finger drag spins and tilts; the Earth stays centered and will not flip over.
-            Pinch zooms. Two-finger drag rolls the horizon for a side slice through the atmosphere.
+            Pinch zooms. Pinch out of a close limb view to leave horizon roll-in.
+            Two-finger drag rolls the horizon for a side slice through the atmosphere.
+            Globe taps pick spacecraft only.
           </p>
           <h2>3 · Spacecraft</h2>
           <p>
             Tap a spacecraft for name, NORAD id, altitude, and a ~96 minute orbital path
             (one revolution at shell altitude). Cards appear under the top row.
+            Tap a card to dismiss that pick and hide the trail.
+            While Location is hunting birds, those cards stay — they are the dish lock, not a pick.
             In Equipment, select <b>Orbital path</b>, then use on / off to show or hide the trail.
           </p>
-          <h2>4 · User pins</h2>
+          <h2>4 · Equipment</h2>
           <p>
-            Tap the Earth to drop a modeled user terminal. Gold lines from a pin are a geometric route, not live traffic.
-          </p>
-          <h2>5 · Equipment</h2>
-          <p>
-            Equipment opens a 12 mm strip of constellation tiles. Continent outlines and
-            <b>Galactic center</b> sit in their own two-tile stack at the bottom.
-            Tap a tile and a separate slider column opens — hue above luminosity, split at φ.
+            Equipment opens a 12 mm icon column hanging in space, no panel.
+            Polar, 53° shell, then 43° shell sit at the top.
+            <b>Earth</b>, <b>Continents</b>, and <b>Galactic center</b> sit in their own three-tile stack at the bottom.
+            Tap a tile and hue / luminosity sliders float beside it — hue above luminosity, split at φ.
+            Laser mesh is the exception: luminosity only.
             Tapping <b>Galactic center</b> locks Earth onto Sgr A* and opens a zoom slider
-            in that slider column — it dollies in and out on the Earth–Sgr A* line.
-            Turning that layer off, or leaving the tile, drops the lock so the globe
-            orbits and rolls as usual.
-            Notes open in the right column. The six-square grid at the top of those notes
-            is the layer mark, close, on, off, save, and reset.
+            that dollies on the Earth–Sgr A* line. Turning that layer off, or leaving the tile,
+            drops the lock so the globe orbits and rolls as usual.
+            Notes open in the right column and only scroll up and down.
+            The six-square grid at the top of those notes is the layer mark, close, on, off, save, and reset.
+            The disc is Save of the layer look on this phone, not Photos.
             The checkmark closes the notes; tap the same tile again to bring them back.
             Tap the tile while notes are open to close notes and sliders.
             Active tiles glow in their color; inactive tiles dim.
             Swipe up on the tiles to dismiss the tray, or tap Equipment again.
           </p>
-          <h2>6 · Layer look</h2>
+          <h2>5 · Layer look</h2>
           <p>
             With a tile selected, the slider column is hue above and luminosity below, split at φ.
             The layer name lives in the notes pane, not over the sliders.
             On / off, save, and reset live in the notes grid: green <b>I</b> and red <b>O</b> show or hide
             the layer completely; hue and luminosity on the dock recolor it; luminosity to the bottom
             also extinguishes it. Save stores the look; reset restores factory hue and luminosity.
+            Capture (gold) is the only export to Photos.
+            <b>Laser mesh</b> is luminosity only — the hue slider hides. Dragging it still paints both
+            the 53° and 43° shells; a shell you then adjust or save keeps its own color.
+            <b>Earth</b> hue and luminosity recolor the night globe.
+            <b>Continents</b> glow on that globe so their hue is visible.
           </p>
-          <h2>7 · Location</h2>
+          <h2>6 · Location</h2>
           <p>
             <b>1.</b> Tap Location once to lock this dish. The camera flies to a nadir shot over the terminal.
             Hologram beams lock the active bird and the previous one. GPS coordinates show in the status line.
@@ -408,19 +441,29 @@ export function createHud(
             <b>2.</b> Tap again to hide those GPS coordinates. Tracking stays on.
           </p>
           <p>
-            <b>3.</b> Tap again to stop tracking and leave the dish.
+            <b>3.</b> Tap again to stop tracking and leave the dish. Locked birds, hologram beams,
+            the gold path, the trail, and the cards under the top row all go with it.
           </p>
           <p>
             Join Starlink Wi‑Fi so the phone can reach 192.168.100.1. Local Network permission is for
             the dish. Location When In Use is only used if the terminal does not publish GPS.
           </p>
-          <h2>8 · Status</h2>
+          <h2>7 · Status</h2>
           <p>
             A slim bar on the bottom edge keeps <b>CelesTrak SupGP</b> (or GP / cache), spacecraft count,
             UTC, dish lock, and Photos save. It stays put while Equipment, sliders, and notes are open.
             Full-screen Information and Ui cover it.
             Selecting a spacecraft or locking the dish fills inspect cards under the top row.
             Those cards hide while the Equipment tray is open.
+          </p>
+          <h2>8 · Earth turn</h2>
+          <p>
+            Earth is turning on its axis in real time. You usually will not see it spin.
+            The globe is drawn Earth-fixed, so continents stay where you left them while you drag the camera.
+            The NASA Gaia shell is inertial: each frame it yaws by Greenwich sidereal time, about 15° of longitude per hour,
+            a full turn in a sidereal day (~23h 56m). Sgr A* is a child of that shell, so the Earth–Sgr A* line is a fixed
+            direction in the sky and Earth turns under it. Africa can sit in the hole at one hour and North America later.
+            Spacecraft, coasts, the galactic equator, and the photon ring ride the same clock, so they stay aligned.
           </p>
         </article>
       </section>
@@ -599,19 +642,33 @@ export function createHud(
     visOff.setAttribute("aria-pressed", String(!on));
   };
 
-  const setLum = (id: LayerId, v: number, persist: boolean) => {
+  const setLum = (id: LayerId, v: number, persist: boolean, fromMesh = false) => {
     lookMap[id].lum = clampBright(v);
+    if (isIslShell(id) && !fromMesh) lookMap[id].own = true;
     onBright(id, lookMap[id].lum);
     paintLook(id);
     if (brightId === id) paintLum(lookMap[id].lum);
+    if (id === "isl" && !fromMesh) {
+      for (const s of ISL_SHELLS) {
+        if (lookMap[s].own) continue;
+        setLum(s, lookMap[id].lum, false, true);
+      }
+    }
     if (persist) persistLook(lookMap);
   };
 
-  const setHue = (id: LayerId, v: number, persist: boolean) => {
+  const setHue = (id: LayerId, v: number, persist: boolean, fromMesh = false) => {
     lookMap[id].hue = clampHue(v);
+    if (isIslShell(id) && !fromMesh) lookMap[id].own = true;
     onHue(id, lookMap[id].hue);
     paintLook(id);
     if (brightId === id) paintHue(lookMap[id].hue);
+    if (id === "isl" && !fromMesh) {
+      for (const s of ISL_SHELLS) {
+        if (lookMap[s].own) continue;
+        setHue(s, lookMap[id].hue, false, true);
+      }
+    }
     if (persist) persistLook(lookMap);
   };
 
@@ -626,6 +683,7 @@ export function createHud(
     layerInfo.innerHTML = "";
     layerInfo.dataset.layer = "";
     brightPanel.classList.remove("open");
+    brightPanel.classList.remove("hue-off");
     dock.classList.remove("expanded");
     showSgrZoom(false);
     brightId = null;
@@ -686,6 +744,7 @@ export function createHud(
     layerInfo.classList.add("open");
     brightId = id;
     brightPanel.classList.add("open");
+    brightPanel.classList.toggle("hue-off", id === "isl");
     dock.classList.add("expanded");
     showSgrZoom(id === "galaxy");
     if (id === "galaxy") {
@@ -740,6 +799,7 @@ export function createHud(
     });
     layerInfo.querySelector("#bright-save")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
+      if (isIslShell(id)) lookMap[id].own = true;
       persistLook(lookMap);
       paintLook(id);
       const btn = ev.currentTarget as HTMLElement;
@@ -748,9 +808,10 @@ export function createHud(
     });
     layerInfo.querySelector("#bright-reset")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
+      if (isIslShell(id)) lookMap[id].own = false;
       const fresh = factoryLook(id);
-      setHue(id, fresh.hue, false);
-      setLum(id, fresh.lum, true);
+      setHue(id, fresh.hue, false, isIslShell(id));
+      setLum(id, fresh.lum, true, isIslShell(id));
       const btn = ev.currentTarget as HTMLElement;
       btn.classList.add("flash");
       window.setTimeout(() => btn.classList.remove("flash"), 520);
@@ -987,10 +1048,11 @@ export function createHud(
     }
     dragging = false;
   };
-  tiles.addEventListener("touchstart", onDockStart as EventListener, { passive: true });
-  tiles.addEventListener("touchmove", onDockMove as EventListener, { passive: true });
-  tiles.addEventListener("touchend", onDockEnd as EventListener, { passive: true });
-  tiles.addEventListener("touchcancel", onDockEnd as EventListener, { passive: true });
+  const dockIcons = root.querySelector<HTMLElement>(".dock-icons")!;
+  dockIcons.addEventListener("touchstart", onDockStart as EventListener, { passive: true });
+  dockIcons.addEventListener("touchmove", onDockMove as EventListener, { passive: true });
+  dockIcons.addEventListener("touchend", onDockEnd as EventListener, { passive: true });
+  dockIcons.addEventListener("touchcancel", onDockEnd as EventListener, { passive: true });
 
   return {
     setStatus(text: string) {
@@ -1059,6 +1121,7 @@ export function createHud(
     setDishMode(mode: DishHudMode) {
       const btn = root.querySelector("#dish-toggle");
       if (!btn) return;
+      root.classList.toggle("dish-on", mode !== "off");
       btn.classList.toggle("on", mode !== "off");
       btn.classList.toggle("obscure", mode === "obscure");
       btn.setAttribute("aria-pressed", String(mode !== "off"));

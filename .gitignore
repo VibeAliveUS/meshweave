@@ -6,6 +6,7 @@ xcuserdata
 *.xcuserstate
 DerivedData
 build-tt
+build-tt-rel
 build/
 *.ipa
 *.dSYM
