@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create the GlobalWeave App Store Connect record and fill listing fields."""
+"""Create the MeshWeave App Store Connect record and fill listing fields."""
 from __future__ import annotations
 
 import json
@@ -15,7 +15,7 @@ ISSUER = "012204dc-505d-4931-8acd-aee3284d061c"
 P8 = Path.home() / ".appstoreconnect" / "private_keys" / "AuthKey_HFKK7UPX8X.p8"
 BASE = "https://api.appstoreconnect.apple.com"
 BUNDLE_ID = "com.anthonytaves.starlink"
-APP_NAME = "GlobalWeave"
+APP_NAME = "MeshWeave"
 SKU = "orbitweave-ios"
 PRIVACY = "https://github.com/PatternWeave/globalweave-legal/blob/main/index.html"
 SUPPORT = "https://github.com/PatternWeave/globalweave-legal/blob/main/SUPPORT.md"
@@ -31,7 +31,7 @@ PROMO = (
     "A live SGP4 globe of every published Starlink spacecraft, gateways, and a geometric laser mesh. "
     "Optional lock to your dish on the local network."
 )
-DESCRIPTION = """GlobalWeave is a live globe of the Starlink constellation for iPhone and iPad.
+DESCRIPTION = """MeshWeave is a live globe of the Starlink constellation for iPhone and iPad.
 
 It plots every published Starlink spacecraft from public CelesTrak element sets on a dark Earth, with gateway earth stations and a geometric laser / feeder mesh. Drag to spin. Pinch to zoom. The globe stays centered.
 
@@ -42,7 +42,7 @@ Gold laser lines are a geometric model, not live Starlink traffic. This is not a
 Designed by Anthony Taves. Made with Grok, from xAI."""
 KEYWORDS = "starlink,satellite,globe,orbit,constellation,space,leo,dish,earth,gps"
 WHATS_NEW = "First release. Live Starlink globe, optional dish lock, pinch to zoom."
-REVIEW = """GlobalWeave is a visualization of public Starlink orbital data.
+REVIEW = """MeshWeave is a visualization of public Starlink orbital data.
 
 The globe works without a dish: CelesTrak Supplemental GP / GP over HTTPS, bundled snapshot fallback, public gateway list.
 

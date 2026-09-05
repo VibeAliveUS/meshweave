@@ -158,7 +158,7 @@ struct GlobeWebView: UIViewRepresentable {
             guard let root = hostController() else { return }
             let alert = UIAlertController(
                 title: "Photos Access",
-                message: "Allow GlobalWeave to add the globe image to Photos, or share it another way.",
+                message: "Allow MeshWeave to add the globe image to Photos, or share it another way.",
                 preferredStyle: .alert
             )
             alert.addAction(UIAlertAction(title: "Settings", style: .default) { _ in

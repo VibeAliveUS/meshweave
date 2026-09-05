@@ -1,4 +1,4 @@
-# GlobalWeave
+# MeshWeave
 
 Black-Earth view of every published Starlink spacecraft, plus gateway earth stations and a geometric laser/feeder mesh.
 

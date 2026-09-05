@@ -101,11 +101,6 @@ const DISH_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" st
   <path d="M9.8 5.5 13 2.5 16.2 5.5"/>
 </svg>`;
 
-const ABOUT_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
-  <path d="M13 10.7v9.05" stroke-width="2.7"/>
-  <circle cx="13" cy="7.35" r="1.7" fill="currentColor" stroke="none"/>
-</svg>`;
-
 const CHECK_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
   <path d="M3.2 14.4 10.4 22.4 22.8 4.2"/>
 </svg>`;
@@ -134,6 +129,143 @@ const RESET_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" s
   <path d="M8.1 7.2a7.35 7.35 0 1 1-1.55 5.55"/>
   <path d="M8.1 3.4v4.5H3.6"/>
 </svg>`;
+
+function uiMark(cls: string, inner: string): string {
+  return `<span class="ui-mark ${cls}" aria-hidden="true">${inner}</span>`;
+}
+
+function uiTile(id: LayerId): string {
+  return `<span class="ui-tile" style="color:${LAYER_SWATCH[id]}" aria-hidden="true">${ICONS[id]}</span>`;
+}
+
+function uiItem(mark: string, title: string, body: string): string {
+  return `<div class="ui-item">${mark}<p><b>${title}.</b> ${body}</p></div>`;
+}
+
+function uiGuideHtml(): string {
+  const top = [
+    uiItem(
+      uiMark("ui-btn", `<span class="tool-letters">Ui</span>`),
+      "Ui",
+      "This page. Covers the globe down to the home bar. Tap it again to close.",
+    ),
+    uiItem(
+      uiMark("about-btn", `<span class="tool-letters">i</span>`),
+      "Information",
+      "Full-screen data sheet. Catalog, model, credits, and yearly subscribe. Tap it again to close.",
+    ),
+    uiItem(
+      uiMark("dish-btn", DISH_ICON),
+      "Location",
+      "This dish. First tap locks the terminal, flies to a nadir shot, and draws hologram beams on the active bird and the previous one. GPS shows in the bottom line. Second tap hides those coordinates. Tracking stays on. Third tap stops tracking and clears the beams, gold path, trail, and cards.",
+    ),
+    uiItem(
+      uiMark("net-btn", SAT_ICON),
+      "Equipment",
+      "Opens the layer stack on the left. Tap again to put it away.",
+    ),
+    uiItem(
+      uiMark("capture-btn", CAPTURE_ICON),
+      "Capture",
+      "Saves an 8K render of the globe to Photos, sampling the NASA SVS 4851 Gaia map. That is the only export.",
+    ),
+  ].join("");
+
+  const stackBlurb: Record<LayerId, string> = {
+    polar: "70° and sun-synchronous planes. High latitudes the 53° shells never reach.",
+    leo53: "The bulk of the operational fleet. Gen1 and Gen2 in the 53° and 53.2° shells around 550 km.",
+    leo43: "Lower-inclination shells at ~550 km. More time over the tropics and subtropics.",
+    raising: "Recently deployed birds still climbing on ion thrusters. Tracked, not used as a serving satellite or laser hop.",
+    deorbit: "Low-altitude objects likely leaving orbit. Plotted for completeness, then skipped by routing.",
+    gateway: "Live Ka/E-band earth stations. The modeled dish path exits the constellation at one of these.",
+    planned: "Filed or reported sites, not confirmed live. Drawn dimmer. Never used as a path exit.",
+    isl: "Geometric laser neighbors. Luminosity only, no hue slider. Not live Starlink traffic.",
+    feeder: "Line from each live gateway to the satellite highest above a 25° mask.",
+    orbit: "96-minute SGP4 trail of the selected or dish-locked spacecraft. One circuit at shell altitude.",
+    earth: "Night globe and city lights. Hue and luminosity recolor that sphere. Off hides Earth and its atmosphere.",
+    coast: "Glowing land outlines on the night globe. A map, not political borders.",
+    galaxy:
+      "Galactic equator in the Gaia dust lane, plus a lensed Sagittarius A*. Tap this tile to fly onto the Earth–Sgr A* line. A zoom slider dollies along that line. Leave the tile or turn the layer off and the camera unlocks.",
+  };
+  const stack = [...FLEET_LAYERS, ...GLOBE_LAYERS]
+    .map((id) => uiItem(uiTile(id), LAYER_LABEL[id], stackBlurb[id]))
+    .join("");
+
+  return `
+    <p class="brand">Ui</p>
+    <p class="credit">Each mark, then what it does.</p>
+    <h2>Top row</h2>
+    <p>Five neon marks on the globe, left to right. No bar.</p>
+    ${top}
+    <h2>Under the top row</h2>
+    <p>
+      Along the bottom edge of the screen a slim line sits under the globe.
+      Left is the catalog source. It starts as CelesTrak, then cached OMM and a count,
+      then CelesTrak SupGP if live elements arrive.
+      Middle is UTC.
+      Right starts as Loading catalog… and becomes the spacecraft count once the constellation is up.
+    </p>
+    <div class="ui-floor" aria-hidden="true">
+      <span>CelesTrak</span>
+      <span>00:00:00 UTC</span>
+      <span>Loading catalog…</span>
+    </div>
+    <p>
+      While that line is waiting, a gold bar and Fetching catalog sit on the globe,
+      then Loading catalog, Initializing SGP4, and Propagating constellation.
+      The overlay drops when the first positions land.
+    </p>
+    <p>
+      Tap a spacecraft later and a card appears under the top row: name, NORAD id, altitude, and a trail.
+      Tap the card to dismiss it.
+    </p>
+    <h2>Equipment stack</h2>
+    <p>
+      Tap Equipment to hang a 12 mm icon column on the left, no panel.
+      Polar through Orbital path sit in the upper stack.
+      Earth, Continents, and Galactic center sit in their own three-tile stack at the bottom.
+      Active tiles glow in their color. Inactive tiles dim.
+    </p>
+    ${stack}
+    <h2>Notes window</h2>
+    <p>
+      Tap any stack icon and a window opens on the right. Hue and luminosity sliders float beside the stack,
+      hue above luminosity, split at φ. Laser mesh hides the hue slider.
+      The window has six icons up top, then a name, a type line, and a descriptor.
+    </p>
+    <div class="sheet-head ui-six" aria-hidden="true">
+      <span class="sheet-btn sheet-mark" style="color:${LAYER_SWATCH.polar}">${ICONS.polar}</span>
+      <span class="sheet-btn sheet-check">${CHECK_ICON}</span>
+      <span class="sheet-btn vis-on on">${POWER_ON_ICON}</span>
+      <span class="sheet-btn vis-off">${POWER_OFF_ICON}</span>
+      <span class="sheet-btn sheet-save">${SAVE_ICON}</span>
+      <span class="sheet-btn sheet-reset">${RESET_ICON}</span>
+    </div>
+    <p>
+      Top left is the layer mark, the same icon you tapped.
+      Top right is the checkmark. It closes the notes.
+      Green I turns the layer on. Red O turns it off.
+      The disc saves this layer’s look on this phone, not to Photos.
+      The curved arrow resets factory hue and luminosity.
+    </p>
+    <p>
+      Under those six icons: the layer name, what kind of object it is, then the longer descriptor
+      (capabilities and how this globe draws it).
+    </p>
+    <p>
+      The checkmark dismisses the notes. Sliding the Equipment stack up also dismisses them,
+      notes, sliders, and the whole tray. Tapping Equipment again does the same.
+      Tap the same stack icon while notes are open to close notes and sliders without putting the tray away.
+    </p>
+    <h2>Globe</h2>
+    <p>
+      One-finger drag spins and tilts. Earth stays centered and will not flip over.
+      Pinch zooms. Pinch out of a close limb view to leave horizon roll-in.
+      Two-finger drag rolls the horizon for a side slice through the atmosphere.
+      Globe taps pick spacecraft only.
+    </p>
+  `;
+}
 
 export type DishHudMode = "off" | "on" | "obscure";
 
@@ -219,8 +351,11 @@ export function createHud(
   root.innerHTML = `
     <div class="chrome">
       <div class="toolbar">
+        <button type="button" class="tool ui-btn" id="ui-toggle" aria-expanded="false" aria-controls="ui-sheet" title="Ui — gestures and controls">
+          <span class="tool-letters" aria-hidden="true">Ui</span><span class="sr">Ui</span>
+        </button>
         <button type="button" class="tool about-btn" id="info-toggle" aria-expanded="false" aria-controls="data-sheet" title="Information">
-          ${ABOUT_ICON}<span class="sr">Information</span>
+          <span class="tool-letters" aria-hidden="true">i</span><span class="sr">Information</span>
         </button>
         <button type="button" class="tool dish-btn" id="dish-toggle" aria-pressed="false" title="Location — this dish">
           ${DISH_ICON}<span class="sr">Location</span>
@@ -228,16 +363,13 @@ export function createHud(
         <button type="button" class="tool net-btn on" id="net-toggle" aria-pressed="true" aria-expanded="false" aria-controls="tray" title="Equipment — Starlink network layers">
           ${SAT_ICON}<span class="sr">Equipment</span>
         </button>
-        <button type="button" class="tool ui-btn" id="ui-toggle" aria-expanded="false" aria-controls="ui-sheet" title="Ui — gestures and controls">
-          <span class="ui-letters" aria-hidden="true">Ui</span><span class="sr">Ui</span>
-        </button>
         <button type="button" class="tool capture-btn" id="capture-toggle" title="Capture — save to Photos">
           ${CAPTURE_ICON}<span class="sr">Capture</span>
         </button>
       </div>
       <section class="data-sheet" id="data-sheet">
         <article class="info-body">
-          <p class="brand">GlobalWeave</p>
+          <p class="brand">MeshWeave</p>
           <p>
             Live positions of every published Starlink spacecraft on a black Earth,
             propagated with SGP4 from public orbital data. Version 1.0.
@@ -266,27 +398,27 @@ export function createHud(
             FCC IBFS earth-station filings and the community list at Starlink Insider.
           </p>
           <p>
-            <b>Earth</b> is the night globe. Recolor and dim it from Equipment.
-            <b>Continents</b> are glowing coastline outlines on top of it. They are a map, not political borders.
+            <b>Earth</b> is the night globe; you can recolor and dim it.
+            <b>Continents</b> are glowing coastline outlines on top of it — a map, not political borders.
           </p>
           <h2>This dish</h2>
           <p>
             On the Starlink LAN the app polls the user terminal at 192.168.100.1 for GPS
-            and boresight azimuth / elevation. That look vector is drawn as holographic
-            beams from the dish into space, then matched to the nearest TLE spacecraft.
-            The hologram holds the active bird and the previous one (make-before-break);
-            a third beam can flash for half a second at handover. The gold path is a
-            modeled dish → serving satellite → laser hops → gateway route locked to the
+            and look angle (azimuth and elevation). That look vector is drawn as beams from
+            the dish into space, then matched to the nearest cataloged spacecraft.
+            The display holds the active satellite and the previous one (make-before-break);
+            a third beam can flash briefly at handover. The gold path is a modeled route
+            from dish to serving satellite through laser hops to a gateway, locked to the
             active bird. Consumer firmware does not publish the live hop chain or a
             satellite ID — the lock is geometric.
           </p>
           <h2>Gold lines</h2>
           <p>
-            Starlink does not publish live per-user traffic. Laser mesh is a geometric
-            4-neighbor model: in-plane neighbors plus an adjacent-plane crosslink, Earth-occulted.
-            Laser mesh luminosity paints both the 53° and 43° shells; that tile has no hue slider.
-            A shell you then adjust or save keeps its own color. Feeder lines go from each live gateway to the satellite
-            highest above a 25° mask. Not SpaceX routing.
+            Starlink does not publish live per-user traffic. The laser mesh is a geometric
+            four-neighbor model: neighbors in the same plane plus a crosslink to an adjacent
+            plane, hidden where Earth blocks the line of sight. Mesh brightness can cover both
+            the 53° and 43° shells. Feeder lines run from each live gateway to the satellite
+            highest above about 25° elevation. This is not SpaceX routing.
           </p>
           <h2>Error</h2>
           <p>
@@ -368,104 +500,15 @@ export function createHud(
           </p>
           <h2>Subscribe</h2>
           <p>
-            GlobalWeave Yearly is an auto-renewing one-year subscription. The only export from the app is a generated image of the globe, saved to Photos.
+            MeshWeave Yearly is an auto-renewing one-year subscription. The only export from the app is a generated image of the globe, saved to Photos.
           </p>
           <button type="button" class="sheet-action" id="sub-yearly">Subscribe yearly</button>
           <button type="button" class="sheet-action" id="sub-restore">Restore purchases</button>
         </article>
       </section>
       <section class="data-sheet" id="ui-sheet">
-        <article class="info-body">
-          <p class="brand">Ui</p>
-          <p class="credit">Every control, in order.</p>
-          <h2>1 · Top row</h2>
-          <p>
-            Five neon marks on the globe, left to right. No bar.
-            <b>Information</b> (magenta) opens the full-screen data sheet — catalog, model, credits, and yearly subscribe. It covers the globe down to the home bar. Tap it again to close.
-            <b>Location</b> (violet) is this dish, in three steps.
-            <b>Equipment</b> (blue) opens the layer tray; tap again to put it away.
-            <b>Ui</b> (purple) is this page. Same full-screen cover as Information.
-            <b>Capture</b> (gold) saves an 8K render of the globe to Photos, sampling the NASA SVS 4851 Gaia map. That is the only export.
-          </p>
-          <h2>2 · Globe</h2>
-          <p>
-            One-finger drag spins and tilts; the Earth stays centered and will not flip over.
-            Pinch zooms. Pinch out of a close limb view to leave horizon roll-in.
-            Two-finger drag rolls the horizon for a side slice through the atmosphere.
-            Globe taps pick spacecraft only.
-          </p>
-          <h2>3 · Spacecraft</h2>
-          <p>
-            Tap a spacecraft for name, NORAD id, altitude, and a ~96 minute orbital path
-            (one revolution at shell altitude). Cards appear under the top row.
-            Tap a card to dismiss that pick and hide the trail.
-            While Location is hunting birds, those cards stay — they are the dish lock, not a pick.
-            In Equipment, select <b>Orbital path</b>, then use on / off to show or hide the trail.
-          </p>
-          <h2>4 · Equipment</h2>
-          <p>
-            Equipment opens a 12 mm icon column hanging in space, no panel.
-            Polar, 53° shell, then 43° shell sit at the top.
-            <b>Earth</b>, <b>Continents</b>, and <b>Galactic center</b> sit in their own three-tile stack at the bottom.
-            Tap a tile and hue / luminosity sliders float beside it — hue above luminosity, split at φ.
-            Laser mesh is the exception: luminosity only.
-            Tapping <b>Galactic center</b> locks Earth onto Sgr A* and opens a zoom slider
-            that dollies on the Earth–Sgr A* line. Turning that layer off, or leaving the tile,
-            drops the lock so the globe orbits and rolls as usual.
-            Notes open in the right column and only scroll up and down.
-            The six-square grid at the top of those notes is the layer mark, close, on, off, save, and reset.
-            The disc is Save of the layer look on this phone, not Photos.
-            The checkmark closes the notes; tap the same tile again to bring them back.
-            Tap the tile while notes are open to close notes and sliders.
-            Active tiles glow in their color; inactive tiles dim.
-            Swipe up on the tiles to dismiss the tray, or tap Equipment again.
-          </p>
-          <h2>5 · Layer look</h2>
-          <p>
-            With a tile selected, the slider column is hue above and luminosity below, split at φ.
-            The layer name lives in the notes pane, not over the sliders.
-            On / off, save, and reset live in the notes grid: green <b>I</b> and red <b>O</b> show or hide
-            the layer completely; hue and luminosity on the dock recolor it; luminosity to the bottom
-            also extinguishes it. Save stores the look; reset restores factory hue and luminosity.
-            Capture (gold) is the only export to Photos.
-            <b>Laser mesh</b> is luminosity only — the hue slider hides. Dragging it still paints both
-            the 53° and 43° shells; a shell you then adjust or save keeps its own color.
-            <b>Earth</b> hue and luminosity recolor the night globe.
-            <b>Continents</b> glow on that globe so their hue is visible.
-          </p>
-          <h2>6 · Location</h2>
-          <p>
-            <b>1.</b> Tap Location once to lock this dish. The camera flies to a nadir shot over the terminal.
-            Hologram beams lock the active bird and the previous one. GPS coordinates show in the status line.
-          </p>
-          <p>
-            <b>2.</b> Tap again to hide those GPS coordinates. Tracking stays on.
-          </p>
-          <p>
-            <b>3.</b> Tap again to stop tracking and leave the dish. Locked birds, hologram beams,
-            the gold path, the trail, and the cards under the top row all go with it.
-          </p>
-          <p>
-            Join Starlink Wi‑Fi so the phone can reach 192.168.100.1. Local Network permission is for
-            the dish. Location When In Use is only used if the terminal does not publish GPS.
-          </p>
-          <h2>7 · Status</h2>
-          <p>
-            A slim bar on the bottom edge keeps <b>CelesTrak SupGP</b> (or GP / cache), spacecraft count,
-            UTC, dish lock, and Photos save. It stays put while Equipment, sliders, and notes are open.
-            Full-screen Information and Ui cover it.
-            Selecting a spacecraft or locking the dish fills inspect cards under the top row.
-            Those cards hide while the Equipment tray is open.
-          </p>
-          <h2>8 · Earth turn</h2>
-          <p>
-            Earth is turning on its axis in real time. You usually will not see it spin.
-            The globe is drawn Earth-fixed, so continents stay where you left them while you drag the camera.
-            The NASA Gaia shell is inertial: each frame it yaws by Greenwich sidereal time, about 15° of longitude per hour,
-            a full turn in a sidereal day (~23h 56m). Sgr A* is a child of that shell, so the Earth–Sgr A* line is a fixed
-            direction in the sky and Earth turns under it. Africa can sit in the hole at one hour and North America later.
-            Spacecraft, coasts, the galactic equator, and the photon ring ride the same clock, so they stay aligned.
-          </p>
+        <article class="info-body ui-guide">
+          ${uiGuideHtml()}
         </article>
       </section>
       <div class="inspect" id="inspect"></div>

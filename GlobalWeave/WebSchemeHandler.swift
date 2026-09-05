@@ -82,7 +82,7 @@ final class WebSchemeHandler: NSObject, WKURLSchemeHandler {
         }
 
         var request = URLRequest(url: remote, timeoutInterval: 45)
-        request.setValue("GlobalWeave/1.0 (iOS)", forHTTPHeaderField: "User-Agent")
+        request.setValue("MeshWeave/1.0 (iOS)", forHTTPHeaderField: "User-Agent")
         URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
             DispatchQueue.main.async {
                 guard let self else { return }

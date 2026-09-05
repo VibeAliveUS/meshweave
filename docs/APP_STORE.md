@@ -1,9 +1,9 @@
-# App Store Connect — GlobalWeave
+# App Store Connect — MeshWeave
 
 | | |
 |---|---|
-| App Store name | GlobalWeave (`OrbitWeave` is taken on another account) |
-| Home screen name | GlobalWeave |
+| App Store name | MeshWeave |
+| Home screen name | MeshWeave |
 | App ID | `6805636555` |
 | Bundle ID | `com.anthonytaves.starlink` |
 | SKU | `orbitweave-ios` |

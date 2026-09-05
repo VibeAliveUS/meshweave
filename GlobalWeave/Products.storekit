@@ -16,7 +16,7 @@
       "localizations" : [
 
       ],
-      "name" : "GlobalWeave",
+      "name" : "MeshWeave",
       "subscriptions" : [
         {
           "adHocOffers" : [
@@ -32,8 +32,8 @@
           "introductoryOffer" : null,
           "localizations" : [
             {
-              "description" : "Yearly access to GlobalWeave. The only export is a generated image of the globe.",
-              "displayName" : "GlobalWeave Yearly",
+              "description" : "Yearly access to MeshWeave. The only export is a generated image of the globe.",
+              "displayName" : "MeshWeave Yearly",
               "locale" : "en_US"
             }
           ],

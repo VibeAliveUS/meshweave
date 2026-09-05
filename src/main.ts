@@ -36,7 +36,6 @@ const hud = createHud(
     globe.setGalaxyLayer(visible.galaxy);
     globe.setCoastLayer(visible.coast);
     globe.setEarthLayer(visible.earth);
-    applyNow();
   },
   onDishButton,
   restoreAllLayers,
@@ -74,7 +73,7 @@ function captureGlobe(): void {
     }
     const a = document.createElement("a");
     a.href = dataUrl;
-    a.download = `globalweave-${Date.now()}.jpg`;
+    a.download = `meshweave-${Date.now()}.jpg`;
     a.click();
   }).catch(() => {
     hud.setStatus("Could not render 8K capture");
@@ -105,7 +104,6 @@ function restoreAllLayers(): void {
   globe.setCoastLayer(true);
   globe.setEarthLayer(true);
   dirtyLinks = true;
-  applyNow();
 }
 
 let sats: SatMeta[] = [];
@@ -554,15 +552,17 @@ async function boot(): Promise<void> {
     const [catalog, gw] = await Promise.all([loadCachedCatalog(), loadGateways()]);
     gateways = gw;
     startWorker(catalog);
-    void loadLiveCatalog()
-      .then((live) => {
-        if (live.omm.length < sats.length * 0.9) return;
-        sats = live.sats;
-        hud.setSource(live.source, live.sats.length);
-        hud.setStatus("");
-        worker.postMessage({ type: "init", omm: live.omm });
-      })
-      .catch(() => undefined);
+    window.setTimeout(() => {
+      void loadLiveCatalog()
+        .then((live) => {
+          if (live.omm.length < sats.length * 0.9) return;
+          sats = live.sats;
+          hud.setSource(live.source, live.sats.length);
+          hud.setStatus("");
+          worker.postMessage({ type: "init", omm: live.omm });
+        })
+        .catch(() => undefined);
+    }, 8000);
   } catch {
     try {
       const [catalog, gw] = await Promise.all([loadLiveCatalog(), loadGateways()]);
