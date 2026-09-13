@@ -1,11 +1,12 @@
-import { altitudeFromMeanMotion } from "./math";
-import type { Omm, SatMeta, SkyKind } from "./types";
+import { altitudeFromMeanMotion } from "./math.ts";
+import type { Omm, SatMeta, SkyKind } from "./types.ts";
 
 export function classifyOmm(omm: Omm): SatMeta {
   const alt = altitudeFromMeanMotion(omm.MEAN_MOTION);
   const inc = omm.INCLINATION;
   let kind: SkyKind;
-  if (alt < 350) kind = "deorbit";
+  if (alt < 315) kind = "deorbit";
+  else if (alt < 400 && inc < 68) kind = "vleo";
   else if (alt < 430) kind = "raising";
   else if (inc >= 68) kind = "polar";
   else if (inc < 48) kind = "leo43";

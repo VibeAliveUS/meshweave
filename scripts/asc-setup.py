@@ -17,12 +17,12 @@ BASE = "https://api.appstoreconnect.apple.com"
 BUNDLE_ID = "com.anthonytaves.starlink"
 APP_NAME = "MeshWeave"
 SKU = "orbitweave-ios"
-PRIVACY = "https://github.com/PatternWeave/globalweave-legal/blob/main/index.html"
-SUPPORT = "https://github.com/PatternWeave/globalweave-legal/blob/main/SUPPORT.md"
-MARKETING = "https://github.com/PatternWeave/globalweave"
+PRIVACY = "https://vibealive.us/privacy/meshweave.html"
+SUPPORT = "https://vibealive.us/support.html"
+MARKETING = "https://vibealive.us"
 COPYRIGHT = "© 2026 Anthony Taves"
 PHONE = "+1 913-705-0371"
-EMAIL = "lumina.support@icloud.com"
+EMAIL = "support@vibealive.us"
 FIRST = "Anthony"
 LAST = "Taves"
 
@@ -48,7 +48,7 @@ The globe works without a dish: CelesTrak Supplemental GP / GP over HTTPS, bundl
 
 Optional This dish: join Starlink Wi-Fi so the phone can reach 192.168.100.1 on the LAN. Grant Local Network. Location When In Use is optional and only used if the terminal does not publish GPS. Coordinates stay on device.
 
-Not an official SpaceX / Starlink / xAI product. No account. No ads. ITSAppUsesNonExemptEncryption is false (HTTPS + local HTTP to the dish).
+Not an official SpaceX / Starlink / xAI product. Free. No account. No ads. No in-app purchases. ITSAppUsesNonExemptEncryption is false (HTTPS + local HTTP to the dish).
 
 Reviewer can run on Simulator or device without hardware. Dish lock is optional.
 """
@@ -384,7 +384,7 @@ def main():
     fill_review(vid)
     fill_encryption(vid)
     print("ASC_URL", f"https://appstoreconnect.apple.com/apps/{app_id}")
-    Path("/tmp/globalweave-asc.json").write_text(
+    Path("/tmp/meshweave-asc.json").write_text(
         json.dumps({"appId": app_id, "versionId": vid, "bundleId": BUNDLE_ID}, indent=2)
     )
 

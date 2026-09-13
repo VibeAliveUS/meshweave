@@ -9,9 +9,17 @@ npm install
 npm run dev
 ```
 
-iOS: `open GlobalWeave.xcodeproj` then Run. After web changes, `npm run ios:web` first.
+iOS: `open MeshWeave.xcodeproj` then Run. After web changes, `npm run ios:web` first.
 
 Open http://localhost:5173
+
+Public web build: https://vibealive.us/apps/meshweave/
+
+```bash
+cd /Users/ophase/vibealive.us
+npm run sync:meshweave
+npm run push
+```
 
 The dev server proxies CelesTrak. If the live feed is blocked, the app falls back to `public/data/starlink-omm.json`.
 
@@ -29,7 +37,7 @@ npm run fetch-data
 | SpaceX ephemerides | [api.starlink.com public files](https://api.starlink.com/public-files/ephemerides/README.md) — 72-hour Modified ITC, ~8 hour cadence. Too large to render directly; SupGP is the usable fit. |
 | Gateways | [juliensimon/starlink-ground-stations](https://huggingface.co/datasets/juliensimon/starlink-ground-stations) (CC-BY-4.0), from FCC IBFS and community lists |
 
-Gold lines are **not** Starlink traffic. Laser mesh is in-plane neighbors plus adjacent-plane crosslinks inside laser range. Feeder lines go from each live gateway to the satellite with the highest elevation (25° mask).
+Gold lines are **not** Starlink traffic. Laser mesh is an in-plane necklace inside each operational shell. Feeder lines are one gateway to one satellite (25° mask). The Wi-Fi dish lock still holds two birds, briefly three, at handover.
 
 Positions are SGP4 in ECEF, then mapped onto a sphere of radius 6378.137 km.
 
@@ -37,7 +45,7 @@ Positions are SGP4 in ECEF, then mapped onto a sphere of radius 6378.137 km.
 
 - Top tools (circles): Information, Location (this dish), Equipment, Ui, Capture
 - One-finger drag: polar rotation and polar tilt (the globe stays centered). Pinch zooms; pinch out of a close limb view to leave horizon roll-in. Two-finger drag rolls the horizon. Location flies to a nadir shot over the terminal.
-- Equipment is an icon column hanging in space (no panel). Polar, 53°, then 43° sit at the top. Earth, Continents, and Galactic center sit in a three-tile stack at the bottom. Hue / luminosity float beside a selected tile (Laser mesh is luminosity only). Notes on the right scroll vertically only.
-- Laser mesh luminosity can paint both 53° and 43° shells; a shell you adjust or save keeps its own color.
+- Equipment is an icon column hanging in space (no panel). Polar, 53°, 43°, then VLEO sit at the top. Earth, Continents, and Galactic center sit in a three-tile stack at the bottom. Hue / luminosity float beside a selected tile (Laser mesh is luminosity only). Notes on the right scroll vertically only.
+- Laser mesh luminosity can paint the 53°, 43°, and VLEO shells; a shell you adjust or save keeps its own color.
 - Tap a satellite for NORAD id, altitude, and a ~96 minute trail. Tap the card to dismiss. Globe taps pick spacecraft only. Location’s third tap drops the dish lock and its birds.
 - Information and Ui cover the globe to the bottom of the screen.

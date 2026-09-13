@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { DishLockRole } from "./dish-locks";
-import { EARTH_R_KM, ecefKmToScene, gmstRad, holoConeScale, holoRingRadius, HOLO_CONE_BASE, HOLO_CONE_TOP, latLonToScene, nadirOrbitCamera } from "./math";
+import { BH_DIST, EARTH_R_KM, ecefKmToScene, gmstRad, holoConeScale, holoRingRadius, HOLO_CONE_BASE, HOLO_CONE_TOP, latLonToScene, LENS_B_SH, lensDiscScale, nadirOrbitCamera } from "./math";
 import { applyLook, defaultHueFromHex, defaultHueFromRgb, hexToRgb } from "./color";
+import { publicUrl } from "./public-url";
 import { LAYER_ORDER, LAYER_SWATCH, SKY_COLOR, type Gateway, type LayerId, type SatMeta, type SkyKind } from "./types";
 
 export type HoloLock = {
@@ -22,6 +23,7 @@ type HoloBeam = {
 const SKY_SIZE: Record<SkyKind, number> = {
   leo53: 6.8,
   leo43: 6.8,
+  vleo: 7.0,
   polar: 7.2,
   raising: 5.8,
   deorbit: 5.4,
@@ -100,10 +102,6 @@ const SAT_FRAG = /* glsl */ `
   }
 `;
 
-/** Didactic Schwarzschild cartoon of the Gaia shell around Sgr A*. */
-const BH_DIST = 26.2;
-/** Shadow edge in disc UV — sized so it matches Earth at max zoom. */
-const LENS_B_SH = 0.54;
 const LENS_B_PH2 = 0.61;
 const LENS_B_PH = 0.70;
 
@@ -245,8 +243,8 @@ const EQUATOR_FRAG = /* glsl */ `
     lDeg = mod(lDeg + 180.0, 360.0) - 180.0;
 
     float inner = 1.0 - smoothstep(28.0, 48.0, abs(lDeg));
-    float core = exp(-pow(bDeg / 0.28, 2.0));
-    float glow = exp(-pow(bDeg / 0.95, 2.0)) * 0.22;
+    float core = exp(-pow(bDeg / 0.14, 2.0));
+    float glow = exp(-pow(bDeg / 0.475, 2.0)) * 0.22;
     float a = (core + glow) * inner * uOpacity;
     if (a < 0.03) discard;
     gl_FragColor = vec4(uColor, a);
@@ -318,6 +316,7 @@ export class Globe {
   private readonly gwKind = new Uint8Array(400);
   private readonly gwPhase = new Float32Array(400);
   private readonly bright = Object.fromEntries(LAYER_ORDER.map((id) => [id, 1])) as Record<LayerId, number>;
+  private readonly opacity = Object.fromEntries(LAYER_ORDER.map((id) => [id, 1])) as Record<LayerId, number>;
   private readonly hue = Object.fromEntries(
     LAYER_ORDER.map((id) => [id, defaultHueFromHex(LAYER_SWATCH[id])]),
   ) as Record<LayerId, number>;
@@ -331,6 +330,9 @@ export class Globe {
   private readonly feederMat: THREE.ShaderMaterial;
   private readonly pathMat: THREE.ShaderMaterial;
   private readonly pathGeo: THREE.BufferGeometry;
+  private readonly islSegs: THREE.LineSegments;
+  private readonly feederSegs: THREE.LineSegments;
+  private readonly pathSegs: THREE.LineSegments;
   private readonly userMesh: THREE.InstancedMesh;
   private readonly coastMat: THREE.ShaderMaterial;
   private readonly coastLine: THREE.LineSegments;
@@ -355,6 +357,7 @@ export class Globe {
   private nadirHold = false;
   private sgrHold = false;
   private sgrDist = 0;
+  private sgrScale = 1;
   private readonly starShell: THREE.Mesh;
   private readonly galaxyGroup: THREE.Group;
   private readonly galaxyEquatorMat: THREE.ShaderMaterial;
@@ -414,7 +417,7 @@ export class Globe {
     });
     this.applyZoomLimits(true);
 
-    const night = new THREE.TextureLoader().load("/textures/earth-night.jpg");
+    const night = new THREE.TextureLoader().load(publicUrl("textures/earth-night.jpg"));
     night.colorSpace = THREE.SRGBColorSpace;
     night.anisotropy = 8;
 
@@ -573,14 +576,14 @@ export class Globe {
     this.islGeo = new THREE.BufferGeometry();
     this.feederGeo = new THREE.BufferGeometry();
     this.pathGeo = new THREE.BufferGeometry();
-    const isl = new THREE.LineSegments(this.islGeo, this.islMat);
-    const feeder = new THREE.LineSegments(this.feederGeo, this.feederMat);
-    const path = new THREE.LineSegments(this.pathGeo, this.pathMat);
-    isl.frustumCulled = false;
-    feeder.frustumCulled = false;
-    path.frustumCulled = false;
-    path.renderOrder = 3;
-    this.scene.add(isl, feeder, path);
+    this.islSegs = new THREE.LineSegments(this.islGeo, this.islMat);
+    this.feederSegs = new THREE.LineSegments(this.feederGeo, this.feederMat);
+    this.pathSegs = new THREE.LineSegments(this.pathGeo, this.pathMat);
+    this.islSegs.frustumCulled = false;
+    this.feederSegs.frustumCulled = false;
+    this.pathSegs.frustumCulled = false;
+    this.pathSegs.renderOrder = 3;
+    this.scene.add(this.islSegs, this.feederSegs, this.pathSegs);
 
     this.userMesh = new THREE.InstancedMesh(
       new THREE.SphereGeometry(0.016, 12, 10),
@@ -694,12 +697,11 @@ export class Globe {
     this.syncLensScale();
   }
 
-  /** Photon-ring hole matches Earth's apparent radius at max zoom. */
+  /** Photon-ring hole: t=1 Earth-occulting default, t=0 ~1/500 of that. */
   private syncLensScale(): void {
     if (!this.galaxyDonut) return;
     const d = this.zoomLimits().max;
-    const rEarth = (d + BH_DIST) / Math.sqrt(Math.max(d * d - 1, 0.01));
-    this.galaxyDonut.scale.setScalar(rEarth / LENS_B_SH);
+    this.galaxyDonut.scale.setScalar(lensDiscScale(this.sgrScale, d));
   }
 
   setTracking(on: boolean): void {
@@ -755,9 +757,11 @@ export class Globe {
       pa[i3 + 2] = z;
       const kind = sats[i].kind;
       const b = this.bright[kind] ?? 1;
+      const o = this.opacity[kind] ?? 1;
       const on =
         visible[kind] &&
         b > 0.02 &&
+        o > 0.02 &&
         (x !== 0 || y !== 0 || z !== 0) &&
         Math.hypot(x, y, z) > 1.02;
       sa[i] = on ? SKY_SIZE[kind] * Math.max(0.22, Math.min(2.2, b)) : 0;
@@ -776,13 +780,15 @@ export class Globe {
   private refreshSatStyle(visible: Record<LayerId, boolean>): boolean {
     let key = "";
     for (const kind of Object.keys(SKY_COLOR) as SkyKind[]) {
-      key += `${kind}:${visible[kind] ? 1 : 0}:${this.hue[kind]}:${this.bright[kind]}|`;
+      key += `${kind}:${visible[kind] ? 1 : 0}:${this.hue[kind]}:${this.bright[kind]}:${this.opacity[kind]}|`;
     }
     if (key === this.satStyleKey) return false;
     this.satStyleKey = key;
     for (const kind of Object.keys(SKY_COLOR) as SkyKind[]) {
       const b = this.bright[kind] ?? 1;
-      this.satRgb[kind] = applyLook(SKY_COLOR[kind], this.hue[kind] ?? defaultHueFromRgb(SKY_COLOR[kind]), b);
+      const o = this.opacity[kind] ?? 1;
+      const rgb = applyLook(SKY_COLOR[kind], this.hue[kind] ?? defaultHueFromRgb(SKY_COLOR[kind]), b);
+      this.satRgb[kind] = [rgb[0] * o, rgb[1] * o, rgb[2] * o];
     }
     return true;
   }
@@ -830,7 +836,8 @@ export class Globe {
       const layerId = kind === 2 ? "planned" : "gateway";
       const layerB = this.bright[layerId] ?? 1;
       const layerH = this.hue[layerId] ?? 140;
-      if (layerB <= 0.02) {
+      const layerO = this.opacity[layerId] ?? 1;
+      if (layerB <= 0.02 || layerO <= 0.02) {
         size.setX(i, 0);
         continue;
       }
@@ -843,17 +850,17 @@ export class Globe {
           GW_AMBER_RGB[2] + (GW_TEAL_RGB[2] - GW_AMBER_RGB[2]) * u,
         ];
         const rgb = applyLook(mixed, layerH, layerB);
-        col.setXYZ(i, rgb[0], rgb[1], rgb[2]);
+        col.setXYZ(i, rgb[0] * layerO, rgb[1] * layerO, rgb[2] * layerO);
         size.setX(i, GW_LIVE_SIZE * (0.72 + 0.5 * twinkle) * sizeB);
       } else if (kind === 1) {
         const pulse = 0.72 + 0.4 * twinkle;
         const rgb = applyLook(GW_LIVE_RGB, layerH, layerB * pulse);
-        col.setXYZ(i, rgb[0], rgb[1], rgb[2]);
+        col.setXYZ(i, rgb[0] * layerO, rgb[1] * layerO, rgb[2] * layerO);
         size.setX(i, GW_LIVE_SIZE * (0.78 + 0.34 * twinkle) * sizeB);
       } else {
         const pulse = 0.7 + 0.35 * twinkle;
         const rgb = applyLook(GW_PLAN_RGB, layerH, layerB * pulse);
-        col.setXYZ(i, rgb[0], rgb[1], rgb[2]);
+        col.setXYZ(i, rgb[0] * layerO, rgb[1] * layerO, rgb[2] * layerO);
         size.setX(i, GW_PLAN_SIZE * (0.8 + 0.3 * twinkle) * sizeB);
       }
     }
@@ -880,8 +887,17 @@ export class Globe {
 
   setLayerBright(id: LayerId, value: number): void {
     this.bright[id] = value;
+    this.applyLayerLook(id);
+  }
+
+  setLayerOpacity(id: LayerId, value: number): void {
+    this.opacity[id] = Math.max(0, Math.min(1, value));
+    this.applyLayerLook(id);
+  }
+
+  private applyLayerLook(id: LayerId): void {
     if (id === "isl" || id === "feeder") this.applyLinkBright();
-    else if (id === "leo53" || id === "leo43" || id === "polar" || id === "raising" || id === "deorbit") {
+    else if (id === "leo53" || id === "leo43" || id === "vleo" || id === "polar" || id === "raising" || id === "deorbit") {
       this.paintIslColors();
     }
     if (id === "orbit") this.applyTrailBright();
@@ -893,7 +909,7 @@ export class Globe {
   setLayerHue(id: LayerId, hue: number): void {
     this.hue[id] = ((hue % 360) + 360) % 360;
     if (id === "isl" || id === "feeder") this.applyLinkBright();
-    else if (id === "leo53" || id === "leo43" || id === "polar" || id === "raising" || id === "deorbit") {
+    else if (id === "leo53" || id === "leo43" || id === "vleo" || id === "polar" || id === "raising" || id === "deorbit") {
       this.paintIslColors();
     }
     if (id === "orbit") this.applyTrailBright();
@@ -959,7 +975,7 @@ export class Globe {
     const live = starMat.map;
     await new Promise<void>((resolve) => {
       new THREE.TextureLoader().load(
-        "/textures/gaia-starmap-8k.jpg",
+        publicUrl("textures/gaia-starmap-8k.jpg"),
         (tex) => {
           tex.colorSpace = THREE.SRGBColorSpace;
           tex.anisotropy = 8;
@@ -1045,64 +1061,74 @@ export class Globe {
 
   private applyTrailBright(): void {
     const b = this.bright.orbit ?? 1;
+    const o = this.opacity.orbit ?? 1;
     const rgb = applyLook([0.12, 0.72, 0.92], this.hue.orbit ?? 188, b);
     const mat = this.trailLine.material as THREE.ShaderMaterial;
     mat.uniforms.uColor.value.setRGB(rgb[0], rgb[1], rgb[2]);
-    mat.uniforms.uOpacity.value = Math.min(1, 0.92 * Math.pow(b, 1.2));
-    this.trailLine.visible = this.orbitOn && this.trailHeld && b > 0.02;
+    mat.uniforms.uOpacity.value = Math.min(1, 0.92 * Math.pow(b, 1.2) * o);
+    this.trailLine.visible = this.orbitOn && this.trailHeld && b > 0.02 && o > 0.02;
   }
 
   private applyGalaxyLook(): void {
     const b = this.bright.galaxy ?? 1;
+    const o = this.opacity.galaxy ?? 1;
     const rgb = applyLook([1, 0.694, 0.29], this.hue.galaxy ?? 32, b);
     this.galaxyEquatorMat.uniforms.uColor.value.setRGB(rgb[0], rgb[1], rgb[2]);
-    this.galaxyEquatorMat.uniforms.uOpacity.value = Math.min(1, 0.92 * Math.pow(b, 0.7));
+    this.galaxyEquatorMat.uniforms.uOpacity.value = Math.min(1, 0.92 * o);
     this.galaxyDonutMat.uniforms.uTint.value.set(rgb[0], rgb[1], rgb[2]);
-    this.galaxyDonutMat.uniforms.uGain.value = Math.min(1.35, Math.pow(b, 0.7));
-    this.galaxyGroup.visible = this.galaxyOn && b > 0.02;
+    this.galaxyDonutMat.uniforms.uGain.value = Math.min(1.35, Math.pow(b, 0.7)) * o;
+    this.galaxyGroup.visible = this.galaxyOn && (b > 0.02 || o > 0.02) && o > 0.02;
   }
 
   private applyEarthLook(): void {
     const b = this.bright.earth ?? 1;
+    const o = this.opacity.earth ?? 1;
     const factory = defaultHueFromHex(LAYER_SWATCH.earth);
     const hue = this.hue.earth ?? factory;
     const rgb = applyLook(hexToRgb(LAYER_SWATCH.earth), hue, 1);
     const dh = Math.abs(((hue - factory + 540) % 360) - 180);
     const mix = Math.max(0, Math.min(1, dh / 18));
     this.earthMat.uniforms.uTint.value.setRGB(rgb[0], rgb[1], rgb[2]);
-    this.earthMat.uniforms.uLum.value = Math.max(0, b);
+    this.earthMat.uniforms.uLum.value = Math.max(0, b) * o;
     this.earthMat.uniforms.uMix.value = mix;
     this.atmoMat.uniforms.uTint.value.setRGB(rgb[0], rgb[1], rgb[2]);
-    this.atmoMat.uniforms.uLum.value = Math.max(0, b);
-    const show = this.earthOn && b > 0.02;
+    this.atmoMat.uniforms.uLum.value = Math.max(0, b) * o;
+    const show = this.earthOn && b > 0.02 && o > 0.02;
     this.earthMesh.visible = show;
     this.atmoMesh.visible = show;
   }
 
   private applyCoastLook(): void {
     const b = this.bright.coast ?? 1;
+    const o = this.opacity.coast ?? 1;
     const rgb = applyLook([0.91, 0.89, 0.86], this.hue.coast ?? defaultHueFromHex(LAYER_SWATCH.coast), Math.max(0, b));
     const glow = 0.55 + 0.9 * Math.pow(Math.max(0, b), 0.65);
     this.coastMat.uniforms.uColor.value.setRGB(rgb[0] * glow, rgb[1] * glow, rgb[2] * glow);
-    this.coastMat.uniforms.uOpacity.value = this.coastOn && b > 0.02 ? Math.min(1, 0.42 + 0.58 * Math.pow(b, 0.5)) : 0;
-    this.coastLine.visible = this.coastOn && b > 0.02;
+    this.coastMat.uniforms.uOpacity.value =
+      this.coastOn && b > 0.02 && o > 0.02 ? Math.min(1, (0.42 + 0.58 * Math.pow(b, 0.5)) * o) : 0;
+    this.coastLine.visible = this.coastOn && b > 0.02 && o > 0.02;
   }
 
   private applyLinkBright(): void {
     const islB = this.bright.isl ?? 1;
     const feedB = this.bright.feeder ?? 1;
+    const islO = this.opacity.isl ?? 1;
+    const feedO = this.opacity.feeder ?? 1;
     const feedRgb = applyLook([0.18, 0.878, 0.784], this.hue.feeder ?? 174, feedB);
     this.islMat.uniforms.uOpacity.value =
-      this.islShown && islB > 0.02 ? Math.min(1, 0.26 * Math.pow(islB, 1.45)) : 0;
+      this.islShown && islB > 0.02 && islO > 0.02 ? Math.min(1, 0.26 * Math.pow(islB, 1.45) * islO) : 0;
     this.feederMat.uniforms.uOpacity.value =
-      this.feederShown && feedB > 0.02 ? Math.min(1, 0.78 * Math.pow(feedB, 1.25)) : 0;
+      this.feederShown && feedB > 0.02 && feedO > 0.02 ? Math.min(1, 0.78 * Math.pow(feedB, 1.25) * feedO) : 0;
     this.islMat.uniforms.uColor.value.setRGB(1, 1, 1);
     this.feederMat.uniforms.uColor.value.setRGB(feedRgb[0], feedRgb[1], feedRgb[2]);
+    this.islSegs.visible = this.islShown && islB > 0.02 && islO > 0.02;
+    this.feederSegs.visible = this.feederShown && feedB > 0.02 && feedO > 0.02;
     this.paintIslColors();
     if (this.pathShown) {
       const pathRgb = applyLook([1, 0.945, 0.659], this.hue.isl ?? 44, islB);
-      this.pathMat.uniforms.uOpacity.value = Math.min(1, 0.95 * Math.pow(islB, 1.25));
+      this.pathMat.uniforms.uOpacity.value = Math.min(1, 0.95 * Math.pow(islB, 1.25) * islO);
       this.pathMat.uniforms.uColor.value.setRGB(pathRgb[0], pathRgb[1], pathRgb[2]);
+      this.pathSegs.visible = true;
     }
   }
 
@@ -1117,18 +1143,20 @@ export class Globe {
       this.islGeo.setAttribute("aColor", col);
     }
     const ca = col.array as Float32Array;
-    const kinds: SkyKind[] = ["leo53", "leo43", "polar", "raising", "deorbit"];
+    const kinds: SkyKind[] = ["leo53", "leo43", "polar", "raising", "deorbit", "vleo"];
     const islRgb = applyLook([0.878, 0.706, 0.227], this.hue.isl ?? 44, this.bright.isl ?? 1);
+    const islO = this.opacity.isl ?? 1;
     for (let i = 0; i < n; i++) {
       const code = this.islKind[i];
       const kind = kinds[code];
       const rgb = kind
         ? applyLook(SKY_COLOR[kind], this.hue[kind] ?? defaultHueFromRgb(SKY_COLOR[kind]), this.bright[kind] ?? 1)
         : islRgb;
+      const o = kind ? (this.opacity[kind] ?? 1) : islO;
       const i3 = i * 3;
-      ca[i3] = rgb[0];
-      ca[i3 + 1] = rgb[1];
-      ca[i3 + 2] = rgb[2];
+      ca[i3] = rgb[0] * o;
+      ca[i3 + 1] = rgb[1] * o;
+      ca[i3 + 2] = rgb[2] * o;
     }
     col.needsUpdate = true;
   }
@@ -1150,8 +1178,10 @@ export class Globe {
     setLinePositions(this.pathGeo, line);
     this.pathGeo.computeBoundingSphere();
     this.pathShown = line.length >= 6;
-    if (!this.pathShown) this.pathMat.uniforms.uOpacity.value = 0;
-    else this.applyLinkBright();
+    if (!this.pathShown) {
+      this.pathMat.uniforms.uOpacity.value = 0;
+      this.pathSegs.visible = false;
+    } else this.applyLinkBright();
   }
 
   setDishLook(
@@ -1218,7 +1248,7 @@ export class Globe {
     const { min, max } = this.zoomLimits();
     this.sgrDist = THREE.MathUtils.clamp(max, min, max);
     this.sgrHold = true;
-    this.controls.enableZoom = false;
+    this.controls.enableZoom = true;
     this.syncLensScale();
     this.startFly(this.sgrWorld.clone().multiplyScalar(-this.sgrDist));
   }
@@ -1234,7 +1264,7 @@ export class Globe {
     this.sgrDist = max + u * (min - max);
     this.sgrHold = true;
     this.nadirHold = true;
-    this.controls.enableZoom = false;
+    this.controls.enableZoom = true;
     this.fly = null;
     this.controls.enabled = true;
     this.updateSgrWorld();
@@ -1245,6 +1275,16 @@ export class Globe {
     const { min, max } = this.zoomLimits();
     if (max <= min) return 0;
     return Math.max(0, Math.min(1, (max - this.sgrDist) / (max - min)));
+  }
+
+  /** t=0 ~1/500 of default (approximate actual), t=1 Earth-occulting size. */
+  setSgrScale(t: number): void {
+    this.sgrScale = Math.max(0, Math.min(1, t));
+    this.syncLensScale();
+  }
+
+  sgrScaleT(): number {
+    return this.sgrScale;
   }
 
   private updateSgrWorld(): void {
@@ -1383,7 +1423,7 @@ export class Globe {
 
   private async loadCoastlines(mesh: THREE.LineSegments): Promise<void> {
     try {
-      const res = await fetch("/data/coastline.bin");
+      const res = await fetch(publicUrl("data/coastline.bin"));
       if (!res.ok) return;
       const pos = new Float32Array(await res.arrayBuffer());
       const geo = new THREE.BufferGeometry();
@@ -1468,6 +1508,9 @@ export class Globe {
       this.controls.update();
     }
     if (this.sgrHold && !this.fly) {
+      this.controls.update();
+      const { min, max } = this.zoomLimits();
+      this.sgrDist = THREE.MathUtils.clamp(this.camera.position.length(), min, max);
       this.updateSgrWorld();
       this.poseSgrLock();
     } else if (this.fly || this.nadirHold) {
@@ -1834,7 +1877,7 @@ function makeStarShell(onTex?: (tex: THREE.Texture) => void): THREE.Mesh {
     fog: false,
     color: 0x000000,
   });
-  new THREE.TextureLoader().load("/textures/gaia-starmap.jpg", (tex) => {
+  new THREE.TextureLoader().load(publicUrl("textures/gaia-starmap.jpg"), (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
     tex.flipY = true;

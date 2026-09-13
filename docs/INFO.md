@@ -16,11 +16,13 @@ Gateway markers come from [juliensimon/starlink-ground-stations](https://hugging
 
 ## This dish
 
-On the Starlink LAN the app polls the user terminal at `192.168.100.1` for GPS and look angle (azimuth and elevation). That look vector is drawn as beams from the dish into space, then matched to the nearest cataloged spacecraft. The display holds the active satellite and the previous one (make-before-break); a third beam can flash briefly at handover. The gold path is a modeled route from dish to serving satellite through laser hops to a gateway, locked to the active bird. Consumer firmware does not publish the live hop chain or a satellite ID — the lock is geometric.
+On the iPhone and iPad app, join Starlink Wi-Fi so this device can reach the user terminal at `192.168.100.1`. The app then reads GPS and look angle (azimuth and elevation) on the LAN only. That look vector is drawn as beams from the dish into space, then matched to the nearest cataloged spacecraft. The display holds the active satellite and the previous one (make-before-break); a third beam can flash briefly at handover. The gold path is a modeled route from dish to serving satellite through laser hops to a gateway, locked to the active bird. Consumer firmware does not publish the live hop chain or a satellite ID — the lock is geometric.
+
+The globe at [vibealive.us/apps/meshweave](https://vibealive.us/apps/meshweave) cannot poll `192.168.100.1` from the public web. Location there uses the browser’s geolocation and a modeled look at the highest bird. Real dish boresight stays in the App Store build on Starlink Wi-Fi.
 
 ## Gold lines
 
-Starlink does not publish live per-user traffic. The laser mesh is a geometric four-neighbor model: neighbors in the same plane plus a crosslink to an adjacent plane, hidden where Earth blocks the line of sight. Mesh brightness can cover both the 53° and 43° shells. Feeder lines run from each live gateway to the satellite highest above about 25° elevation. This is not SpaceX routing.
+Starlink does not publish live per-user traffic. The laser mesh is an in-plane necklace inside each operational shell, hidden where Earth blocks the line of sight. Shells do not cross-link. Raising and deorbit birds are not linked. Mesh brightness can cover the 53°, 43°, and VLEO shells. Each live gateway locks to one satellite, and each satellite to at most one gateway. The Wi-Fi dish lock can hold two birds, briefly three, at handover. This is not SpaceX routing.
 
 ## Error
 
@@ -32,9 +34,9 @@ Conceived and designed by Anthony Taves. Copyright © 2026 Anthony Taves. Writte
 
 Anthony Taves publishes software for iPhone at [vibealive.us](https://vibealive.us).
 
-App Store privacy and support pages: [github.com/PatternWeave/globalweave-legal](https://github.com/PatternWeave/globalweave-legal).
+Privacy: [vibealive.us/privacy/meshweave.html](https://vibealive.us/privacy/meshweave.html). Support: [vibealive.us/support.html](https://vibealive.us/support.html).
 
-Contact: [lumina.support@icloud.com](mailto:lumina.support@icloud.com).
+Contact: [support@vibealive.us](mailto:support@vibealive.us).
 
 CelesTrak (Dr. T.S. Kelso) — Supplemental GP and GP / TLE — [celestrak.org](https://celestrak.org/).
 
@@ -53,7 +55,3 @@ IBM Plex Sans and IBM Plex Mono — SIL OFL — [github.com/IBM/plex](https://gi
 Galactic plane and Sagittarius A* use NASA SVS 4851 Gaia shell. J2000 for Sgr A*: RA 17h 45m 40s, Dec −29° 00′ 28″. Hammer teaching map: [The Globe in Milky-Way Projection](https://www.physik.uzh.ch/~psaha/mus/globemw/) (Prasenjit Saha, 2016). The ring is a didactic Schwarzschild lens of the Gaia shell — not a science-grade Kerr render. Science-grade: [Synchray.jl](https://github.com/aplavin/Synchray.jl) / [blackhole.plav.in](https://blackhole.plav.in) (Alexander Plavin, MIT). True Sgr A* shadow ~50 μas — the in-app ring is scaled so Earth can occult it.
 
 Not an official SpaceX, Starlink, NASA, ESA, IBM, EHT, or xAI product.
-
-## Subscribe
-
-MeshWeave Yearly is an auto-renewing one-year subscription. The only export from the app is a generated image of the globe, saved to Photos.

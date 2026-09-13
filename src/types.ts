@@ -1,4 +1,4 @@
-export type SkyKind = "leo53" | "leo43" | "polar" | "raising" | "deorbit";
+export type SkyKind = "leo53" | "leo43" | "vleo" | "polar" | "raising" | "deorbit";
 
 export type GroundKind = "gateway" | "planned";
 
@@ -66,6 +66,7 @@ export const FLEET_LAYERS: LayerId[] = [
   "polar",
   "leo53",
   "leo43",
+  "vleo",
   "raising",
   "deorbit",
   "gateway",
@@ -78,7 +79,7 @@ export const FLEET_LAYERS: LayerId[] = [
 export const GLOBE_LAYERS: LayerId[] = ["earth", "coast", "galaxy"];
 
 /** Operational shells the laser-mesh look can paint; a shell’s own look wins once adjusted or saved. */
-export const ISL_SHELLS: LayerId[] = ["leo53", "leo43"];
+export const ISL_SHELLS: LayerId[] = ["leo53", "leo43", "vleo"];
 
 export const LAYER_ORDER: LayerId[] = [...FLEET_LAYERS, ...GLOBE_LAYERS];
 
@@ -86,6 +87,7 @@ export const LAYER_LABEL: Record<LayerId, string> = {
   polar: "Polar / SSO",
   leo53: "53° shell",
   leo43: "43° shell",
+  vleo: "VLEO shell",
   raising: "Raising",
   deorbit: "Deorbit",
   gateway: "Gateway",
@@ -101,13 +103,14 @@ export const LAYER_LABEL: Record<LayerId, string> = {
 export const LAYER_HINT: Record<LayerId, string> = {
   leo53: "Operational Starlink in the ~53° shells",
   leo43: "Operational Starlink in the ~43° shells",
+  vleo: "Operational Starlink in the ~330–370 km VLEO shells",
   polar: "70° and sun-synchronous planes",
   raising: "Below shell altitude, still climbing",
   deorbit: "Low altitude, likely leaving orbit",
   gateway: "Live Ka/E-band gateway earth stations",
   planned: "Filed or reported, not confirmed live",
-  isl: "Geometric laser neighbors; luminosity only, not real traffic",
-  feeder: "Gateway to highest-elevation satellite",
+  isl: "In-plane necklace inside each shell; luminosity only, not real traffic",
+  feeder: "One gateway to one satellite above a 25° mask",
   orbit: "96-minute SGP4 trail of the selected spacecraft",
   earth: "Night globe: hue and luminosity of city lights",
   coast: "Glowing continent outlines on the night globe",
@@ -127,9 +130,17 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     name: "53° shell",
     type: "User-service LEO spacecraft",
     capabilities:
-      "The dense ~530–570 km shells at 53° / 53.2°. Ku-band user beams, Ka/E-band gateway feeders, optical inter-satellite links. Primary mid-latitude coverage.",
+      "The dense ~450–570 km shells at 53° / 53.2°. Ku-band user beams, Ka/E-band gateway feeders, optical inter-satellite links. Primary mid-latitude coverage.",
     detail:
-      "This is the bulk of the operational constellation — Gen1 and Gen2 birds in the 53° and 53.2° shells around 550 km. These points take this layer’s color. Laser mesh can paint this shell and the 43° shell together; dragging or saving this tile overrides the mesh and that saved look stays. A typical Starlink dish at mid-latitude is looking at one of these. They downlink to users, crosslink over laser, and dump traffic into a gateway when one is in view. Positions are SGP4 from public element sets, not SpaceX’s internal ephemeris.",
+      "This is the bulk of the operational constellation — Gen1 and Gen2 birds in the 53° and 53.2° shells. These points take this layer’s color. Laser mesh can paint this shell with the 43° and VLEO shells; dragging or saving this tile overrides the mesh and that saved look stays. A typical Starlink dish at mid-latitude is looking at one of these. They downlink to users, crosslink over laser, and dump traffic into a gateway when one is in view. Positions are SGP4 from public element sets, not SpaceX’s internal ephemeris.",
+  },
+  vleo: {
+    name: "VLEO shell",
+    type: "Very-low Earth orbit spacecraft",
+    capabilities:
+      "Operational birds at ~330–370 km: V3 broadband and V1 Direct-to-Cell. Same geometric laser mesh and feeder model as the higher shells.",
+    detail:
+      "SpaceX is flying a lower operational band here — Direct-to-Cell around 360 km and V3 broadband toward 330–360 km — while the older V1/V2 fleet sits higher. Public catalogs do not tag generation, so this layer is altitude: 315–400 km at 43° and 53° inclinations. Laser mesh can paint this shell with the 53° and 43° shells; dragging or saving this tile keeps its own color. These birds are eligible as a serving satellite and as laser hops. Below 315 km is still deorbit.",
   },
   polar: {
     name: "Polar / SSO",
@@ -145,7 +156,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     capabilities:
       "Recently deployed birds still climbing on ion thrusters (below shell altitude). Tracked in the catalog but not used as a serving satellite or laser hop in the dish path.",
     detail:
-      "After launch, Starlink spacecraft spiral up on krypton or argon ion thrusters for weeks to months. Mean-motion altitude below the operational shell is classified here. They may already have radios on, but this model will not pick them as a serving satellite or laser hop — they are still climbing and often not in the traffic mesh. The dish path skips them.",
+      "After launch, Starlink spacecraft spiral up on krypton or argon ion thrusters for weeks to months. Mean-motion altitude between the VLEO band and the 450 km shells is classified here. They may already have radios on, but this model will not pick them as a serving satellite or laser hop — they are still climbing and often not in the traffic mesh. The dish path skips them.",
   },
   deorbit: {
     name: "Deorbit",
@@ -153,7 +164,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     capabilities:
       "Low-altitude objects likely leaving orbit. Shown for completeness; excluded from routing and the laser mesh.",
     detail:
-      "Altitude below ~350 km. These are usually failed or retiring vehicles in atmospheric decay. They are plotted so the catalog is complete, then excluded from serving-sat selection, laser neighbors, and gateway feeders.",
+      "Altitude below ~315 km. These are usually failed or retiring vehicles in atmospheric decay, below the VLEO operating band. They are plotted so the catalog is complete, then excluded from serving-sat selection, laser neighbors, and gateway feeders.",
   },
   gateway: {
     name: "Gateway",
@@ -175,17 +186,17 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     name: "Laser mesh",
     type: "Optical inter-satellite link (modeled)",
     capabilities:
-      "SpaceX does not publish live laser topology. This is a geometric 4-neighbor model: in-plane neighbors plus an adjacent-plane crosslink inside laser range, Earth-occultation culled.",
+      "SpaceX does not publish live laser topology. Each operational shell is meshed only to itself: in-plane neighbors inside laser range, Earth-occultation culled. Raising and deorbit birds are not linked.",
     detail:
-      "Lines between spacecraft. This tile is luminosity only — the hue slider hides. Dragging luminosity still paints both the 53° and 43° shells and the links that belong to them. A shell you then adjust or save keeps its own color — that preset wins over the mesh. Real Starlink ISL is a flown optical mesh; the live graph is not public. Here each operational bird is wired to its in-plane neighbors and a nearby bird in an adjacent plane, if the link clears Earth and sits inside a geometric laser range. It is a connectivity cartoon, not routing. The dish hologram is separate: the beams are the user link (active + previous bird), not ISL.",
+      "Lines between spacecraft. This tile is luminosity only — the hue slider hides. Dragging luminosity still paints the 53°, 43°, and VLEO shells and the links that belong to them. A shell you then adjust or save keeps its own color — that preset wins over the mesh. Real Starlink ISL is a flown optical mesh; the live graph is not public. Here each operational shell is a separate necklace: in-plane neighbors only, no links between shells, and no links on raising or deorbit birds. It is a connectivity cartoon, not routing. The dish hologram is separate: the beams are the user link (active + previous bird), not ISL.",
   },
   feeder: {
     name: "Feeder",
     type: "Gateway downlink (modeled)",
     capabilities:
-      "Line from each live gateway to the satellite with the highest elevation above a 25° mask. Not a live traffic map.",
+      "Each live gateway locks to one satellite, and each satellite locks to at most one gateway (highest elevation above a 25° mask). Not a live traffic map.",
     detail:
-      "Lines from live gateway dots up into the orbital mesh. Each operational gateway is paired with the satellite currently highest in its sky (25° mask, Earth-clearing). That is how this globe guesses a landing point for the dish path after laser hops. It is not a live map of which gateway a given user is actually using.",
+      "Lines from live gateway dots up into the orbital mesh. Matching is one-to-one: a gateway and a satellite each appear in at most one feeder lock, preferring the highest elevation above a 25° mask. That is how this globe guesses a landing point for the dish path after laser hops. The Wi-Fi dish lock is separate and can hold two birds, briefly three, at handover. It is not a live map of which gateway a given user is actually using.",
   },
   orbit: {
     name: "Orbital path",
@@ -215,7 +226,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     name: "Galactic center",
     type: "Inertial sky overlay",
     capabilities:
-      "The galactic equator is painted in the Gaia dust lane through the bulge — not a hoop through empty sky, and not the Sgr A* inner flow. Earth occults it. The photon ring is nearly face-on from Earth; that is a different plane. Scale is exaggerated so Earth can occult the hole; the true shadow is ~50 μas.",
+      "The galactic equator is painted in the Gaia dust lane through the bulge — not a hoop through empty sky, and not the Sgr A* inner flow. Earth occults it. The photon ring is nearly face-on from Earth; that is a different plane. Default scale lets Earth occult the hole; the scale slider goes down to about 1/500 of that (the true shadow is ~50 μas, far smaller).",
     detail:
       "Sgr A* is at J2000 RA 17h 45m 40s, Dec −29° 00′ 28″, so it transits overhead near latitude 29°S. The overlay is a child of the GMST-yawed shell, so spinning the globe and running the clock keep the plane on the Milky Way. Tap this tile to fly onto the Earth–Sgr A* line so Earth sits in the hole; leave the tile or turn the layer off and the camera unlocks. The Hammer map at physik.uzh.ch/~psaha/mus/globemw is the 2D version of that geometry, not a replacement texture. The ring lenses the Gaia map (see blackhole.plav.in / Synchray.jl), not a science-grade Kerr render.",
   },
@@ -224,6 +235,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
 export const SKY_COLOR: Record<SkyKind, [number, number, number]> = {
   leo53: [0.90, 0.93, 0.97],
   leo43: [0.55, 0.82, 0.95],
+  vleo: [0.96, 0.64, 0.36],
   polar: [0.58, 0.42, 0.98],
   raising: [0.37, 0.92, 0.82],
   deorbit: [0.98, 0.45, 0.52],
@@ -232,6 +244,7 @@ export const SKY_COLOR: Record<SkyKind, [number, number, number]> = {
 export const LAYER_SWATCH: Record<LayerId, string> = {
   leo53: "#e6eef7",
   leo43: "#8cd1f2",
+  vleo: "#f4a35c",
   polar: "#9470fa",
   raising: "#5eebcf",
   deorbit: "#fb7385",

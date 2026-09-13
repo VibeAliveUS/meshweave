@@ -1,4 +1,5 @@
 import { decodeDishResponse, mergeFixes, type DishFix } from "./proto";
+import { publicUrl } from "./public-url";
 
 export type DishSample = DishFix & {
   reachable: boolean;
@@ -16,7 +17,7 @@ export async function pollDish(timeoutMs = 3500): Promise<DishSample> {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), timeoutMs);
   try {
-    const res = await fetch("/api/dish", { signal: ac.signal, cache: "no-store" });
+    const res = await fetch(publicUrl("api/dish"), { signal: ac.signal, cache: "no-store" });
     const json = (await res.json()) as {
       ok?: boolean;
       error?: string;

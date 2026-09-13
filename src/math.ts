@@ -72,6 +72,49 @@ export function clamp(v: number, a: number, b: number): number {
   return Math.max(a, Math.min(b, v));
 }
 
+/** Didactic Sgr A* distance in Earth radii (just inside the Gaia shell). */
+export const BH_DIST = 26.2;
+/** Shadow edge in disc UV — sized so it matches Earth at max zoom when scale t=1. */
+export const LENS_B_SH = 0.54;
+/** EHT Sgr A* shadow angular diameter (~50 μas). */
+export const SGR_A_SHADOW_ARCSEC = 50e-6;
+/**
+ * Slider floor as a fraction of the Earth-occulting default.
+ * True 50 μas is ~10⁸–10⁹× smaller and disappears; 500× is the didactic “approximate actual.”
+ */
+export const LENS_SCALE_MIN_FRAC = 1 / 500;
+
+function shadowThetaRad(): number {
+  return (SGR_A_SHADOW_ARCSEC * Math.PI) / (180 * 3600);
+}
+
+/** Disc scale so the photon-ring hole matches Earth's apparent radius at camera distance d. */
+export function defaultLensDiscScale(cameraDist: number): number {
+  const d = Math.max(cameraDist, 1.01);
+  const rEarth = (d + BH_DIST) / Math.sqrt(Math.max(d * d - 1, 0.01));
+  return rEarth / LENS_B_SH;
+}
+
+/** Disc scale so the shadow subtends the true ~50 μas from the camera. */
+export function trueLensDiscScale(cameraDist: number): number {
+  const d = Math.max(cameraDist, 1.01);
+  const rShadow = (d + BH_DIST) * Math.tan(shadowThetaRad() / 2);
+  return rShadow / LENS_B_SH;
+}
+
+/** Smallest slider scale: 1/500 of the Earth-occulting default. */
+export function minLensDiscScale(cameraDist: number): number {
+  return defaultLensDiscScale(cameraDist) * LENS_SCALE_MIN_FRAC;
+}
+
+/** t=0 approximate actual (1/500 default), t=1 Earth-occulting default. */
+export function lensDiscScale(t: number, cameraDist: number): number {
+  const lo = minLensDiscScale(cameraDist);
+  const hi = defaultLensDiscScale(cameraDist);
+  const u = clamp(t, 0, 1);
+  return lo + u * (hi - lo);
+}
+
 export function wrap360(deg: number): number {
   const x = deg % 360;
   return x < 0 ? x + 360 : x;

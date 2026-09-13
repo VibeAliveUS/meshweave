@@ -1,5 +1,5 @@
-import { deltaDeg, ecefKmToScene, latLonToScene, segmentClearsEarth, wrap360 } from "./math";
-import type { Gateway, SatMeta, SkyKind } from "./types";
+import { ecefKmToScene, latLonToScene, segmentClearsEarth, wrap360 } from "./math.ts";
+import type { Gateway, SatMeta, SkyKind } from "./types.ts";
 
 const MAX_ISL = 0.48;
 const MAX_ISL2 = MAX_ISL * MAX_ISL;
@@ -21,30 +21,20 @@ export function islNeighborPairs(
   kindOn: Record<SkyKind, boolean>,
 ): [number, number][] {
   const n = sats.length;
-  const planes = new Map<number, number[]>();
+  const planes = new Map<string, number[]>();
   for (let i = 0; i < n; i++) {
     const sat = sats[i];
-    if (sat.kind === "deorbit") continue;
+    if (sat.kind === "deorbit" || sat.kind === "raising") continue;
     if (!kindOn[sat.kind]) continue;
     const x = ecef[i * 3];
     if (x === 0 && ecef[i * 3 + 1] === 0 && ecef[i * 3 + 2] === 0) continue;
-    const list = planes.get(sat.plane);
+    const key = `${sat.kind}:${sat.plane}`;
+    const list = planes.get(key);
     if (list) list.push(i);
-    else planes.set(sat.plane, [i]);
-  }
-
-  const byInc = new Map<number, { raan: number; ids: number[] }[]>();
-  for (const [plane, ids] of planes) {
-    const incBucket = Math.floor(plane / 100);
-    const raan = plane % 100;
-    const arr = byInc.get(incBucket);
-    const entry = { raan, ids };
-    if (arr) arr.push(entry);
-    else byInc.set(incBucket, [entry]);
+    else planes.set(key, [i]);
   }
 
   const pairs: [number, number][] = [];
-
   const pushIf = (i: number, j: number) => {
     const [ax, ay, az] = scenePos(ecef, i);
     const [bx, by, bz] = scenePos(ecef, j);
@@ -57,39 +47,72 @@ export function islNeighborPairs(
     pairs.push([i, j]);
   };
 
-  for (const groups of byInc.values()) {
-    for (const g of groups) {
-      g.ids.sort((a, b) => meanAnomalyNow(sats[a], now) - meanAnomalyNow(sats[b], now));
-      const m = g.ids.length;
-      if (m < 2) continue;
-      for (let k = 0; k < m - 1; k++) pushIf(g.ids[k], g.ids[k + 1]);
-      if (m >= 8) pushIf(g.ids[0], g.ids[m - 1]);
-    }
-
-    groups.sort((a, b) => a.raan - b.raan);
-    for (let p = 0; p < groups.length; p++) {
-      const a = groups[p];
-      const b = groups[(p + 1) % groups.length];
-      if (a === b) continue;
-      const maB = b.ids.map((id) => meanAnomalyNow(sats[id], now));
-      for (let n = 0; n < a.ids.length; n += 2) {
-        const i = a.ids[n];
-        const ma = meanAnomalyNow(sats[i], now);
-        let best = -1;
-        let bestD = 8;
-        for (let k = 0; k < b.ids.length; k++) {
-          const d = deltaDeg(ma, maB[k]);
-          if (d < bestD) {
-            bestD = d;
-            best = b.ids[k];
-          }
-        }
-        if (best >= 0) pushIf(i, best);
-      }
-    }
+  for (const ids of planes.values()) {
+    ids.sort((a, b) => meanAnomalyNow(sats[a], now) - meanAnomalyNow(sats[b], now));
+    const m = ids.length;
+    if (m < 2) continue;
+    for (let k = 0; k < m - 1; k++) pushIf(ids[k], ids[k + 1]);
+    if (m >= 3) pushIf(ids[0], ids[m - 1]);
   }
 
   return pairs;
+}
+
+export type FeederLock = {
+  gateway: Gateway;
+  sat: number;
+  gwPos: [number, number, number];
+  satPos: [number, number, number];
+};
+
+export function matchFeeders(
+  ecef: Float32Array,
+  sats: SatMeta[],
+  gateways: Gateway[],
+  kindOn: Record<SkyKind, boolean>,
+): FeederLock[] {
+  const n = sats.length;
+  type Cand = { gi: number; sat: number; sinEl: number; gwPos: [number, number, number]; satPos: [number, number, number] };
+  const cands: Cand[] = [];
+  const live: Gateway[] = [];
+  for (const gw of gateways) {
+    if (gw.status !== "operational") continue;
+    live.push(gw);
+  }
+  for (let gi = 0; gi < live.length; gi++) {
+    const gw = live[gi];
+    const gwPos = latLonToScene(gw.lat, gw.lon, 18);
+    const sl = Math.hypot(gwPos[0], gwPos[1], gwPos[2]) || 1;
+    const ux = gwPos[0] / sl;
+    const uy = gwPos[1] / sl;
+    const uz = gwPos[2] / sl;
+    for (let i = 0; i < n; i++) {
+      const sat = sats[i];
+      if (sat.kind === "deorbit" || sat.kind === "raising") continue;
+      if (!kindOn[sat.kind]) continue;
+      const satPos = scenePos(ecef, i);
+      if (satPos[0] === 0 && satPos[1] === 0 && satPos[2] === 0) continue;
+      const rx = satPos[0] - gwPos[0];
+      const ry = satPos[1] - gwPos[1];
+      const rz = satPos[2] - gwPos[2];
+      const rl = Math.hypot(rx, ry, rz) || 1;
+      const sinEl = (rx * ux + ry * uy + rz * uz) / rl;
+      if (sinEl < FEEDER_SIN_EL) continue;
+      if (!segmentClearsEarth(gwPos[0], gwPos[1], gwPos[2], satPos[0], satPos[1], satPos[2], 0.99)) continue;
+      cands.push({ gi, sat: i, sinEl, gwPos, satPos });
+    }
+  }
+  cands.sort((a, b) => b.sinEl - a.sinEl);
+  const usedGw = new Set<number>();
+  const usedSat = new Set<number>();
+  const locks: FeederLock[] = [];
+  for (const c of cands) {
+    if (usedGw.has(c.gi) || usedSat.has(c.sat)) continue;
+    usedGw.add(c.gi);
+    usedSat.add(c.sat);
+    locks.push({ gateway: live[c.gi], sat: c.sat, gwPos: c.gwPos, satPos: c.satPos });
+  }
+  return locks;
 }
 
 const KIND_CODE: Record<SkyKind, number> = {
@@ -98,6 +121,7 @@ const KIND_CODE: Record<SkyKind, number> = {
   polar: 2,
   raising: 3,
   deorbit: 4,
+  vleo: 5,
 };
 
 export function buildIsl(
@@ -134,41 +158,18 @@ export function buildFeeders(
   gwOn: boolean,
 ): Float32Array {
   if (!gwOn) return new Float32Array(0);
-  const n = sats.length;
-  const pairs: number[] = [];
-
-  for (const gw of gateways) {
-    if (gw.status !== "operational") continue;
-    const [sx, sy, sz] = latLonToScene(gw.lat, gw.lon, 18);
-    const sl = Math.hypot(sx, sy, sz) || 1;
-    const ux = sx / sl;
-    const uy = sy / sl;
-    const uz = sz / sl;
-    let best = -1;
-    let bestSin = FEEDER_SIN_EL;
-    for (let i = 0; i < n; i++) {
-      const sat = sats[i];
-      if (sat.kind === "deorbit" || sat.kind === "raising") continue;
-      if (!kindOn[sat.kind]) continue;
-      const [px, py, pz] = scenePos(ecef, i);
-      if (px === 0 && py === 0 && pz === 0) continue;
-      const rx = px - sx;
-      const ry = py - sy;
-      const rz = pz - sz;
-      const rl = Math.hypot(rx, ry, rz) || 1;
-      const sinEl = (rx * ux + ry * uy + rz * uz) / rl;
-      if (sinEl > bestSin) {
-        bestSin = sinEl;
-        best = i;
-      }
-    }
-    if (best < 0) continue;
-    const [px, py, pz] = scenePos(ecef, best);
-    if (!segmentClearsEarth(sx, sy, sz, px, py, pz, 0.99)) continue;
-    pairs.push(sx, sy, sz, px, py, pz);
+  const locks = matchFeeders(ecef, sats, gateways, kindOn);
+  const pairs = new Float32Array(locks.length * 6);
+  let p = 0;
+  for (const lock of locks) {
+    pairs[p++] = lock.gwPos[0];
+    pairs[p++] = lock.gwPos[1];
+    pairs[p++] = lock.gwPos[2];
+    pairs[p++] = lock.satPos[0];
+    pairs[p++] = lock.satPos[1];
+    pairs[p++] = lock.satPos[2];
   }
-
-  return new Float32Array(pairs);
+  return pairs;
 }
 
 

@@ -17,9 +17,17 @@ import {
   type SkyKind,
 } from "./types";
 
+function nativeHandler(): { postMessage: (v: unknown) => void } | undefined {
+  const wk = (window as unknown as {
+    webkit?: { messageHandlers?: Record<string, { postMessage: (v: unknown) => void }> };
+  }).webkit;
+  return wk?.messageHandlers?.meshweave ?? wk?.messageHandlers?.globalweave ?? wk?.messageHandlers?.orbitweave;
+}
+
 const canvas = document.querySelector<HTMLCanvasElement>("#globe")!;
 const hudRoot = document.querySelector<HTMLElement>("#hud")!;
 const globe = new Globe(canvas);
+if (!nativeHandler()) document.documentElement.classList.add("web");
 
 const visible = Object.fromEntries(LAYER_ORDER.map((id) => [id, true])) as Record<LayerId, boolean>;
 
@@ -46,19 +54,13 @@ const hud = createHud(
     globe.setLayerHue(id, hue);
   },
   captureGlobe,
-  subscribeYearly,
-  restorePurchases,
   () => globe.frameSgrA(),
   () => globe.clearSgrHold(),
-  (t) => globe.setSgrZoom(t),
+  (id, value) => {
+    globe.setLayerOpacity(id, value);
+  },
+  (t) => globe.setSgrScale(t),
 );
-
-function nativeHandler(): { postMessage: (v: unknown) => void } | undefined {
-  const wk = (window as unknown as {
-    webkit?: { messageHandlers?: Record<string, { postMessage: (v: unknown) => void }> };
-  }).webkit;
-  return wk?.messageHandlers?.globalweave ?? wk?.messageHandlers?.orbitweave;
-}
 
 function nativeMessage(payload: Record<string, unknown>): void {
   nativeHandler()?.postMessage(payload);
@@ -80,20 +82,14 @@ function captureGlobe(): void {
   });
 }
 
-window.addEventListener("globalweave-photos", ((ev: Event) => {
+function onPhotosResult(ev: Event): void {
   const detail = (ev as CustomEvent<string>).detail;
   if (detail === "saved") hud.setStatus("Saved to Photos");
   else if (detail === "denied") hud.setStatus("Photos access needed to save");
   else hud.setStatus("Could not save to Photos");
-}) as EventListener);
-
-function subscribeYearly(): void {
-  nativeMessage({ type: "subscribe" });
 }
-
-function restorePurchases(): void {
-  nativeMessage({ type: "restore" });
-}
+window.addEventListener("meshweave-photos", onPhotosResult as EventListener);
+window.addEventListener("globalweave-photos", onPhotosResult as EventListener);
 
 function restoreAllLayers(): void {
   for (const id of LAYER_ORDER) {
@@ -142,6 +138,7 @@ function skyOn(): Record<SkyKind, boolean> {
   return {
     leo53: visible.leo53,
     leo43: visible.leo43,
+    vleo: visible.vleo,
     polar: visible.polar,
     raising: visible.raising,
     deorbit: visible.deorbit,
@@ -181,6 +178,7 @@ function applyNow(): void {
     hud.setCounts({
       leo53: sats.filter((s) => s.kind === "leo53").length,
       leo43: sats.filter((s) => s.kind === "leo43").length,
+      vleo: sats.filter((s) => s.kind === "vleo").length,
       polar: sats.filter((s) => s.kind === "polar").length,
       raising: sats.filter((s) => s.kind === "raising").length,
       deorbit: sats.filter((s) => s.kind === "deorbit").length,

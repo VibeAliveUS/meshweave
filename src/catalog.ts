@@ -1,4 +1,5 @@
 import { classifyOmm } from "./classify";
+import { publicUrl } from "./public-url";
 import type { Catalog, CatalogSource, Gateway, Omm } from "./types";
 
 async function fetchJson(url: string, ms: number): Promise<unknown> {
@@ -23,15 +24,15 @@ function toCatalog(omm: Omm[], source: CatalogSource): Catalog {
 }
 
 export async function loadCachedCatalog(): Promise<Catalog> {
-  const omm = asOmmList(await fetchJson("/data/starlink-omm.json", 20000));
+  const omm = asOmmList(await fetchJson(publicUrl("data/starlink-omm.json"), 20000));
   if (omm.length < 100) throw new Error(`cached catalog only ${omm.length} records`);
   return toCatalog(omm, "cache");
 }
 
 export async function loadLiveCatalog(): Promise<Catalog> {
   const attempts: { url: string; source: CatalogSource }[] = [
-    { url: "/api/supgp", source: "supgp" },
-    { url: "/api/gp", source: "gp" },
+    { url: publicUrl("api/supgp"), source: "supgp" },
+    { url: publicUrl("api/gp"), source: "gp" },
   ];
   let lastError: unknown = null;
   for (const attempt of attempts) {
@@ -55,7 +56,7 @@ export async function loadCatalog(): Promise<Catalog> {
 }
 
 export async function loadGateways(): Promise<Gateway[]> {
-  const raw = await fetchJson("/data/gateways.json", 10000);
+  const raw = await fetchJson(publicUrl("data/gateways.json"), 10000);
   if (!Array.isArray(raw)) return [];
   return raw.filter((g) => g && typeof g.lat === "number" && typeof g.lon === "number") as Gateway[];
 }

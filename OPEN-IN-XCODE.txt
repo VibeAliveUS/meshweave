@@ -1,4 +1,4 @@
-Open GlobalWeave.xcodeproj (this folder).
+Open MeshWeave.xcodeproj (this folder).
 
 After changing the globe:
 

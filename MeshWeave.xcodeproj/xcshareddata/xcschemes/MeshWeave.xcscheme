@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C05A11000000000000000002"
-               BuildableName = "GlobalWeave.app"
-               BlueprintName = "GlobalWeave"
-               ReferencedContainer = "container:GlobalWeave.xcodeproj">
+               BuildableName = "MeshWeave.app"
+               BlueprintName = "MeshWeave"
+               ReferencedContainer = "container:MeshWeave.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -44,14 +44,11 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C05A11000000000000000002"
-            BuildableName = "GlobalWeave.app"
-            BlueprintName = "GlobalWeave"
-            ReferencedContainer = "container:GlobalWeave.xcodeproj">
+            BuildableName = "MeshWeave.app"
+            BlueprintName = "MeshWeave"
+            ReferencedContainer = "container:MeshWeave.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
-      <StoreKitConfigurationFileReference
-         identifier = "GlobalWeave/Products.storekit">
-      </StoreKitConfigurationFileReference>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"
@@ -64,9 +61,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C05A11000000000000000002"
-            BuildableName = "GlobalWeave.app"
-            BlueprintName = "GlobalWeave"
-            ReferencedContainer = "container:GlobalWeave.xcodeproj">
+            BuildableName = "MeshWeave.app"
+            BlueprintName = "MeshWeave"
+            ReferencedContainer = "container:MeshWeave.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

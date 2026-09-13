@@ -8,6 +8,7 @@ import type { SatMeta, SkyKind } from "../src/types.ts";
 const KIND_ON = {
   leo53: true,
   leo43: true,
+  vleo: true,
   polar: true,
   raising: true,
   deorbit: true,

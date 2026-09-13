@@ -181,6 +181,7 @@ canvas#globe {
   grid-column: 2;
   flex-direction: column;
   min-height: 0;
+  height: 100%;
   margin: 0;
   padding: 0;
   border: none;
@@ -193,21 +194,20 @@ canvas#globe {
   display: flex;
 }
 
-.sgr-zoom {
+.sgr-scale {
   display: none;
   width: var(--dock-btn);
-  height: 32mm;
+  min-height: 0;
   margin: 0;
   padding: 0;
-  flex: 0 0 32mm;
   touch-action: none;
 }
 
-.sgr-zoom.open {
+.sgr-scale.open {
   display: block;
 }
 
-.sgr-slide {
+.sgr-scale-slide {
   width: var(--dock-btn);
   height: 100%;
 }
@@ -215,6 +215,7 @@ canvas#globe {
 .bright-panel {
   display: none;
   min-height: 0;
+  height: 100%;
   flex: 1 1 auto;
   margin: 0;
   padding: 0;
@@ -229,9 +230,10 @@ canvas#globe {
   display: flex;
 }
 
-.bright-split {
+.bright-fleet {
   flex: 1 1 auto;
   min-height: 0;
+  height: 100%;
   width: var(--dock-btn);
   display: flex;
   flex-direction: column;
@@ -239,9 +241,19 @@ canvas#globe {
   gap: 0;
 }
 
+.bright-globe {
+  display: none;
+  min-height: 0;
+  width: var(--dock-btn);
+}
+
 .hue-slide {
   flex: 1.618 1 0;
   min-height: 14mm;
+}
+
+.opacity-slide {
+  display: none;
 }
 
 .lum-slide {
@@ -256,6 +268,63 @@ canvas#globe {
 .bright-panel.hue-off .lum-slide {
   flex: 1 1 auto;
   min-height: 14mm;
+}
+
+/*
+  Galactic center: slider column mirrors the icon column.
+  Fleet (11 tiles, flex 10) / globe (3 tiles, flex 3, 8px pad).
+  Hue = top 5 tiles, opacity = next 3, lum = next 3, scale = earth/coast/galaxy.
+*/
+.dock.sgr-locked .bright-panel {
+  height: 100%;
+  flex: 1 1 auto;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.dock.sgr-locked .bright-fleet {
+  flex: 10 1 0;
+  height: auto;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.dock.sgr-locked .bright-globe {
+  display: flex;
+  flex: 3 1 0;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 8px;
+  align-items: stretch;
+}
+
+.dock.sgr-locked .bright-slide {
+  max-height: none;
+}
+
+.dock.sgr-locked .hue-slide {
+  flex: 5 1 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.dock.sgr-locked .opacity-slide,
+.dock.sgr-locked .lum-slide {
+  display: block;
+  flex: 3 1 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.dock.sgr-locked .sgr-scale.open {
+  display: flex;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  flex-direction: column;
 }
 
 .bright-slide {
@@ -279,6 +348,13 @@ canvas#globe {
     inset 0 0 0 1px color-mix(in srgb, var(--neon-loc) 55%, transparent),
     0 0 8px color-mix(in srgb, var(--neon-loc) 40%, transparent);
   overflow: visible;
+}
+
+.dock.sgr-locked .opacity-slide .bright-track,
+.dock.sgr-locked .lum-slide .bright-track,
+.dock.sgr-locked .sgr-scale .bright-track {
+  top: 2mm;
+  bottom: 2mm;
 }
 
 .hue-track {
@@ -331,21 +407,27 @@ canvas#globe {
   pointer-events: none;
 }
 
-.sgr-zoom .bright-track {
+.opacity-slide .bright-track {
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent),
-    0 0 8px color-mix(in srgb, var(--gold) 40%, transparent);
+    inset 0 0 0 1px color-mix(in srgb, var(--neon-eq) 55%, transparent),
+    0 0 8px color-mix(in srgb, var(--neon-eq) 40%, transparent);
 }
 
-.sgr-zoom .bright-fill {
-  background: linear-gradient(to top, #1a1208, var(--gold), #fff4e0);
-  box-shadow: 0 0 10px var(--gold);
+.sgr-scale .bright-track {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #ffb14a 55%, transparent),
+    0 0 8px color-mix(in srgb, #ffb14a 40%, transparent);
 }
 
-.sgr-zoom .bright-thumb {
+.sgr-scale .bright-fill {
+  background: linear-gradient(to top, #1a1008, #ffb14a, #fff4e0);
+  box-shadow: 0 0 10px #ffb14a;
+}
+
+.sgr-scale .bright-thumb {
   box-shadow:
-    0 0 6px var(--gold),
-    0 0 14px var(--gold);
+    0 0 6px #ffb14a,
+    0 0 14px #ffb14a;
 }
 
 .vis-on {
@@ -401,6 +483,39 @@ canvas#globe {
   max-width: 40rem;
   margin: 0 auto;
   padding: 18px 20px calc(36px + env(safe-area-inset-bottom));
+}
+
+html.web .data-sheet .info-body {
+  max-width: min(88rem, calc(100% - 48px));
+  padding: 22px 32px calc(40px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 720px) {
+  html.web .data-sheet .info-body {
+    column-count: 2;
+    column-gap: 3.2rem;
+    column-rule: 1px solid var(--gold-dim);
+    column-fill: balance;
+  }
+
+  html.web .data-sheet .info-body .brand,
+  html.web .data-sheet .info-body .brand + p,
+  html.web .ui-guide .brand,
+  html.web .ui-guide .credit {
+    column-span: all;
+  }
+
+  html.web .data-sheet .info-body h2 {
+    break-after: avoid;
+  }
+
+  html.web .data-sheet .info-body p,
+  html.web .ui-item,
+  html.web .ui-floor,
+  html.web .ui-six,
+  html.web .sheet-head {
+    break-inside: avoid;
+  }
 }
 
 #hud.sheet-open .inspect,
@@ -977,4 +1092,24 @@ canvas#globe {
     margin-left: 8px;
     margin-right: 8px;
   }
+}
+
+
+/* Stargazer → home (museum /) */
+a.home-star {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  color: inherit;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0c0b0a;
+  box-shadow: 0 0 12px rgba(230, 217, 200, 0.2);
+}
+a.home-star img {
+  width: 70%;
+  height: 70%;
+  object-fit: cover;
+  display: block;
+  border-radius: 8px;
 }

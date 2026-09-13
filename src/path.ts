@@ -1,5 +1,5 @@
-import { ecefKmToScene, latLonToScene } from "./math";
-import { islNeighborPairs } from "./links";
+import { ecefKmToScene, latLonToScene } from "./math.ts";
+import { islNeighborPairs, matchFeeders } from "./links.ts";
 import type { Gateway, SatMeta, SkyKind } from "./types";
 
 const USER_SIN_EL = Math.sin((25 * Math.PI) / 180);
@@ -126,22 +126,8 @@ export function routeUsers(
   }
 
   const exits = new Map<number, Gateway>();
-  for (const gw of gateways) {
-    if (gw.status !== "operational") continue;
-    const gpos = latLonToScene(gw.lat, gw.lon, 18);
-    let best = -1;
-    let bestSin = USER_SIN_EL;
-    for (let i = 0; i < sats.length; i++) {
-      if (!usable(sats[i], kindOn)) continue;
-      const p = satScene(ecef, i);
-      if (p[0] === 0 && p[1] === 0 && p[2] === 0) continue;
-      const s = sinElevation(gpos, p);
-      if (s > bestSin) {
-        bestSin = s;
-        best = i;
-      }
-    }
-    if (best >= 0 && !exits.has(best)) exits.set(best, gw);
+  for (const lock of matchFeeders(ecef, sats, gateways, kindOn)) {
+    exits.set(lock.sat, lock.gateway);
   }
   const goalSet = new Set(exits.keys());
 

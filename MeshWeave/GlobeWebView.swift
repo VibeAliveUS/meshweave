@@ -17,6 +17,7 @@ struct GlobeWebView: UIViewRepresentable {
         config.mediaTypesRequiringUserActionForPlayback = []
         config.suppressesIncrementalRendering = false
         config.userContentController.add(context.coordinator, name: "log")
+        config.userContentController.add(context.coordinator, name: "meshweave")
         config.userContentController.add(context.coordinator, name: "globalweave")
         config.userContentController.add(context.coordinator, name: "orbitweave")
         config.userContentController.addUserScript(
@@ -80,7 +81,6 @@ struct GlobeWebView: UIViewRepresentable {
         let handler = WebSchemeHandler()
         weak var webView: WKWebView?
         private let log = Logger(subsystem: "com.anthonytaves.starlink", category: "web")
-        private let store = OrbitStore.shared
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
             log.error("nav fail \(error.localizedDescription, privacy: .public)")
@@ -95,7 +95,7 @@ struct GlobeWebView: UIViewRepresentable {
         }
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-            if message.name == "globalweave" || message.name == "orbitweave" {
+            if message.name == "meshweave" || message.name == "globalweave" || message.name == "orbitweave" {
                 handleNative(message.body)
                 return
             }
@@ -114,10 +114,6 @@ struct GlobeWebView: UIViewRepresentable {
             switch type {
             case "capture":
                 saveCapture(dataUrl: payload["dataUrl"] as? String)
-            case "subscribe":
-                Task { @MainActor in await store.purchase() }
-            case "restore":
-                Task { @MainActor in await store.restore() }
             default:
                 break
             }
@@ -186,7 +182,7 @@ struct GlobeWebView: UIViewRepresentable {
         }
 
         private func notifyWeb(_ detail: String) {
-            let js = "window.dispatchEvent(new CustomEvent('globalweave-photos',{detail:\(Self.jsString(detail))}))"
+            let js = "window.dispatchEvent(new CustomEvent('meshweave-photos',{detail:\(Self.jsString(detail))}));window.dispatchEvent(new CustomEvent('globalweave-photos',{detail:\(Self.jsString(detail))}))"
             webView?.evaluateJavaScript(js, completionHandler: nil)
         }
 
