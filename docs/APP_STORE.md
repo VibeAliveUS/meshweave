@@ -19,6 +19,8 @@
 | Copyright | © 2026 Anthony Taves |
 | Price | Free. No in-app purchases. |
 
+SKU is historical (`orbitweave-ios`); store name is MeshWeave.
+
 Not an official SpaceX, Starlink, or xAI product.
 
 App Store Connect needs two public URLs: Privacy Policy and Support (both above). Leave License Agreement on Apple’s standard EULA unless you have custom terms. Fill App Privacy (nutrition labels) in Connect — that is a questionnaire, not a hosted page. MeshWeave has no accounts, so in-app account deletion is not required.
