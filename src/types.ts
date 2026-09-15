@@ -118,117 +118,114 @@ export const LAYER_HINT: Record<LayerId, string> = {
 };
 
 export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilities: string; detail: string }> = {
-  leo43: {
-    name: "43° shell",
-    type: "User-service LEO spacecraft",
+  polar: {
+    name: "Polar / SSO",
+    type: "High-latitude satellites",
     capabilities:
-      "Lower-inclination shells (~43°) at ~550 km. Same user/feeder radios and optical ISL as the 53° fleet; denser coverage toward the equator and lower mid-latitudes.",
+      "These birds fly near the poles (about 70° and sun-synchronous). On the globe they cover far north and south that the mid-latitude shells never reach.",
     detail:
-      "These planes sit near 43° inclination so they spend more of each orbit over the populated tropics and subtropics. Laser mesh can paint this shell with the 53° shell; dragging or saving this tile overrides the mesh and the shell’s saved look wins. Each spacecraft carries a Ku-band user phased array, Ka or E-band gateway radios, and optical inter-satellite links. On this globe they are the diamonds of this layer. They are eligible as a serving satellite and as laser hops in the dish path.",
+      "Same kind of working satellite as the main fleet — user beams, ground links, and laser neighbors — just on steeper paths. Aviation, ships, and dishes at high latitudes lean on these planes. Positions come from public catalogs, not SpaceX’s live map.",
   },
   leo53: {
     name: "53° shell",
-    type: "User-service LEO spacecraft",
+    type: "Working mid-latitude satellites",
     capabilities:
-      "The dense ~450–570 km shells at 53° / 53.2°. Ku-band user beams, Ka/E-band gateway feeders, optical inter-satellite links. Primary mid-latitude coverage.",
+      "Most of the fleet you see at mid-latitudes. On the globe this is the thick ~450–570 km band; a typical Starlink dish in the U.S. or Europe is usually looking at one of these.",
     detail:
-      "This is the bulk of the operational constellation — Gen1 and Gen2 birds in the 53° and 53.2° shells. These points take this layer’s color. Laser mesh can paint this shell with the 43° and VLEO shells; dragging or saving this tile overrides the mesh and that saved look stays. A typical Starlink dish at mid-latitude is looking at one of these. They downlink to users, crosslink over laser, and dump traffic into a gateway when one is in view. Positions are SGP4 from public element sets, not SpaceX’s internal ephemeris.",
+      "Gen1 and Gen2 birds in the 53° / 53.2° shells. They talk to user dishes, pass traffic over laser to neighbors, and dump into a ground gateway when one is in view. Laser mesh can tint this shell with the 43° and VLEO shells until you save your own look for this tile. Positions are public SGP4 — not SpaceX’s internal ephemeris.",
+  },
+  leo43: {
+    name: "43° shell",
+    type: "Working lower-inclination satellites",
+    capabilities:
+      "Satellites on flatter paths (~43°) around ~550 km. They spend more of each orbit over the tropics and warmer mid-latitudes.",
+    detail:
+      "Same radios and laser links as the 53° fleet — just denser coverage toward the equator. Diamonds of this layer’s color on the globe. Eligible as a serving satellite and as laser hops in the dish path. Laser mesh can paint this shell with the 53° shell; saving this tile keeps its own look.",
   },
   vleo: {
     name: "VLEO shell",
-    type: "Very-low Earth orbit spacecraft",
+    type: "Very-low working satellites",
     capabilities:
-      "Operational birds at ~330–370 km: V3 broadband and V1 Direct-to-Cell. Same geometric laser mesh and feeder model as the higher shells.",
+      "Birds flying much lower (~330–370 km), including Direct-to-Cell and newer broadband. Still count as serving satellites and laser hops in this model.",
     detail:
-      "SpaceX is flying a lower operational band here — Direct-to-Cell around 360 km and V3 broadband toward 330–360 km — while the older V1/V2 fleet sits higher. Public catalogs do not tag generation, so this layer is altitude: 315–400 km at 43° and 53° inclinations. Laser mesh can paint this shell with the 53° and 43° shells; dragging or saving this tile keeps its own color. These birds are eligible as a serving satellite and as laser hops. Below 315 km is still deorbit.",
-  },
-  polar: {
-    name: "Polar / SSO",
-    type: "High-inclination LEO spacecraft",
-    capabilities:
-      "70° and sun-synchronous planes. Extends service into polar regions and fills revisit gaps the 53° shells cannot cover. Same laser mesh and user downlink as other operational birds.",
-    detail:
-      "Inclination 70° and sun-synchronous (~97°) planes. They cover high latitudes the 53° shells never reach and provide extra crossing geometry for the laser mesh. Same payload class: user beams, gateway feeders, optical ISL. Polar coverage for aviation, maritime, and high-latitude ground terminals depends on these planes.",
+      "Public catalogs don’t label “generation,” so this layer is altitude: about 315–400 km at 43° and 53°. Older fleet sits higher. Laser mesh can tint this shell with the others until you save its own color. Below ~315 km is Deorbit, not VLEO.",
   },
   raising: {
     name: "Raising",
-    type: "Orbit-raising spacecraft",
+    type: "Satellites still climbing",
     capabilities:
-      "Recently deployed birds still climbing on ion thrusters (below shell altitude). Tracked in the catalog but not used as a serving satellite or laser hop in the dish path.",
+      "Fresh launches still spiraling up on ion thrusters. You can see them; this app won’t pick them as the dish’s serving bird or a laser hop.",
     detail:
-      "After launch, Starlink spacecraft spiral up on krypton or argon ion thrusters for weeks to months. Mean-motion altitude between the VLEO band and the 450 km shells is classified here. They may already have radios on, but this model will not pick them as a serving satellite or laser hop — they are still climbing and often not in the traffic mesh. The dish path skips them.",
+      "Climb takes weeks to months. We put anything between the VLEO band and the ~450 km shells here. Radios may already be on, but they’re not treated as part of the traffic mesh yet — the dish path skips them.",
   },
   deorbit: {
     name: "Deorbit",
-    type: "End-of-life spacecraft",
+    type: "Satellites coming down",
     capabilities:
-      "Low-altitude objects likely leaving orbit. Shown for completeness; excluded from routing and the laser mesh.",
+      "Very low objects, likely leaving orbit. Plotted so the catalog feels complete; left out of routing and the laser mesh.",
     detail:
-      "Altitude below ~315 km. These are usually failed or retiring vehicles in atmospheric decay, below the VLEO operating band. They are plotted so the catalog is complete, then excluded from serving-sat selection, laser neighbors, and gateway feeders.",
+      "Below ~315 km — usually failed or retiring birds in atmospheric decay. Shown on the globe, then skipped for serving-sat picks, laser neighbors, and gateway feeders.",
   },
   gateway: {
     name: "Gateway",
-    type: "Ka / E-band earth station",
+    type: "Live ground station",
     capabilities:
-      "Operational ground gateways that terminate feeder links into terrestrial fiber. The dish path ends at the highest-elevation live gateway reachable from the serving satellite via laser hops.",
+      "Big dishes on Earth that hand satellite traffic into fiber. In this app, the gold dish path ends at one of these.",
     detail:
-      "Each site is a licensed earth station (FCC IBFS and community lists) with large Ka- or E-band dishes that stare at passing Starlink spacecraft and hand traffic to terrestrial fiber. This app does not know live gateway load. The feeder line is simply the satellite currently highest above a 25° elevation mask. The gold dish path exits the constellation at one of these.",
+      "Licensed sites from public FCC and community lists (Ka- or E-band). We don’t know live load. The feeder line simply picks the satellite highest above a 25° elevation mask. That’s a model of a landing point — not a live traffic map.",
   },
   planned: {
     name: "Planned GW",
-    type: "Filed or reported earth station",
+    type: "Filed or reported ground station",
     capabilities:
-      "Sites from FCC IBFS and community lists that are not confirmed operational. Drawn dimmer; not used as a path exit.",
-    detail:
-      "Filed, reported, or under construction. They are shown for siting context and are never used as the end of the dish path.",
+      "Sites that are filed, reported, or under construction — not confirmed live. Drawn dimmer; never used as the path’s exit.",
+    detail: "Shown for siting context only. The modeled dish path will not end here.",
   },
   isl: {
     name: "Laser mesh",
-    type: "Optical inter-satellite link (modeled)",
+    type: "Modeled laser links (not live traffic)",
     capabilities:
-      "SpaceX does not publish live laser topology. Each operational shell is meshed only to itself: in-plane neighbors inside laser range, Earth-occultation culled. Raising and deorbit birds are not linked.",
+      "Lines between neighboring satellites in the same shell — a necklace look. Brightness only; SpaceX does not publish live laser traffic.",
     detail:
-      "Lines between spacecraft. This tile is luminosity only — the hue slider hides. Dragging luminosity still paints the 53°, 43°, and VLEO shells and the links that belong to them. A shell you then adjust or save keeps its own color — that preset wins over the mesh. Real Starlink ISL is a flown optical mesh; the live graph is not public. Here each operational shell is a separate necklace: in-plane neighbors only, no links between shells, and no links on raising or deorbit birds. It is a connectivity cartoon, not routing. The dish hologram is separate: the beams are the user link (active + previous bird), not ISL.",
+      "Each working shell is meshed only to itself: nearby in-plane neighbors in laser range, hidden when Earth blocks the line. Raising and deorbit birds stay unlinked. Dragging luminosity paints the 53°, 43°, and VLEO shells plus their links; a shell you then save keeps its own color. This is a connectivity cartoon, not real routing. The dish hologram’s beams are the user link, not these lasers.",
   },
   feeder: {
     name: "Feeder",
-    type: "Gateway downlink (modeled)",
+    type: "Modeled gateway uplink",
     capabilities:
-      "Each live gateway locks to one satellite, and each satellite locks to at most one gateway (highest elevation above a 25° mask). Not a live traffic map.",
+      "Lines from each live gateway up to one satellite overhead. A guess at where traffic lands on Earth — not a live map of your session.",
     detail:
-      "Lines from live gateway dots up into the orbital mesh. Matching is one-to-one: a gateway and a satellite each appear in at most one feeder lock, preferring the highest elevation above a 25° mask. That is how this globe guesses a landing point for the dish path after laser hops. The Wi-Fi dish lock is separate and can hold two birds, briefly three, at handover. It is not a live map of which gateway a given user is actually using.",
+      "One gateway locks to one satellite (and vice versa), preferring the highest elevation above a 25° mask. That’s how this globe picks a landing point after laser hops. Your Wi-Fi dish lock is separate and can hold two birds (briefly three) at handover.",
   },
   orbit: {
     name: "Orbital path",
-    type: "One-revolution SGP4 trail",
+    type: "One-orbit trail",
     capabilities:
-      "Trail on the selected or dish-locked spacecraft. About 96 minutes of propagated positions — one circuit around Earth at Starlink altitude.",
+      "Draws about 96 minutes of the selected (or dish-locked) satellite’s path — roughly one trip around Earth.",
     detail:
-      "Low Earth orbit at ~550 km has a Kepler period of about 95–97 minutes (T = 2π √(a³/μ) with a ≈ 6 930 km). The trail is sampled for 96 minutes so it draws roughly one full revolution and wraps the globe once. It is SGP4 in Earth-fixed coordinates, not a closed inertial ellipse: Earth turns ~24° under the spacecraft during that hour, so the path does not quite meet itself. Tap a bird, or lock this dish, to draw it. Toggle this tile to hide the trail.",
+      "Built from public SGP4, not a perfect closed ring: Earth turns under the bird during that hour, so the trail doesn’t quite meet itself. Tap a satellite or lock this dish to draw it; toggle the tile to hide it.",
   },
   earth: {
     name: "Earth",
     type: "Night globe",
     capabilities:
-      "City-light Earth. Hue and luminosity follow this tile; off hides the globe and its atmosphere. Continents stay a separate overlay.",
+      "The dark Earth with city lights. Hue and brightness follow this tile; off hides the globe and its atmosphere.",
     detail:
-      "The black Earth with night lights. This tile tints and dims that sphere. It is not the continent outlines and not the Gaia shell. Off leaves spacecraft and coasts hanging in the sky.",
+      "Not the continent outlines and not the Milky Way shell. Turn it off and satellites and coasts hang in empty sky.",
   },
   coast: {
     name: "Continents",
-    type: "Coastline overlay",
-    capabilities:
-      "Glowing land outlines on the night globe. Hue and luminosity follow this tile; off hides the coasts.",
-    detail:
-      "Natural Earth–style coastlines as additive line work just above the night Earth, occulted by the limb. Recolor them with the dock sliders so the glow follows the layer color. They are a map, not political borders.",
+    type: "Land outlines",
+    capabilities: "Glowing outlines of the continents on the night globe. Hue and brightness follow this tile.",
+    detail: "Map-style coastlines, not political borders. Recolor with the dock sliders; off hides the glow.",
   },
   galaxy: {
     name: "Galactic center",
-    type: "Inertial sky overlay",
+    type: "Milky Way sky overlay",
     capabilities:
-      "The galactic equator is painted in the Gaia dust lane through the bulge — not a hoop through empty sky, and not the Sgr A* inner flow. Earth occults it. The photon ring is nearly face-on from Earth; that is a different plane. Default scale lets Earth occult the hole; the scale slider goes down to about 1/500 of that (the true shadow is ~50 μas, far smaller).",
+      "Paints the galactic equator through the dusty Milky Way band, plus a lensed Sagittarius A*. Earth can occult it. Tap the tile to fly onto the Earth–black-hole line.",
     detail:
-      "Sgr A* is at J2000 RA 17h 45m 40s, Dec −29° 00′ 28″, so it transits overhead near latitude 29°S. The overlay is a child of the GMST-yawed shell, so spinning the globe and running the clock keep the plane on the Milky Way. Tap this tile to fly onto the Earth–Sgr A* line so Earth sits in the hole; leave the tile or turn the layer off and the camera unlocks. The Hammer map at physik.uzh.ch/~psaha/mus/globemw is the 2D version of that geometry, not a replacement texture. The ring lenses the Gaia map (see blackhole.plav.in / Synchray.jl), not a science-grade Kerr render.",
+      "Follows the real sky as the globe spins and the clock runs. Leave the tile or turn the layer off to unlock the camera. Scale shrinks the hole from an Earth-occulting default down to about 1/500 of that size (the true shadow is tiny). Opacity and luminosity sit at one-quarter of the hue slider. This is an educational overlay, not a science-grade black-hole render.",
   },
 };
 
