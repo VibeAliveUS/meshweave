@@ -177,21 +177,21 @@ function uiGuideHtml(): string {
   ].join("");
 
   const stackBlurb: Record<LayerId, string> = {
-    polar: "70° and sun-synchronous planes. High latitudes the 53° shells never reach.",
-    leo53: "The bulk of the operational fleet. Gen1 and Gen2 in the 53° and 53.2° shells.",
-    leo43: "Lower-inclination shells. More time over the tropics and subtropics.",
-    vleo: "Very-low shells at ~330–370 km: V3 broadband and Direct-to-Cell. Eligible as a serving satellite and laser hop.",
-    raising: "Recently deployed birds still climbing on ion thrusters. Tracked, not used as a serving satellite or laser hop.",
-    deorbit: "Below ~315 km, likely leaving orbit. Plotted for completeness, then skipped by routing.",
-    gateway: "Live Ka/E-band earth stations. The modeled dish path exits the constellation at one of these.",
-    planned: "Filed or reported sites, not confirmed live. Drawn dimmer. Never used as a path exit.",
-    isl: "In-plane neighbors inside each shell. Luminosity only, no hue slider. Not live Starlink traffic.",
-    feeder: "One gateway, one satellite. Highest elevation above a 25° mask.",
-    orbit: "96-minute SGP4 trail of the selected or dish-locked spacecraft. One circuit at shell altitude.",
-    earth: "Night globe and city lights. Hue and luminosity recolor that sphere. Off hides Earth and its atmosphere.",
-    coast: "Glowing land outlines on the night globe. A map, not political borders.",
+    polar: "Near-polar paths. Cover far north and south the mid-latitude shells miss.",
+    leo53: "Most of the working fleet — what a mid-latitude dish usually sees.",
+    leo43: "Flatter paths. More time over the tropics and warmer latitudes.",
+    vleo: "Much lower birds (~330–370 km), including Direct-to-Cell. Still usable as serving sat and laser hop.",
+    raising: "New launches still climbing. Visible, but skipped for serving and laser hops.",
+    deorbit: "Coming down (below ~315 km). Shown for completeness; skipped by routing.",
+    gateway: "Live ground stations. The modeled dish path exits here into fiber.",
+    planned: "Filed or reported sites, not confirmed live. Dimmer; never a path exit.",
+    isl: "Drawn laser neighbors inside each shell. Brightness only — not live SpaceX traffic.",
+    feeder: "One live gateway to one satellite overhead. A modeled landing point, not live traffic.",
+    orbit: "~96 minutes of path for the selected or dish-locked bird — about one trip around Earth.",
+    earth: "Night Earth and city lights. Off hides the globe and atmosphere.",
+    coast: "Glowing continent outlines. A map, not country borders.",
     galaxy:
-      "Galactic equator in the Gaia dust lane, plus a lensed Sagittarius A*. Tap this tile to fly onto the Earth–Sgr A* line. Pinch zooms along that line. Opacity and luminosity sit at one-quarter of the hue slider. Scale shrinks the hole from the Earth-occulting default down to about 1/500 of that size. Leave the tile or turn the layer off and the camera unlocks.",
+      "Milky Way band plus a lensed Sagittarius A*. Tap to fly onto the Earth–black-hole line; leave the tile or turn the layer off to unlock.",
   };
   const stack = [...FLEET_LAYERS, ...GLOBE_LAYERS]
     .map((id) => uiItem(uiTile(id), LAYER_LABEL[id], stackBlurb[id]))
