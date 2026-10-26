@@ -14,10 +14,11 @@ import {
 
 /** One satellite glyph for every shell; a small badge tells the shells apart. */
 const SAT_BODY = `<g stroke-linejoin="round" stroke-linecap="round">
-    <rect x="10.6" y="10.6" width="4.8" height="4.8" rx="1"/>
-    <path d="M10.6 13H8.4M15.4 13h2.2"/>
-    <rect x="2.6" y="10" width="5.8" height="6" rx="0.8" fill="currentColor" fill-opacity="0.22"/>
-    <rect x="17.6" y="10" width="5.8" height="6" rx="0.8" fill="currentColor" fill-opacity="0.22"/>
+    <rect x="10.4" y="10.4" width="5.2" height="5.2" rx="1.1" fill="currentColor" fill-opacity="0.35"/>
+    <path d="M10.4 13H8.6M15.6 13h1.8"/>
+    <rect x="1.8" y="8.6" width="6.8" height="8.8" rx="0.7" stroke-width="1.3"/>
+    <rect x="17.4" y="8.6" width="6.8" height="8.8" rx="0.7" stroke-width="1.3"/>
+    <path d="M5.2 8.6v8.8M20.8 8.6v8.8M1.8 13h6.8M17.4 13h6.8" stroke-width="0.8"/>
   </g>`;
 
 function satGlyph(badge: string): string {
