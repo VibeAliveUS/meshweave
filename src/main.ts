@@ -419,8 +419,10 @@ function satCard(i: number, xyz: Float32Array | null, extra = ""): string {
     xyz && xyz.length >= i * 3 + 3
       ? ecefKmToScene(xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2])
       : globe.satScenePos(i);
-  const alt = Math.max(0, sceneLengthToKm(Math.hypot(x, y, z)) - 6378.137);
-  return `<div class="inspect-card" data-layer="${sat.kind}"><b>${sat.name}</b><br>NORAD ${sat.norad} · ${sat.objectId}<br>${sat.inc.toFixed(2)}° inc · ${alt.toFixed(0)} km alt · ${sat.kind}${extra}</div>`;
+  const r = Math.hypot(x, y, z);
+  /* (0,0,0) means SGP4 had no position; don't show it as "0 km alt". */
+  const altTxt = r > 1e-6 ? `${Math.max(0, sceneLengthToKm(r) - 6378.137).toFixed(0)} km alt` : "alt —";
+  return `<div class="inspect-card" data-layer="${sat.kind}"><b>${sat.name}</b><br>NORAD ${sat.norad} · ${sat.objectId}<br>${sat.inc.toFixed(2)}° inc · ${altTxt} · ${sat.kind}${extra}</div>`;
 }
 
 function requestTrail(i: number, force = false): void {
