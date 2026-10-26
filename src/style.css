@@ -1087,12 +1087,6 @@ html.web .data-sheet .info-body {
   display: none;
 }
 
-@media (max-width: 720px) {
-  .inspect {
-    margin-left: 8px;
-    margin-right: 8px;
-  }
-}
 
 
 /* Stargazer → home (museum /) */
