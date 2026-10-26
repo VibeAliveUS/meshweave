@@ -304,14 +304,20 @@ function stopDish(): void {
   );
 }
 
+/** Lat and lon from one source: dish GPS when it has both, else phone GPS. Never mix them. */
+function fixLatLon(): { lat?: number; lon?: number } {
+  if (lastDish?.lat != null && lastDish?.lon != null) return { lat: lastDish.lat, lon: lastDish.lon };
+  if (phoneGps?.lat != null && phoneGps?.lon != null) return { lat: phoneGps.lat, lon: phoneGps.lon };
+  return {};
+}
+
 async function tickDish(): Promise<void> {
   if (!dishOn) return;
   const sample = await pollDish();
   lastDish = sample;
   const xyz = lerpEcef(Date.now());
   if (!applyDishLook(xyz)) return;
-  const lat = lastDish?.lat ?? phoneGps?.lat;
-  const lon = lastDish?.lon ?? phoneGps?.lon;
+  const { lat, lon } = fixLatLon();
   if (lat == null || lon == null) return;
   users = [
     {
@@ -328,8 +334,7 @@ async function tickDish(): Promise<void> {
 }
 
 function applyDishLook(xyz: Float32Array): boolean {
-  const lat = lastDish?.lat ?? phoneGps?.lat;
-  const lon = lastDish?.lon ?? phoneGps?.lon;
+  const { lat, lon } = fixLatLon();
   if (lat == null || lon == null) {
     hud.setStatus(lastDish?.reachable ? "Dish reachable — waiting on GPS" : "Dish not on LAN — enable location, or join Starlink Wi‑Fi");
     return false;
@@ -379,7 +384,7 @@ function applyDishLook(xyz: Float32Array): boolean {
   showLockedBird(dishLock, xyz, activeMatch?.angleDeg);
 
   const src = lastDish?.reachable
-    ? lastDish.lat != null
+    ? lastDish.lat != null && lastDish.lon != null
       ? "dish GPS"
       : "phone GPS + dish look"
     : "phone GPS";
