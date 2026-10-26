@@ -6,6 +6,17 @@ import type { Omm } from "./types";
 type SatRec = ReturnType<typeof json2satrec>;
 
 let recs: (SatRec | null)[] = [];
+
+/* A stale TLE can propagate to absurd radii (millions of km) or inside Earth. Treat those as
+   "no position" so feeders, ISLs, trails and points never draw rays out to them. */
+const R_MIN_KM = 6378.137 + 80;
+const R_MAX_KM = 6378.137 + 3000;
+
+function plausible(p: { x: number; y: number; z: number }): boolean {
+  if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z)) return false;
+  const r = Math.hypot(p.x, p.y, p.z);
+  return r >= R_MIN_KM && r <= R_MAX_KM;
+}
 let scratch = new Float32Array(0);
 
 function tick(t: number): Float32Array {
@@ -22,7 +33,7 @@ function tick(t: number): Float32Array {
     }
     const pv = propagate(rec, date);
     const p = pv?.position;
-    if (!p || typeof p === "boolean" || !Number.isFinite(p.x)) {
+    if (!p || typeof p === "boolean" || !plausible(p)) {
       xyz[o] = xyz[o + 1] = xyz[o + 2] = 0;
       continue;
     }
@@ -46,7 +57,7 @@ function trail(index: number, t: number, minutes: number, samples: number): Floa
     const pv = propagate(rec, date);
     const p = pv?.position;
     const o = s * 3;
-    if (!p || typeof p === "boolean" || !Number.isFinite(p.x)) {
+    if (!p || typeof p === "boolean" || !plausible(p)) {
       out[o] = out[o + 1] = out[o + 2] = 0;
       continue;
     }
