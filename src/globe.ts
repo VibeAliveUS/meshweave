@@ -1364,13 +1364,25 @@ export class Globe {
       this.trailLine.visible = false;
       return;
     }
-    const n = ecefKm.length / 3;
-    const arr = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      const [x, y, z] = ecefKmToScene(ecefKm[i * 3], ecefKm[i * 3 + 1], ecefKm[i * 3 + 2]);
-      arr[i * 3] = x;
-      arr[i * 3 + 1] = y;
-      arr[i * 3 + 2] = z;
+    const total = ecefKm.length / 3;
+    const arr = new Float32Array(total * 3);
+    let n = 0;
+    for (let i = 0; i < total; i++) {
+      const ex = ecefKm[i * 3];
+      const ey = ecefKm[i * 3 + 1];
+      const ez = ecefKm[i * 3 + 2];
+      /* SGP4 failures come back as (0,0,0); drawing them pulls the line through Earth's center. */
+      if (ex === 0 && ey === 0 && ez === 0) continue;
+      const [x, y, z] = ecefKmToScene(ex, ey, ez);
+      arr[n * 3] = x;
+      arr[n * 3 + 1] = y;
+      arr[n * 3 + 2] = z;
+      n++;
+    }
+    if (n < 2) {
+      this.trailHeld = false;
+      this.trailLine.visible = false;
+      return;
     }
     this.trailGeo.setAttribute("position", new THREE.BufferAttribute(arr, 3));
     this.trailGeo.setDrawRange(0, n);
