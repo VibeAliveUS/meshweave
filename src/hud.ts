@@ -12,38 +12,29 @@ import {
   type LayerId,
 } from "./types";
 
+/** One satellite glyph for every shell; a small badge tells the shells apart. */
+const SAT_BODY = `<g stroke-linejoin="round" stroke-linecap="round">
+    <rect x="10.6" y="10.6" width="4.8" height="4.8" rx="1"/>
+    <path d="M10.6 13H8.4M15.4 13h2.2"/>
+    <rect x="2.6" y="10" width="5.8" height="6" rx="0.8" fill="currentColor" fill-opacity="0.22"/>
+    <rect x="17.6" y="10" width="5.8" height="6" rx="0.8" fill="currentColor" fill-opacity="0.22"/>
+  </g>`;
+
+function satGlyph(badge: string): string {
+  return `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6">${SAT_BODY}${badge}</svg>`;
+}
+
+function badgeText(t: string): string {
+  return `<text x="13" y="24.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.2" font-weight="700" font-family="-apple-system, system-ui, sans-serif">${t}</text>`;
+}
+
 const ICONS: Record<LayerId, string> = {
-  leo53: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
-    <rect x="10" y="11" width="6" height="4" rx="0.6"/>
-    <path d="M4 13h6M16 13h6"/>
-    <path d="M6 10.5v5M20 10.5v5"/>
-    <circle cx="13" cy="13" r="1.1" fill="currentColor" stroke="none"/>
-  </svg>`,
-  leo43: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
-    <path d="M13 8.5 16.5 13 13 17.5 9.5 13Z"/>
-    <path d="M4 13h5.5M16.5 13H22"/>
-  </svg>`,
-  vleo: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
-    <path d="M13 6.8 18.2 13 13 19.2 7.8 13Z"/>
-    <path d="M3.2 13h4.6M18.2 13h4.6"/>
-    <circle cx="13" cy="13" r="1.7"/>
-  </svg>`,
-  polar: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
-    <ellipse cx="13" cy="13" rx="8" ry="3.2"/>
-    <path d="M13 5v16"/>
-    <circle cx="13" cy="7.2" r="1.15" fill="currentColor" stroke="none"/>
-    <circle cx="13" cy="18.8" r="1.15" fill="currentColor" stroke="none"/>
-  </svg>`,
-  raising: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
-    <rect x="10.2" y="13" width="5.6" height="3.4" rx="0.5"/>
-    <path d="M5 14.7h5.2M16.8 14.7H21"/>
-    <path d="M13 5.5 10.2 9.5h5.6Z" fill="currentColor" stroke="none"/>
-  </svg>`,
-  deorbit: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
-    <rect x="10.2" y="8.2" width="5.6" height="3.4" rx="0.5"/>
-    <path d="M5 9.9h5.2M16.8 9.9H21"/>
-    <path d="M13 21 10.2 16.6h5.6Z" fill="currentColor" stroke="none"/>
-  </svg>`,
+  leo53: satGlyph(badgeText("53")),
+  leo43: satGlyph(badgeText("43")),
+  vleo: satGlyph(badgeText("V")),
+  polar: satGlyph(`<ellipse cx="13" cy="13" rx="4.6" ry="10.4" stroke-width="1.1" stroke-dasharray="1.6 1.4"/>`),
+  raising: satGlyph(`<path d="M13 3 10.4 7h5.2Z" fill="currentColor" stroke="none"/>`),
+  deorbit: satGlyph(`<path d="M13 24.4 10.4 20.4h5.2Z" fill="currentColor" stroke="none"/>`),
   gateway: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
     <path d="M7 18.5h12"/>
     <path d="M13 18.5 8.5 10.5h9Z"/>
@@ -88,14 +79,11 @@ const ICONS: Record<LayerId, string> = {
   </svg>`,
 };
 
-const SAT_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-  <rect x="8.15" y="9.15" width="9.7" height="9.7" rx="1.15"/>
-  <path d="M1.25 6.6 8.15 14 1.25 21.4"/>
-  <path d="M3.15 9.1v9.8"/>
-  <path d="M24.75 6.6 17.85 14 24.75 21.4"/>
-  <path d="M22.85 9.1v9.8"/>
-  <path d="M13 9.15V2.2"/>
-  <circle cx="13" cy="1.85" r="1.35" fill="currentColor" stroke="none"/>
+const SAT_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6">
+  <g transform="translate(0 -2.2)">${SAT_BODY}</g>
+  <circle cx="8.6" cy="21.6" r="1.55" fill="${LAYER_SWATCH.polar}" stroke="none"/>
+  <circle cx="13" cy="21.6" r="1.55" fill="${LAYER_SWATCH.leo53}" stroke="none"/>
+  <circle cx="17.4" cy="21.6" r="1.55" fill="${LAYER_SWATCH.leo43}" stroke="none"/>
 </svg>`;
 
 /** Waypoint pin, Starlink dish, look-plume — fills the top-bar square. */
