@@ -230,7 +230,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
 };
 
 export const SKY_COLOR: Record<SkyKind, [number, number, number]> = {
-  leo53: [0.90, 0.93, 0.97],
+  leo53: [0.749, 0.89, 1.0],
   leo43: [0.55, 0.82, 0.95],
   vleo: [0.96, 0.64, 0.36],
   polar: [0.58, 0.42, 0.98],
@@ -239,7 +239,7 @@ export const SKY_COLOR: Record<SkyKind, [number, number, number]> = {
 };
 
 export const LAYER_SWATCH: Record<LayerId, string> = {
-  leo53: "#e6eef7",
+  leo53: "#bfe3ff",
   leo43: "#8cd1f2",
   vleo: "#f4a35c",
   polar: "#9470fa",
