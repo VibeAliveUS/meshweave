@@ -1,0 +1,114 @@
+/*
+ * Deterministic technology buckets for SpaceX ECFS filings. Pure functions, no network, so the
+ * weekly fetch (scripts/fetch-fcc.mjs) and the tests share exactly one copy of the rules.
+ *
+ * Text a rule may look at, and nothing else: each proceeding's docket name and FCC description,
+ * each attached document's file name, the submission type, and the file_number field.
+ *
+ * A filing gets a bucket only when rules from exactly one bucket match.
+ *   - No bucket matched            → "unknown" (reason "none").
+ *   - Two or more buckets matched  → "unknown" (reason "conflict"); we never pick a winner,
+ *     so a filing such as an EchoStar 2 GHz MSS transfer (satellite-to-phone AND transfer)
+ *     is shown as a conflict rather than guessed into one of them.
+ */
+
+export const BUCKETS = [
+  { id: "d2c", label: "Satellite-to-phone (Direct to Cell / SCS)" },
+  { id: "launch", label: "Launch spectrum" },
+  { id: "intl", label: "International coordination" },
+  { id: "transfer", label: "Third-party transfers" },
+  { id: "unknown", label: "Unknown" },
+];
+
+/** Each rule: bucket, a human description, and either docket names or a case-insensitive regex. */
+export const RULES = [
+  { bucket: "d2c", why: "keyword: supplemental coverage from space / SCS / direct-to-cell / direct-to-device / D2D",
+    re: /supplemental coverage from space|\bSCS\b|direct[- ]to[- ](cell|device)|\bD2D\b/i },
+  { bucket: "d2c", why: "keyword: mobile satellite service / MSS / Big LEO",
+    re: /mobile[- ]satellite[- ]service|\bMSS\b|big leo/i },
+  { bucket: "d2c", why: "keyword: phone bands AWS-3 / AWS-4 / PCS G or H block / 1675-1680 MHz",
+    re: /\bAWS-[34]\b|\bPCS[- ]?[GH]\b|1675[- ]1680/i },
+  { bucket: "d2c", why: "keyword: satellite-to-phone / satellite-to-mobile / satellite-to-cell",
+    re: /satellite[- ]to[- ](phone|mobile|cell)/i },
+
+  { bucket: "launch", why: "keyword: space launch / launch spectrum / launch vehicle / launch PN",
+    re: /space launch|launch[ _-](spectrum|vehicle|activit|operation|service|pn\b)/i },
+  { bucket: "launch", why: "docket: ET 13-115 and RM-12025 are the FCC's commercial space launch spectrum dockets",
+    dockets: ["13-115", "RM-12025"] },
+
+  { bucket: "intl", why: "keyword: World Radiocommunication Conference / WRC / ITU / international coordination",
+    re: /world radiocommunication|\bWRC(-\d+)?\b|\bITU\b|international coordination/i },
+  { bucket: "intl", why: "keyword: market access / reciprocity / Office of International Affairs",
+    re: /market access|reciprocity|office of international affairs/i },
+
+  { bucket: "transfer", why: "keyword: transfer of control / consent to assign or transfer / assignment",
+    re: /transfer of control|consent to (the )?(assign|transfer)|\bassignment of\b|license purchase agreement|consummation/i },
+  { bucket: "transfer", why: "file number prefix: ITC-T/C, ITC-ASG, SES-T/C, SES-ASG, SAT-T/C, SAT-ASG",
+    re: /\b(ITC|SES|SAT)-(T\/C|ASG)-/i },
+];
+
+function textOf(f) {
+  const parts = [];
+  for (const p of f.proceedings ?? []) parts.push(p.name ?? "", p.description ?? "");
+  for (const d of f.documents ?? []) parts.push(d.filename ?? "", d.description ?? "");
+  parts.push(f.submissiontype?.description ?? "", f.file_number ?? "");
+  return parts.join(" \u2022 ");
+}
+
+/** Returns { bucket, reason, matched: [bucket ids], rules: [rule indexes] } for one raw ECFS filing. */
+export function classifyFiling(f) {
+  const text = textOf(f);
+  const dockets = new Set((f.proceedings ?? []).map((p) => p.name));
+  const hit = [];
+  RULES.forEach((r, k) => {
+    if (r.re ? r.re.test(text) : r.dockets.some((d) => dockets.has(d))) hit.push(k);
+  });
+  const matched = [...new Set(hit.map((k) => RULES[k].bucket))];
+  if (matched.length === 1) return { bucket: matched[0], reason: "rule", matched, rules: hit };
+  return { bucket: "unknown", reason: matched.length ? "conflict" : "none", matched, rules: hit };
+}
+
+/** Bucket counts, Unknown split, conflict pairs and newest items per bucket for the info page. */
+export function clusterFilings(filings, { eastern, docket, title, newestPerBucket = 3 } = {}) {
+  const out = Object.fromEntries(BUCKETS.map((b) => [b.id, { id: b.id, label: b.label, count: 0, dockets: {}, newest: [] }]));
+  const unknown = { none: 0, conflict: 0, pairs: {} };
+  const perFiling = [];
+  for (const f of filings) {
+    const c = classifyFiling(f);
+    const b = out[c.bucket];
+    b.count++;
+    if (c.bucket === "unknown") {
+      unknown[c.reason]++;
+      if (c.reason === "conflict") {
+        const key = c.matched.sort().join("+");
+        unknown.pairs[key] = (unknown.pairs[key] ?? 0) + 1;
+      }
+    }
+    /* Count by bare docket number; the bureau prefix ECFS attaches varies between filings (ET/EB 13-115). */
+    for (const p of f.proceedings ?? []) {
+      const e = (b.dockets[p.name] ??= { label: docket ? docket(p) : p.name, n: 0 });
+      e.n++;
+    }
+    const date = eastern ? eastern(f.date_received) : f.date_received.slice(0, 10);
+    if (b.newest.length < newestPerBucket) {
+      b.newest.push({ date, summary: title ? title(f) : f.id_submission, url: `https://www.fcc.gov/ecfs/document/${f.id_submission}/1` });
+    }
+    perFiling.push({ id: f.id_submission, date, bucket: c.bucket, ...(c.bucket === "unknown" ? { reason: c.reason } : {}) });
+  }
+  const buckets = BUCKETS.map((x) => {
+    const b = out[x.id];
+    const top = Object.entries(b.dockets)
+      .sort((a, z) => z[1].n - a[1].n || a[0].localeCompare(z[0]))
+      .slice(0, 3)
+      .map(([, e]) => ({ docket: e.label, count: e.n }));
+    return { id: b.id, label: b.label, count: b.count, topDockets: top, newest: b.newest };
+  });
+  return {
+    buckets,
+    unknown,
+    rules: RULES.map((r) => ({ bucket: r.bucket, why: r.why })),
+    unknownRule:
+      "Unknown = no rule matched, or rules from two or more different buckets matched (conflict). Conflicts are never resolved by priority.",
+    perFiling,
+  };
+}

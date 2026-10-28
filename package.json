@@ -8,7 +8,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "fetch-data": "node scripts/fetch-data.mjs",
-    "ios:web": "node scripts/sync-ios-web.mjs"
+    "ios:web": "node scripts/sync-ios-web.mjs",
+    "fetch-fcc": "node scripts/fetch-fcc.mjs",
+    "fcc:weekly": "node scripts/fetch-fcc.mjs --save-raw build/ecfs-latest.json",
+    "test:fcc": "node --test scripts/fcc-classify.test.mjs"
   },
   "dependencies": {
     "satellite.js": "^6.0.1",
