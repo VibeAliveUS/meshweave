@@ -391,59 +391,22 @@
     ]
    },
    {
-    "id": "ghz12",
-    "label": "12 GHz band",
-    "description": "Filings about the 12.2-12.7 GHz band, which Starlink uses to send internet down to user dishes. In WT 20-443 the FCC weighed letting terrestrial mobile service, sought by DISH and RS Access, share the band, and SpaceX argued it would interfere with Starlink. RM-11768 is the earlier petition for two-way MVDDS mobile use of the band.",
-    "count": 41,
+    "id": "ghzmid",
+    "label": "12 GHz & mid-band spectrum",
+    "description": "Filings about the radio bands between about 3.7 and 24 GHz, including the 12.2-12.7 GHz band that Starlink uses to send internet down to user dishes. In WT 20-443 the FCC weighed letting terrestrial mobile service, sought by DISH and RS Access, share the 12 GHz band, and SpaceX argued it would interfere with Starlink. The group also covers the FCC's mid-band exploration inquiry (GN 17-183), where many 12 GHz filings were also lodged, the C-band and Upper C-band (3.7-4.2 GHz) proceedings, and the 12.7-13.25 GHz band.",
+    "count": 105,
     "topDockets": [
-     {
-      "docket": "RM-11768",
-      "count": 24
-     },
      {
       "docket": "WT 20-443",
-      "count": 17
+      "count": 55
      },
      {
-      "docket": "WC 09-197",
-      "count": 2
-     }
-    ],
-    "newest": [
-     {
-      "date": "2024-09-27",
-      "summary": "Notice of ex parte · SpaceX Ex Parte Lower 12 GHz (Commissioner Carr)",
-      "url": "https://www.fcc.gov/ecfs/document/10927103847963/1"
+      "docket": "GN 17-183",
+      "count": 34
      },
      {
-      "date": "2024-09-03",
-      "summary": "Letter · SpaceX 12.2-12.7 GHz Fixed Service Interference Study (Sept. 3, 2024)",
-      "url": "https://www.fcc.gov/ecfs/document/10904267700031/1"
-     },
-     {
-      "date": "2024-02-06",
-      "summary": "Letter · Ex Parte Further Response to RKF re 12 GHz (02.05.2024)",
-      "url": "https://www.fcc.gov/ecfs/document/10206052350338/1"
-     }
-    ]
-   },
-   {
-    "id": "midband",
-    "label": "Mid-band spectrum",
-    "description": "Filings about mid-band spectrum, roughly 3.7 to 24 GHz in this grouping. This includes the FCC's mid-band exploration inquiry (GN 17-183), the C-band and Upper C-band (3.7-4.2 GHz) proceedings, and the 12.7-13.25 GHz band. Many SpaceX 12 GHz filings were also filed in GN 17-183, so they appear under Unknown as conflicts.",
-    "count": 24,
-    "topDockets": [
-     {
-      "docket": "GN 22-352",
-      "count": 13
-     },
-     {
-      "docket": "GN 25-59",
-      "count": 9
-     },
-     {
-      "docket": "GN 14-177",
-      "count": 8
+      "docket": "RM-11768",
+      "count": 25
      }
     ],
     "newest": [
@@ -504,19 +467,19 @@
    {
     "id": "unknown",
     "label": "Unknown",
-    "count": 287,
+    "count": 247,
     "topDockets": [
-     {
-      "docket": "WT 20-443",
-      "count": 38
-     },
-     {
-      "docket": "GN 17-183",
-      "count": 33
-     },
      {
       "docket": "IB 21-456",
       "count": 29
+     },
+     {
+      "docket": "SB 25-157",
+      "count": 21
+     },
+     {
+      "docket": "WT 20-133",
+      "count": 20
      }
     ],
     "newest": [
@@ -540,13 +503,12 @@
   ],
   "unknown": {
    "none": 241,
-   "conflict": 46,
+   "conflict": 6,
    "pairs": {
-    "intl+midband": 1,
+    "ghzmid+intl": 1,
     "d2c+intl+transfer": 1,
     "d2c+transfer": 2,
-    "d2c+midband": 1,
-    "ghz12+midband": 40,
+    "d2c+ghzmid": 1,
     "d2c+intl": 1
    }
   },
@@ -592,19 +554,19 @@
     "why": "file number prefix: ITC-T/C, ITC-ASG, SES-T/C, SES-ASG, SAT-T/C, SAT-ASG"
    },
    {
-    "bucket": "ghz12",
+    "bucket": "ghzmid",
     "why": "keyword: 12.2-12.7 GHz / 12 GHz / MVDDS"
    },
    {
-    "bucket": "ghz12",
+    "bucket": "ghzmid",
     "why": "docket: WT 20-443 (12.2-12.7 GHz flexible use) and RM-11768 (MVDDS two-way in 12.2-12.7 GHz)"
    },
    {
-    "bucket": "midband",
+    "bucket": "ghzmid",
     "why": "keyword: mid-band / 3.7 GHz / 3.98-4.2 GHz / C-band / 12.7-13.25 GHz"
    },
    {
-    "bucket": "midband",
+    "bucket": "ghzmid",
     "why": "docket: GN 17-183 (mid-band spectrum exploration NOI)"
    },
    {
@@ -643,12 +605,12 @@
   {
    "id": "26110078312",
    "date": "2026-09-25",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "26110078311",
    "date": "2026-09-25",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "26110078211",
@@ -658,12 +620,12 @@
   {
    "id": "26110077976",
    "date": "2026-09-23",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "26110077593",
    "date": "2026-09-21",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "26110076953",
@@ -802,7 +764,7 @@
   {
    "id": "26109835128",
    "date": "2026-06-18",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "10611077375088",
@@ -863,7 +825,7 @@
   {
    "id": "10501850610948",
    "date": "2026-05-01",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "10428302598695",
@@ -889,12 +851,12 @@
   {
    "id": "10408143108297",
    "date": "2026-04-08",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "1040227791185",
    "date": "2026-04-02",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "10402818220559",
@@ -904,7 +866,7 @@
   {
    "id": "103270734821413",
    "date": "2026-03-27",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "10323076903885",
@@ -978,7 +940,7 @@
   {
    "id": "10219250486706",
    "date": "2026-02-18",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "10214025639783",
@@ -1043,7 +1005,7 @@
   {
    "id": "10121052152521",
    "date": "2026-01-20",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "10116255454544",
@@ -1102,7 +1064,7 @@
   {
    "id": "1114332926470",
    "date": "2025-11-13",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "1110104258832",
@@ -1170,7 +1132,7 @@
   {
    "id": "1082610415516",
    "date": "2025-08-26",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "10820764121485",
@@ -1222,7 +1184,7 @@
   {
    "id": "107290555708199",
    "date": "2025-07-28",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "10728282170341",
@@ -1294,7 +1256,7 @@
   {
    "id": "10530595115437",
    "date": "2025-05-29",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "1052841943789",
@@ -1315,8 +1277,7 @@
   {
    "id": "105162858026582",
    "date": "2025-05-16",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "1051418495002",
@@ -1332,8 +1293,7 @@
   {
    "id": "10513821611642",
    "date": "2025-05-12",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "1051234790904",
@@ -1354,7 +1314,7 @@
   {
    "id": "10430275583050",
    "date": "2025-04-29",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "10429169905282",
@@ -1434,7 +1394,7 @@
   {
    "id": "102212217521710",
    "date": "2025-02-21",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "1021875349689",
@@ -1449,7 +1409,7 @@
   {
    "id": "101300625019316",
    "date": "2025-01-30",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "10123934904068",
@@ -1557,14 +1517,12 @@
   {
    "id": "100467199550",
    "date": "2024-10-04",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "1004044132384",
    "date": "2024-10-04",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "1003907910762",
@@ -1590,7 +1548,7 @@
   {
    "id": "10927103847963",
    "date": "2024-09-27",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "1092754358530",
@@ -1600,13 +1558,12 @@
   {
    "id": "10925083422191",
    "date": "2024-09-25",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "10925215061014",
    "date": "2024-09-25",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10920218526981",
@@ -1617,8 +1574,7 @@
   {
    "id": "10919229903520",
    "date": "2024-09-18",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "1091870146061",
@@ -1633,7 +1589,7 @@
   {
    "id": "10904267700031",
    "date": "2024-09-03",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "1083138119054",
@@ -1693,7 +1649,7 @@
   {
    "id": "108062414306482",
    "date": "2024-08-05",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "1080126463832",
@@ -2004,7 +1960,7 @@
   {
    "id": "10206052350338",
    "date": "2024-02-06",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10205044720051",
@@ -2139,7 +2095,7 @@
   {
    "id": "1102424118751",
    "date": "2023-11-01",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10242169217743",
@@ -2149,7 +2105,7 @@
   {
    "id": "101741483007",
    "date": "2023-10-17",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10131259912673",
@@ -2210,12 +2166,12 @@
   {
    "id": "109082731407974",
    "date": "2023-09-08",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "1090805139384",
    "date": "2023-09-08",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10905870516177",
@@ -2236,12 +2192,12 @@
   {
    "id": "10809152238567",
    "date": "2023-08-09",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "10809310451239",
    "date": "2023-08-09",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10807029201217",
@@ -2324,8 +2280,7 @@
   {
    "id": "10508997720950",
    "date": "2023-05-08",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "1042135349870",
@@ -2347,7 +2302,7 @@
   {
    "id": "10321237267052",
    "date": "2023-03-21",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10321276685758",
@@ -2414,8 +2369,7 @@
   {
    "id": "10111235085876",
    "date": "2023-01-10",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "122879731252",
@@ -2438,7 +2392,7 @@
   {
    "id": "1212107595245",
    "date": "2022-12-12",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "112891623092",
@@ -2489,8 +2443,7 @@
   {
    "id": "101734175376",
    "date": "2022-10-17",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "100626198496",
@@ -2501,8 +2454,7 @@
   {
    "id": "1004870003468",
    "date": "2022-10-04",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "1093077393617",
@@ -2529,8 +2481,7 @@
   {
    "id": "109172713119853",
    "date": "2022-09-18",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10916955428585",
@@ -2568,8 +2519,7 @@
   {
    "id": "107262809226194",
    "date": "2022-07-26",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "1072573267147",
@@ -2585,19 +2535,17 @@
   {
    "id": "107221353607244",
    "date": "2022-07-22",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "1071599889404",
    "date": "2022-07-15",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "1071070481552",
    "date": "2022-07-11",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10707022216148",
@@ -2607,20 +2555,17 @@
   {
    "id": "10623391529667",
    "date": "2022-06-23",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "106211895209357",
    "date": "2022-06-21",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "106152204509675",
    "date": "2022-06-15",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "1061039009865",
@@ -2630,20 +2575,17 @@
   {
    "id": "106081222103252",
    "date": "2022-06-08",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10603366114055",
    "date": "2022-06-03",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10601201120306",
    "date": "2022-06-01",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "1060106925372",
@@ -2654,14 +2596,12 @@
   {
    "id": "1052573667506",
    "date": "2022-05-25",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10525741522135",
    "date": "2022-05-25",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10524126425814",
@@ -2672,20 +2612,17 @@
   {
    "id": "10523296317102",
    "date": "2022-05-23",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "105190113624771",
    "date": "2022-05-19",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10512149926298",
    "date": "2022-05-12",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10426167427010",
@@ -2702,8 +2639,7 @@
   {
    "id": "104113105921265",
    "date": "2022-04-11",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10325455206505",
@@ -2714,14 +2650,12 @@
   {
    "id": "10318219011384",
    "date": "2022-03-18",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "103121053830548",
    "date": "2022-03-11",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10310353407607",
@@ -2732,8 +2666,7 @@
   {
    "id": "10301149453957",
    "date": "2022-03-01",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10131084826212",
@@ -2762,8 +2695,7 @@
   {
    "id": "11292774525804",
    "date": "2021-11-29",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "11081837010748",
@@ -2774,14 +2706,12 @@
   {
    "id": "1029032116928",
    "date": "2021-10-29",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "101316391741",
    "date": "2021-10-13",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "1012450926354",
@@ -2798,8 +2728,7 @@
   {
    "id": "10927284447550",
    "date": "2021-09-27",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10922254860403",
@@ -2830,13 +2759,12 @@
   {
    "id": "108023048910723",
    "date": "2021-08-02",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "1072767907288",
    "date": "2021-07-26",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "107192647322112",
@@ -2847,13 +2775,12 @@
   {
    "id": "10707836107181",
    "date": "2021-07-07",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "107062660823538",
    "date": "2021-07-06",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10628472429754",
@@ -2894,8 +2821,7 @@
   {
    "id": "10525088110692",
    "date": "2021-05-24",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10517190917114",
@@ -2906,8 +2832,7 @@
   {
    "id": "10507278990437",
    "date": "2021-05-07",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10506925320098",
@@ -2918,17 +2843,17 @@
   {
    "id": "1043089569503",
    "date": "2021-04-30",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10430175612989",
    "date": "2021-04-30",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "1042873018240",
    "date": "2021-04-28",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10422166460735",
@@ -2945,23 +2870,22 @@
   {
    "id": "103221108207347",
    "date": "2021-03-22",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "1031843905881",
    "date": "2021-03-18",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10309199258550",
    "date": "2021-03-09",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "103080679307537",
    "date": "2021-03-08",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "1030216160023",
@@ -2977,7 +2901,7 @@
   {
    "id": "10225021913878",
    "date": "2021-02-25",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "101220897228398",
@@ -2988,27 +2912,27 @@
   {
    "id": "10106261557127",
    "date": "2021-01-06",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10105625211008",
    "date": "2021-01-05",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "122934156563",
    "date": "2020-12-28",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "12290750328934",
    "date": "2020-12-28",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "122123153034",
    "date": "2020-12-21",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "1210142339859",
@@ -3030,7 +2954,7 @@
   {
    "id": "1203463811235",
    "date": "2020-12-03",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "1116881719291",
@@ -3051,37 +2975,37 @@
   {
    "id": "11062433513503",
    "date": "2020-11-06",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "1105361121181",
    "date": "2020-11-05",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "1027192165649",
    "date": "2020-10-27",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "102390599138",
    "date": "2020-10-23",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "102017841784",
    "date": "2020-10-20",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10201928610093",
    "date": "2020-10-20",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "101548191460",
    "date": "2020-10-15",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "100931208348",
@@ -3096,12 +3020,12 @@
   {
    "id": "10923244253892",
    "date": "2020-09-23",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "109180026507221",
    "date": "2020-09-18",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10904057738143",
@@ -3112,7 +3036,7 @@
   {
    "id": "109041365616217",
    "date": "2020-09-04",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10902541128678",
@@ -3135,7 +3059,7 @@
   {
    "id": "10806563323730",
    "date": "2020-08-06",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "1080571538794",
@@ -3146,28 +3070,27 @@
   {
    "id": "10731117401624",
    "date": "2020-07-31",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10722065772449",
    "date": "2020-07-22",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "1071012325251",
    "date": "2020-07-10",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10710106168381",
    "date": "2020-07-10",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10708138947520",
    "date": "2020-07-08",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "10706003157598",
@@ -3183,7 +3106,7 @@
   {
    "id": "1060479869727",
    "date": "2020-06-04",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "106021658914551",
@@ -3224,7 +3147,7 @@
   {
    "id": "1051359686223",
    "date": "2020-05-13",
-   "bucket": "midband"
+   "bucket": "ghzmid"
   },
   {
    "id": "10430247220467",
@@ -3396,8 +3319,7 @@
   {
    "id": "10228635924692",
    "date": "2018-02-28",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "ghzmid"
   },
   {
    "id": "10220039340858",
@@ -3584,7 +3506,7 @@
   {
    "id": "60001990644",
    "date": "2016-06-08",
-   "bucket": "ghz12"
+   "bucket": "ghzmid"
   },
   {
    "id": "60001394450",

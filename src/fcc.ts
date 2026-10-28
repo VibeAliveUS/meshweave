@@ -33,8 +33,7 @@ const SHORT: Record<string, string> = {
   launch: "Launch spectrum",
   intl: "International",
   transfer: "Transfers",
-  ghz12: "12 GHz",
-  midband: "Mid-band",
+  ghzmid: "12 GHz & mid-band",
   debris: "Orbital debris",
   unknown: "Unknown",
 };
