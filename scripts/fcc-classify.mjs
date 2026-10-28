@@ -17,6 +17,9 @@ export const BUCKETS = [
   { id: "launch", label: "Launch spectrum" },
   { id: "intl", label: "International coordination" },
   { id: "transfer", label: "Third-party transfers" },
+  { id: "ghz12", label: "12 GHz band" },
+  { id: "midband", label: "Mid-band spectrum" },
+  { id: "debris", label: "Orbital debris" },
   { id: "unknown", label: "Unknown" },
 ];
 
@@ -45,6 +48,21 @@ export const RULES = [
     re: /transfer of control|consent to (the )?(assign|transfer)|\bassignment of\b|license purchase agreement|consummation/i },
   { bucket: "transfer", why: "file number prefix: ITC-T/C, ITC-ASG, SES-T/C, SES-ASG, SAT-T/C, SAT-ASG",
     re: /\b(ITC|SES|SAT)-(T\/C|ASG)-/i },
+
+  { bucket: "ghz12", why: "keyword: 12.2-12.7 GHz / 12 GHz / MVDDS",
+    re: /12\.2[- ]12\.7|\b12 ?GHz\b|\bMVDDS\b/i },
+  { bucket: "ghz12", why: "docket: WT 20-443 (12.2-12.7 GHz flexible use) and RM-11768 (MVDDS two-way in 12.2-12.7 GHz)",
+    dockets: ["20-443", "RM-11768"] },
+
+  { bucket: "midband", why: "keyword: mid-band / 3.7 GHz / 3.98-4.2 GHz / C-band / 12.7-13.25 GHz",
+    re: /mid[- ]band|\b3\.7 ?GHz|\b3\.98\b|\b4\.2 ?GHz|\bC-band\b|12\.7[- ]13\.25/i },
+  { bucket: "midband", why: "docket: GN 17-183 (mid-band spectrum exploration NOI)",
+    dockets: ["17-183"] },
+
+  { bucket: "debris", why: "keyword: orbital debris / space safety / collision / conjunction / space sustainability",
+    re: /orbital debris|space safety|collision|conjunction|space sustainability/i },
+  { bucket: "debris", why: "docket: IB 18-313 and IB 02-54 (orbital debris mitigation)",
+    dockets: ["18-313", "02-54"] },
 ];
 
 function textOf(f) {

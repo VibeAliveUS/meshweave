@@ -25,8 +25,24 @@ test("transfer by consent to assign and by file-number prefix", () => {
   assert.equal(classifyFiling(f([], "", "APPLICATION", "SES-T/C-20260914-02558")).bucket, "transfer");
 });
 test("no match is Unknown (none)", () => {
-  const c = classifyFiling(f([["18-313", "Mitigation Of Orbital Debris In The New Space Age"]]));
+  const c = classifyFiling(f([["19-126", "Rural Digital Opportunity Fund"]]));
   assert.deepEqual([c.bucket, c.reason], ["unknown", "none"]);
+});
+test("12 GHz by docket 20-443 and by MVDDS keyword", () => {
+  assert.equal(classifyFiling(f([["20-443", "Expanding Flexible Use of the 12.2-12.7 GHz Band"]])).bucket, "ghz12");
+  assert.equal(classifyFiling(f([["RM-99999", "Petition to permit MVDDS two-way mobile"]])).bucket, "ghz12");
+});
+test("mid-band by docket 17-183 and by C-band keyword", () => {
+  assert.equal(classifyFiling(f([["17-183", "DOCKET ESTABLISHED FOR MID-BAND SPECTRUM EXPLORATION NOI"]])).bucket, "midband");
+  assert.equal(classifyFiling(f([["25-59", "Upper C-band (3.98 GHz to 4.2 GHz)"]])).bucket, "midband");
+});
+test("orbital debris by docket 18-313 and by keyword", () => {
+  assert.equal(classifyFiling(f([["18-313", "Mitigation Of Orbital Debris In The New Space Age"]])).bucket, "debris");
+  assert.equal(classifyFiling(f([["99-999", "Space safety and collision avoidance"]])).bucket, "debris");
+});
+test("12 GHz filed in both WT 20-443 and GN 17-183 is a conflict, not a guess", () => {
+  const c = classifyFiling(f([["20-443", "Expanding Flexible Use of the 12.2-12.7 GHz Band"], ["17-183", "MID-BAND SPECTRUM EXPLORATION NOI"]]));
+  assert.deepEqual([c.bucket, c.reason, c.matched.sort()], ["unknown", "conflict", ["ghz12", "midband"]]);
 });
 test("two buckets is Unknown (conflict), never a guess", () => {
   const c = classifyFiling(f([["25-302", "Applications of SpaceX and EchoStar for Consent to Assign Spectrum"], ["25-340", "NGSO MSS Authorization"]]));
