@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { classifyFiling, clusterFilings } from "./fcc-classify.mjs";
+import { classifyFiling, clusterFilings, monthRange, newFronts, monthlyByBucket } from "./fcc-classify.mjs";
 
 const f = (dockets, filename = "", type = "LETTER", file_number = "") => ({
   id_submission: Math.random().toString(36).slice(2),
@@ -85,4 +85,47 @@ test("12 GHz & mid-band: dropping a secondary-only hit can resolve a conflict", 
 });
 test("12 GHz & mid-band: primary docket 20-443 counts even with a plain title", () => {
   assert.equal(classifyFiling(f([["20-443", "Expanding Flexible Use of the 12.2-12.7 GHz Band"], ["17-183", "MID-BAND"]], "SpaceX Response to DISH (4-11-22).pdf")).bucket, "ghzmid");
+});
+
+/* New-front rule: >= 3 filings and > 3x the mean of the 12 months before (missing months = 0). */
+test("monthRange spans year boundaries inclusively", () => {
+  assert.deepEqual(monthRange("2019-11", "2020-02"), ["2019-11", "2019-12", "2020-01", "2020-02"]);
+});
+test("new front: first burst after a quiet year is flagged", () => {
+  const months = monthRange("2020-01", "2021-01");
+  const counts = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3];
+  assert.deepEqual(newFronts(counts, months), [{ month: "2021-01", count: 3, mean: 0.08 }]);
+});
+test("new front: needs at least 3 filings even when the trailing mean is 0", () => {
+  assert.deepEqual(newFronts([0, 0, 2], ["a", "b", "c"]), []);
+});
+test("new front: exactly 3x the trailing mean is not enough", () => {
+  const counts = [...new Array(12).fill(1), 3];
+  assert.deepEqual(newFronts(counts, counts.map((_, i) => String(i))), []);
+  counts[12] = 4;
+  assert.equal(newFronts(counts, counts.map((_, i) => String(i)))[0].count, 4);
+});
+test("new front: a sustained level stops being new", () => {
+  /* Month k of a steady 4/month run has trailing mean 4k/12; 4 > 3 * 4k/12 holds only for k < 4. */
+  const counts = [4, 4, 4, 4, 4, 4];
+  assert.deepEqual(newFronts(counts, ["a", "b", "c", "d", "e", "f"]).map((x) => x.month), ["a", "b", "c", "d"]);
+});
+test("monthly series per bucket cover every month and sum to the bucket counts", () => {
+  const per = [
+    { date: "2020-01-05", bucket: "d2c" }, { date: "2020-03-09", bucket: "launch" },
+    { date: "2020-03-10", bucket: "d2c" }, { date: "2020-03-11", bucket: "d2c" },
+  ];
+  const m = monthlyByBucket(per, ["d2c", "launch"]);
+  assert.deepEqual(m.months, ["2020-01", "2020-02", "2020-03"]);
+  assert.deepEqual(m.series.d2c, [1, 0, 2]);
+  assert.deepEqual(m.series.launch, [0, 0, 1]);
+});
+test("clusterFilings attaches monthly series and fronts to every bucket", () => {
+  const rows = [f([["23-65", "Supplemental Coverage from Space"]]), f([["18-313", "Orbital Debris"]])];
+  const c = clusterFilings(rows);
+  for (const b of c.buckets) {
+    assert.ok(Array.isArray(b.monthly) && Array.isArray(b.fronts));
+    assert.equal(b.monthly.reduce((a, n) => a + n, 0), b.count);
+  }
+  assert.match(c.frontRule, /at least 3 filings/);
 });
