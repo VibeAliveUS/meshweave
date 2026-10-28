@@ -30,7 +30,9 @@ test("no match is Unknown (none)", () => {
 });
 test("12 GHz & mid-band from the 12 GHz rules (docket 20-443, MVDDS keyword)", () => {
   assert.equal(classifyFiling(f([["20-443", "Expanding Flexible Use of the 12.2-12.7 GHz Band"]])).bucket, "ghzmid");
-  assert.equal(classifyFiling(f([["RM-99999", "Petition to permit MVDDS two-way mobile"]])).bucket, "ghzmid");
+  assert.equal(classifyFiling(f([["RM-11768", "Petition to permit MVDDS two-way mobile"]])).bucket, "ghzmid");
+  /* MVDDS named only in a docket that is not one of the primary 12 GHz / mid-band dockets: gated out. */
+  assert.equal(classifyFiling(f([["RM-99999", "Petition to permit MVDDS two-way mobile"]])).bucket, "unknown");
 });
 test("12 GHz & mid-band from the mid-band rules (docket 17-183, C-band keyword)", () => {
   assert.equal(classifyFiling(f([["17-183", "DOCKET ESTABLISHED FOR MID-BAND SPECTRUM EXPLORATION NOI"]])).bucket, "ghzmid");
@@ -60,4 +62,27 @@ test("counts add up", () => {
   const c = clusterFilings(rows);
   assert.equal(c.buckets.reduce((a, b) => a + b.count, 0), 2);
   assert.equal(c.perFiling.length, 2);
+});
+
+const ABUND = ["25-180", "Satellite Spectrum Abundance"];
+const D22352 = ["22-352", "Expanding Use of the 12.7-13.25 GHz Band for Mobile Broadband or Other Expanded Use"];
+test("12 GHz & mid-band: a hit only from a co-filed docket's description does not count", () => {
+  const c = classifyFiling(f([ABUND, D22352], "SpaceX - Spectrum Abundance Ex Parte 20260923.pdf"));
+  assert.deepEqual([c.bucket, c.reason], ["unknown", "none"]);
+});
+test("12 GHz & mid-band: 22-352-only filing whose own title names 12.7-13.25 GHz stays", () => {
+  assert.equal(classifyFiling(f([D22352], "SpaceX Comments re 12.7-13.25 GHz NPRM (08.09.2023).pdf")).bucket, "ghzmid");
+});
+test("12 GHz & mid-band: 22-352-only filing with a title that names no band drops out", () => {
+  assert.equal(classifyFiling(f([D22352], "SpaceX Ex Parte (Commissioner Carr).pdf")).bucket, "unknown");
+});
+test("12 GHz & mid-band: 20-443 as a secondary docket under RDOF does not count", () => {
+  assert.equal(classifyFiling(f([["20-34", "Rural Digital Opportunity Fund Auction"], ["20-443", "Expanding Flexible Use of the 12.2-12.7 GHz Band"]], "SpaceX Ex Parte Letter.pdf")).bucket, "unknown");
+});
+test("12 GHz & mid-band: dropping a secondary-only hit can resolve a conflict", () => {
+  const c = classifyFiling(f([["25-173", "EchoStar's Use of 2 GHz MSS Spectrum"], ["25-59", "Upper C-band (3.98 GHz to 4.2 GHz)"]], "SpaceX Ex Parte re MSS SCS.pdf"));
+  assert.equal(c.bucket, "d2c");
+});
+test("12 GHz & mid-band: primary docket 20-443 counts even with a plain title", () => {
+  assert.equal(classifyFiling(f([["20-443", "Expanding Flexible Use of the 12.2-12.7 GHz Band"], ["17-183", "MID-BAND"]], "SpaceX Response to DISH (4-11-22).pdf")).bucket, "ghzmid");
 });

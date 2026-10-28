@@ -12,7 +12,22 @@
  *     is shown as a conflict rather than guessed into one of them.
  *   - "12 GHz & mid-band spectrum" is one bucket fed by two rule families (12 GHz rules and
  *     mid-band rules); matching both is not a conflict. Matching it and any other bucket still is.
+ *   - Primary-subject gate, for that bucket only: its rules count only when the filing's own
+ *     primary docket (the first proceeding ECFS lists) is one of GHZMID_PRIMARY_DOCKETS, or the
+ *     filing's own document file names name the band (GHZMID_OWN_TITLE). A hit that comes only from
+ *     a co-filed docket's description (e.g. 22-352 "12.7-13.25 GHz" riding on GN 25-180) is dropped,
+ *     and the filing is then classified as if that bucket had not matched.
  */
+
+export const GHZMID_PRIMARY_DOCKETS = ["20-443", "17-183", "RM-11768", "25-59", "18-122"];
+export const GHZMID_OWN_TITLE = /(?<![\d.])12 ?GHz|12\.2[- ]12\.7|12\.7[- ]13\.25|\bC[- ]band|mid[- ]band|3\.7[- ]4\.2/i;
+
+/** True when 12 GHz / mid-band is the filing's own primary subject (see the gate above). */
+export function ghzMidIsPrimary(f) {
+  const primary = f.proceedings?.[0]?.name;
+  if (primary && GHZMID_PRIMARY_DOCKETS.includes(primary)) return true;
+  return (f.documents ?? []).some((d) => GHZMID_OWN_TITLE.test(`${d.filename ?? ""} ${d.description ?? ""}`));
+}
 
 export const BUCKETS = [
   { id: "d2c", label: "Satellite-to-phone (Direct to Cell / SCS)",
@@ -88,7 +103,11 @@ export function classifyFiling(f) {
   RULES.forEach((r, k) => {
     if (r.re ? r.re.test(text) : r.dockets.some((d) => dockets.has(d))) hit.push(k);
   });
-  const matched = [...new Set(hit.map((k) => RULES[k].bucket))];
+  let matched = [...new Set(hit.map((k) => RULES[k].bucket))];
+  if (matched.includes("ghzmid") && !ghzMidIsPrimary(f)) {
+    matched = matched.filter((b) => b !== "ghzmid");
+    hit.splice(0, hit.length, ...hit.filter((k) => RULES[k].bucket !== "ghzmid"));
+  }
   if (matched.length === 1) return { bucket: matched[0], reason: "rule", matched, rules: hit };
   return { bucket: "unknown", reason: matched.length ? "conflict" : "none", matched, rules: hit };
 }
@@ -133,7 +152,7 @@ export function clusterFilings(filings, { eastern, docket, title, newestPerBucke
     unknown,
     rules: RULES.map((r) => ({ bucket: r.bucket, why: r.why })),
     unknownRule:
-      "Unknown = no rule matched, or rules from two or more different buckets matched (conflict). Conflicts are never resolved by priority.",
+      "Unknown = no rule matched, or rules from two or more different buckets matched (conflict). Conflicts are never resolved by priority. 12 GHz & mid-band counts only when it is the filing's primary subject: its first docket is WT 20-443, GN 17-183, RM-11768, GN 25-59 or GN 18-122, or its own document name names 12 GHz, 12.2-12.7, 12.7-13.25, C-band, mid-band or 3.7-4.2.",
     perFiling,
   };
 }
