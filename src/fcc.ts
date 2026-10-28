@@ -1,4 +1,5 @@
 import { publicUrl } from "./public-url";
+import { mountConcordance } from "./fcc-concordance";
 
 type FccItem = { date: string; docket: string; kind: string; summary: string; url: string };
 type FccData = {
@@ -209,12 +210,15 @@ export async function fillFccSection(root: ParentNode): Promise<void> {
       ${charts(data)}
       <p class="fcc-note">Bars: filings per year (number above each bar), line: running total. Lower chart: per month, last 12 months (the current month is partial).</p>
       ${data.clusters ? clusterView(data.clusters, data.total) : ""}
+      <div id="fcc-conc" class="fcc-conc"></div>
       <h3 class="fcc-sub">Latest filings and orders</h3>
       <ol class="fcc-list">${list}</ol>
       <p class="fcc-note">${esc(data.method)} ${esc(data.excludes)} Built ${esc(niceDate(data.generatedAt.slice(0, 10)))} by <code>npm run fetch-data</code>.
         Source: <a href="https://www.fcc.gov/ecfs/" target="_blank" rel="noreferrer">FCC ECFS</a> and
         <a href="https://docs.fcc.gov/" target="_blank" rel="noreferrer">FCC EDOCS</a>.</p>
       ${updatedLine(status, data)}`;
+    const conc = box.querySelector<HTMLElement>("#fcc-conc");
+    if (conc) mountConcordance(conc);
   } catch {
     box.textContent = "FCC filing list unavailable in this build.";
   }

@@ -6,7 +6,8 @@
  * orders themselves, and filings made under other names (law firms, affiliates).
  *
  * Also groups every filing into technology buckets with scripts/fcc-classify.mjs and writes
- * public/data/fcc-status.json for the unattended weekly run:
+ * public/data/fcc-status.json for the unattended weekly run, and public/data/fcc-concordance.json
+ * (the info page's loop diagram, scripts/fcc-concordance.mjs):
  *   FCC_API_KEY=<api.data.gov key> node scripts/fetch-fcc.mjs        (falls back to DEMO_KEY)
  *   node scripts/fetch-fcc.mjs --from build/ecfs.json                  (classify a saved raw pull, no network)
  *   node scripts/fetch-fcc.mjs --save-raw build/ecfs.json              (also keep the raw pull)
@@ -15,6 +16,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { clusterFilings } from "./fcc-classify.mjs";
+import { buildConcordance } from "./fcc-concordance.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILERS = ["Space Exploration Technologies Corp.", "Space Exploration Holdings, LLC", "Starlink"];
@@ -141,6 +143,8 @@ const out = {
 const prevIds = new Set((prev?.filings ?? []).map((f) => f.id));
 const newFilings = prev?.filings ? perFiling.filter((f) => !prevIds.has(f.id)).length : Math.max(0, out.total - (prev?.total ?? 0));
 writeFileSync(fccPath, JSON.stringify(out, null, 1));
+const concordance = buildConcordance(filings, new Map(perFiling.map((f) => [f.id, f.bucket])), { eastern, docket, title });
+writeFileSync(join(dataDir, "fcc-concordance.json"), JSON.stringify({ generatedAt: asOf, ...concordance }) + "\n");
 writeStatus("ok", {
   newFilings,
   unknownCount: clusterSummary.buckets.find((b) => b.id === "unknown").count,
@@ -149,4 +153,5 @@ writeStatus("ok", {
   source: FROM ? "saved ECFS pull" : "ECFS public API",
 });
 console.log(`fcc.json: ${out.total} ECFS filings since ${out.firstDate}; ${recent.length} recent items; ${newFilings} new`);
+console.log(`fcc-concordance.json: ${concordance.counts.pruned.total} loops drawn (${concordance.counts.pruned.sameDocket} docket, ${concordance.counts.pruned.sameGroup} group, ${concordance.counts.pruned.loose} loose) of ${concordance.counts.unpruned.total} links`);
 console.log(clusterSummary.buckets.map((b) => `${b.id} ${b.count}`).join(" · "), `(unknown: ${clusterSummary.unknown.none} no rule, ${clusterSummary.unknown.conflict} conflict)`);
