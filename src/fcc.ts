@@ -26,18 +26,18 @@ function niceDate(d: string): string {
 /** Bars per year with a cumulative line, then the last twelve months as small bars. */
 function charts(data: FccData): string {
   const W = 300;
-  const H = 74;
+  const H = 82;
   const ys = data.years;
   const maxY = Math.max(1, ...ys.map((y) => y.count));
   const bw = W / Math.max(1, ys.length);
   const yearBars = ys
     .map((y, k) => {
-      const h = (y.count / maxY) * (H - 18);
-      return `<rect x="${(k * bw + 1.5).toFixed(1)}" y="${(H - 12 - h).toFixed(1)}" width="${(bw - 3).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5"><title>${y.year}: ${y.count} (running ${y.cumulative})</title></rect>`;
+      const h = (y.count / maxY) * (H - 26);
+      return `<rect x="${(k * bw + 1.5).toFixed(1)}" y="${(H - 12 - h).toFixed(1)}" width="${(bw - 3).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5"><title>${y.year}: ${y.count} (running ${y.cumulative})</title></rect><text x="${(k * bw + bw / 2).toFixed(1)}" y="${(H - 14 - h).toFixed(1)}" text-anchor="middle" class="v">${y.count}</text>`;
     })
     .join("");
   const line = ys
-    .map((y, k) => `${(k * bw + bw / 2).toFixed(1)},${(H - 12 - (y.cumulative / Math.max(1, data.total)) * (H - 18)).toFixed(1)}`)
+    .map((y, k) => `${(k * bw + bw / 2).toFixed(1)},${(H - 12 - (y.cumulative / Math.max(1, data.total)) * (H - 26)).toFixed(1)}`)
     .join(" ");
   const yearLabels = ys
     .filter((_, k) => k === 0 || k === ys.length - 1 || k % 3 === 0)
@@ -84,7 +84,7 @@ export async function fillFccSection(root: ParentNode): Promise<void> {
       <p class="fcc-total"><b>${data.total.toLocaleString()}</b> ECFS filings by SpaceX since ${esc(niceDate(data.firstDate ?? ""))} ·
         <b>${data.years.at(-1)?.count ?? 0}</b> in ${esc(data.years.at(-1)?.year ?? "")} · <b>${last12}</b> in the last 12 months</p>
       ${charts(data)}
-      <p class="fcc-note">Bars: filings per year, line: running total. Lower chart: per month, last 12 months (the current month is partial).</p>
+      <p class="fcc-note">Bars: filings per year (number above each bar), line: running total. Lower chart: per month, last 12 months (the current month is partial).</p>
       <ol class="fcc-list">${list}</ol>
       <p class="fcc-note">${esc(data.method)} ${esc(data.excludes)} Built ${esc(niceDate(data.generatedAt.slice(0, 10)))} by <code>npm run fetch-data</code>.
         Source: <a href="https://www.fcc.gov/ecfs/" target="_blank" rel="noreferrer">FCC ECFS</a> and
