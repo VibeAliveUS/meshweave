@@ -201,7 +201,7 @@ function uiGuideHtml(): string {
     orbit: "~96 minutes of path for the selected or dish-locked bird — about one trip around Earth.",
     earth: "Night Earth and city lights. Off hides the globe and atmosphere.",
     coast: "Glowing continent outlines. A map, not country borders.",
-    shells: "Faint rings for the FCC-authorized Gen2 shells (DA 26-36, Jan 2026). Reference only, not satellites.",
+    shells: "Soft glowing rings for the FCC-authorized Gen2 shells (DA 26-36, Jan 2026). Reference only, not satellites.",
     galaxy:
       "Milky Way band plus a lensed Sagittarius A*. Tap to fly onto the Earth–black-hole line; leave the tile or turn the layer off to unlock.",
   };
@@ -509,7 +509,7 @@ export function createHud(
           </p>
           <h2>Authorized shells</h2>
           <p>
-            The faint rings are the Gen2 shells in FCC Authorization and Order
+            The soft glowing rings are the Gen2 shells in FCC Authorization and Order
             <a href="https://docs.fcc.gov/public/attachments/DA-26-36A1.pdf" target="_blank" rel="noreferrer">DA 26-36</a>
             (Space Bureau, released January 9, 2026): 340 km at 53°, 345 km at 48°, 350 km at 38°,
             355 km at 43°, 360 km at 96.9°, 365 km and 475 km at 32° (or 28°), 480 km at 53°, and

@@ -135,7 +135,7 @@ export const LAYER_HINT: Record<LayerId, string> = {
   earth: "Night globe: hue and luminosity of city lights",
   coast: "Glowing continent outlines on the night globe",
   galaxy: "Galactic equator in the Gaia dust lane, plus lensed Sagittarius A*",
-  shells: "Faint rings for the Gen2 shells the FCC authorized in DA 26-36 (Jan 2026)",
+  shells: "Soft glowing rings for the Gen2 shells the FCC authorized in DA 26-36 (Jan 2026)",
 };
 
 export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilities: string; detail: string }> = {
@@ -268,7 +268,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     name: "FCC-authorized shells",
     type: "Reference rings, not satellites",
     capabilities:
-      "One faint ring per Gen2 shell in FCC Authorization DA 26-36 (Space Bureau, released Jan 9, 2026): 340 km 53°, 345 km 48°, 350 km 38°, 355 km 43°, 360 km 96.9°, 365 km and 475 km at 32° (or 28°), 480 km 53°, 485 km 43°. Credit: Federal Communications Commission.",
+      "One soft glowing ring per Gen2 shell in FCC Authorization DA 26-36 (Space Bureau, released Jan 9, 2026): 340 km 53°, 345 km 48°, 350 km 38°, 355 km 43°, 360 km 96.9°, 365 km and 475 km at 32° (or 28°), 480 km 53°, 485 km 43°. Credit: Federal Communications Commission.",
     detail:
       "The rings show authorized altitude and tilt; each is one sample plane, so its swing around Earth is a picture, not a real node. Satellite dots come from live elements, so birds SpaceX lowers from ~550 km toward the 480 km shells appear lower on their own.",
   },

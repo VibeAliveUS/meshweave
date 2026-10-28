@@ -500,7 +500,9 @@ export class Globe {
   private readonly coastLine: THREE.LineSegments;
   private coastOn = true;
   private shellsOn = true;
-  private readonly shellMat = lineMaterial(new THREE.Color(0x9fb4ff), 0.2);
+  private readonly shellMat = lineMaterial(new THREE.Color(0x9fb4ff), 0.5);
+  /* Soft glow: two faint copies just inside and outside each ring. */
+  private readonly shellHaloMat = lineMaterial(new THREE.Color(0x9fb4ff), 0.16);
   private readonly shellGroup = new THREE.Group();
   private readonly shellLabelMats: THREE.SpriteMaterial[] = [];
   private readonly atmoMat: THREE.ShaderMaterial;
@@ -1338,6 +1340,12 @@ export class Globe {
     const rings = new THREE.LineSegments(geo, this.shellMat);
     rings.frustumCulled = false;
     this.shellGroup.add(rings);
+    for (const k of [0.9975, 1.0025]) {
+      const halo = new THREE.LineSegments(geo, this.shellHaloMat);
+      halo.scale.setScalar(k);
+      halo.frustumCulled = false;
+      this.shellGroup.add(halo);
+    }
     this.shellGroup.renderOrder = 1;
     this.scene.add(this.shellGroup);
     this.applyShellsLook();
@@ -1349,9 +1357,12 @@ export class Globe {
     const rgb = applyLook([0.62, 0.71, 1.0], this.hue.shells ?? defaultHueFromHex(LAYER_SWATCH.shells), Math.max(0, b));
     const on = this.shellsOn && b > 0.02 && o > 0.02;
     this.shellMat.uniforms.uColor.value.setRGB(rgb[0], rgb[1], rgb[2]);
-    this.shellMat.uniforms.uOpacity.value = on ? Math.min(0.6, 0.2 * Math.pow(b, 0.8) * o) : 0;
+    this.shellHaloMat.uniforms.uColor.value.setRGB(rgb[0], rgb[1], rgb[2]);
+    /* Clearly visible but under the mesh: a thin core plus a soft halo, both limb-faded. */
+    this.shellMat.uniforms.uOpacity.value = on ? Math.min(0.9, 0.5 * Math.pow(b, 0.8) * o) : 0;
+    this.shellHaloMat.uniforms.uOpacity.value = on ? Math.min(0.35, 0.16 * Math.pow(b, 0.8) * o) : 0;
     for (const m of this.shellLabelMats) {
-      m.opacity = on ? Math.min(0.85, 0.42 * Math.pow(b, 0.6) * o) : 0;
+      m.opacity = on ? Math.min(0.95, 0.62 * Math.pow(b, 0.6) * o) : 0;
       m.color.setRGB(rgb[0], rgb[1], rgb[2]);
     }
     this.shellGroup.visible = on;
@@ -2017,6 +2028,7 @@ export class Globe {
     this.pathMat.uniforms.uCam.value.copy(cam);
     this.coastMat.uniforms.uCam.value.copy(cam);
     this.shellMat.uniforms.uCam.value.copy(cam);
+    this.shellHaloMat.uniforms.uCam.value.copy(cam);
     this.pulseGateways(t);
     /* Reduce Motion freezes the animated effects (strobe, mesh pulses, twinkle, shimmer) on one frame. */
     const tFx = this.reducedMotion ? 12.5 : t;
@@ -2306,7 +2318,7 @@ function textSprite(text: string): THREE.Sprite {
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: true, opacity: 0.4 });
   const sprite = new THREE.Sprite(mat);
-  const h = 0.028;
+  const h = 0.031;
   sprite.scale.set((h * c.width) / c.height, h, 1);
   return sprite;
 }
