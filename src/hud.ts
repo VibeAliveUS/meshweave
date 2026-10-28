@@ -97,6 +97,13 @@ const DISH_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" st
   <path d="M9.8 5.5 13 2.5 16.2 5.5"/>
 </svg>`;
 
+/** Scintillate: a four-point sparkle with two small glints. */
+const SCINT_ICON = `<svg viewBox="0 0 26 26" fill="currentColor" stroke="none" aria-hidden="true">
+  <path d="M13 3.2 14.6 10.9 22.2 12.5 14.6 14.1 13 21.8 11.4 14.1 3.8 12.5 11.4 10.9Z"/>
+  <path d="M20.4 3.4 21 5.4 23 6 21 6.6 20.4 8.6 19.8 6.6 17.8 6 19.8 5.4Z" opacity="0.75"/>
+  <path d="M5.6 18.2 6.05 19.6 7.4 20.05 6.05 20.5 5.6 21.9 5.15 20.5 3.8 20.05 5.15 19.6Z" opacity="0.6"/>
+</svg>`;
+
 const CHECK_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
   <path d="M3.2 14.4 10.4 22.4 22.8 4.2"/>
 </svg>`;
@@ -161,6 +168,11 @@ function uiGuideHtml(): string {
       "Opens the layer stack on the left. Tap again to put it away.",
     ),
     uiItem(
+      uiMark("scint-btn", SCINT_ICON),
+      "Scintillate",
+      "Makes the stars, satellites, and laser links twinkle and flicker. Tap again to calm the sky. It stays still while Reduce Motion is on.",
+    ),
+    uiItem(
       uiMark("capture-btn", CAPTURE_ICON),
       "Capture",
       "Saves an 8K render of the globe to Photos, sampling the NASA SVS 4851 Gaia map. That is the only export.",
@@ -178,7 +190,7 @@ function uiGuideHtml(): string {
     deorbit: "Coming down (below ~315 km). Shown for completeness; skipped by routing.",
     gateway: "Live ground stations. The modeled dish path exits here into fiber.",
     planned: "Filed or reported sites, not confirmed live. Dimmer; never a path exit.",
-    isl: "Drawn laser neighbors inside each shell. Brightness only — not live SpaceX traffic.",
+    isl: "Drawn laser neighbors inside each shell, in-plane bright and cross-plane faint, with light pulses running along them. Not live SpaceX traffic.",
     feeder: "One live gateway to one satellite overhead. A modeled landing point, not live traffic.",
     orbit: "~96 minutes of path for the selected or dish-locked bird — about one trip around Earth.",
     earth: "Night Earth and city lights. Off hides the globe and atmosphere.",
@@ -194,7 +206,7 @@ function uiGuideHtml(): string {
     <p class="brand">Ui</p>
     <p class="credit">Each mark, then what it does.</p>
     <h2>Top row</h2>
-    <p>Five neon marks on the globe, left to right. No bar.</p>
+    <p>Seven soft glass marks along the top edge, left to right: Stargazer, Ui, Information, Location, Equipment, Scintillate, Capture. No bar.</p>
     ${top}
     <h2>Under the top row</h2>
     <p>
@@ -357,6 +369,7 @@ export function createHud(
   onReleaseGalaxy: () => void,
   onOpacity: (id: LayerId, value: number) => void,
   onSgrScale: (t: number) => void,
+  onScintillate: (on: boolean) => void = () => undefined,
 ) {
   root.innerHTML = `
     <div class="chrome">
@@ -375,6 +388,9 @@ export function createHud(
         </button>
         <button type="button" class="tool net-btn on" id="net-toggle" aria-pressed="true" aria-expanded="false" aria-controls="tray" title="Equipment — Starlink network layers">
           ${SAT_ICON}<span class="sr">Equipment</span>
+        </button>
+        <button type="button" class="tool scint-btn" id="scint-toggle" aria-pressed="false" title="Scintillate — stars and satellites twinkle">
+          ${SCINT_ICON}<span class="sr">Scintillate</span>
         </button>
         <button type="button" class="tool capture-btn" id="capture-toggle" title="Capture — save to Photos">
           ${CAPTURE_ICON}<span class="sr">Capture</span>
@@ -398,7 +414,8 @@ export function createHud(
           </p>
           <p>
             The star shell is NASA Goddard SVS Deep Star Maps 2020
-            (<a href="https://svs.gsfc.nasa.gov/4851/" target="_blank" rel="noreferrer">SVS 4851</a>):
+            (<a href="https://svs.gsfc.nasa.gov/4851/" target="_blank" rel="noreferrer">SVS 4851</a>),
+            shown at 8K (8192 × 4096) on devices that can hold it:
             Hipparcos-2, Tycho-2, and ESA Gaia DR2 in celestial coordinates, with help from
             the Yale Bright Star Catalog, UCAC3, and XHIP. It is locked to Earth
             and turns with sidereal time.
@@ -436,8 +453,11 @@ export function createHud(
           <h2>Gold lines</h2>
           <p>
             Starlink does not publish live per-user traffic. The laser mesh is an
-            in-plane necklace inside each operational shell, hidden where Earth blocks the
-            line of sight. Shells do not cross-link. Raising and deorbit birds are not linked.
+            in-plane necklace inside each operational shell, plus fainter cross-plane links
+            from each bird to its nearest neighbor in the next plane of the same shell, hidden
+            where Earth blocks the line of sight. The light pulses running along the links are
+            a style, not packets. Shells do not cross-link, and the modeled dish path still
+            routes in-plane only. Raising and deorbit birds are not linked.
             Mesh brightness can cover the 53°, 43°, and VLEO shells. The VLEO tile is the
             ~330–370 km band (V3 and Direct-to-Cell). Each live gateway locks to one satellite
             (and each satellite to one gateway) above about 25° elevation. This is not SpaceX routing.
@@ -1098,6 +1118,45 @@ export function createHud(
     }
     closeAbout();
   });
+
+  {
+    const SCINT_STORE = "meshweave.scintillate.v1";
+    const btn = root.querySelector<HTMLElement>("#scint-toggle");
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    let on = false;
+    try {
+      on = localStorage.getItem(SCINT_STORE) === "1";
+    } catch {
+      /* private mode */
+    }
+    const paint = () => {
+      btn?.classList.toggle("on", on);
+      btn?.setAttribute("aria-pressed", String(on));
+      const still = reduce?.matches ?? false;
+      btn?.setAttribute(
+        "title",
+        still
+          ? "Scintillate — paused while Reduce Motion is on"
+          : on
+            ? "Scintillate on — tap to calm the sky"
+            : "Scintillate — stars and satellites twinkle",
+      );
+      btn?.classList.toggle("still", still);
+    };
+    btn?.addEventListener("click", () => {
+      on = !on;
+      try {
+        localStorage.setItem(SCINT_STORE, on ? "1" : "0");
+      } catch {
+        /* private mode */
+      }
+      paint();
+      onScintillate(on);
+    });
+    reduce?.addEventListener?.("change", paint);
+    paint();
+    onScintillate(on);
+  }
 
   root.querySelector("#capture-toggle")?.addEventListener("click", () => {
     closeAbout();

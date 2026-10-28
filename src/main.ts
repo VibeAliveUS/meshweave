@@ -60,12 +60,71 @@ const hud = createHud(
     globe.setLayerOpacity(id, value);
   },
   (t) => globe.setSgrScale(t),
+  (on) => globe.setScintillate(on ? 1 : 0),
 );
+
+{
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  globe.setReducedMotion(reduce?.matches ?? false);
+  reduce?.addEventListener?.("change", () => globe.setReducedMotion(reduce.matches));
+}
 
 if (nativeHandler()) {
   /* In the app "/" would just reload the globe; the Stargazer mark goes to vibealive.us instead. */
   const home = hudRoot.querySelector<HTMLAnchorElement>("a.home-star");
   if (home) home.href = "https://vibealive.us/";
+}
+
+if (location.search.includes("mwprobe")) {
+  const w = window as unknown as { __mwProbe: (ms: number) => unknown; __mwCam: () => number };
+  w.__mwProbe = (ms: number) => globe.skyProbe(new Date(ms));
+  w.__mwCam = () => globe.camera.position.length();
+}
+
+/* ---- Zoom: native pinch/scroll bridge, Safari trackpad gestures, wheel. Touch pinch stays with OrbitControls. */
+(window as unknown as { __meshweaveZoom: (f: number, x?: number, y?: number) => void }).__meshweaveZoom = (
+  f: number,
+  x?: number,
+  y?: number,
+) => {
+  /* Over a panel (notes, sheets, the stack) scroll belongs to the panel, not the globe. */
+  if (x != null && y != null && document.elementFromPoint(x, y) !== canvas) return;
+  globe.zoomBy(f);
+};
+const touchIds = new Set<number>();
+canvas.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "touch") touchIds.add(e.pointerId);
+});
+for (const type of ["pointerup", "pointercancel"] as const) {
+  window.addEventListener(type, (e) => touchIds.delete(e.pointerId));
+}
+if (nativeHandler()) {
+  /* The app turns trackpad/mouse scroll and pinch into __meshweaveZoom; ignore any DOM wheel so it can't double up. */
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    },
+    { capture: true, passive: false },
+  );
+} else {
+  /* Safari on a Mac sends trackpad pinch as gesture events, not wheel. */
+  let lastScale = 1;
+  const gs = (e: Event) => {
+    e.preventDefault();
+    lastScale = (e as unknown as { scale: number }).scale || 1;
+  };
+  const gc = (e: Event) => {
+    e.preventDefault();
+    if (touchIds.size >= 2) return;
+    const scale = (e as unknown as { scale: number }).scale || 1;
+    globe.zoomBy(lastScale / scale);
+    lastScale = scale;
+  };
+  canvas.addEventListener("gesturestart", gs as EventListener, { passive: false });
+  canvas.addEventListener("gesturechange", gc as EventListener, { passive: false });
+  canvas.addEventListener("gestureend", ((e: Event) => e.preventDefault()) as EventListener, { passive: false });
 }
 
 function nativeMessage(payload: Record<string, unknown>): void {
@@ -176,11 +235,13 @@ function applyNow(): void {
     globe.setGalaxyLayer(visible.galaxy);
     globe.setCoastLayer(visible.coast);
     globe.setEarthLayer(visible.earth);
-    const isl = visible.isl ? buildIsl(xyz, sats, now, skyOn()) : { xyz: new Float32Array(0), kind: new Uint8Array(0) };
+    const isl = visible.isl
+      ? buildIsl(xyz, sats, now, skyOn())
+      : { xyz: new Float32Array(0), kind: new Uint8Array(0), cross: new Uint8Array(0) };
     const feeder = visible.feeder
       ? buildFeeders(xyz, sats, gateways, skyOn(), visible.gateway)
       : new Float32Array(0);
-    globe.setLines(isl.xyz, feeder, visible.isl, visible.feeder, isl.kind);
+    globe.setLines(isl.xyz, feeder, visible.isl, visible.feeder, isl.kind, isl.cross);
     hud.setCounts({
       leo53: sats.filter((s) => s.kind === "leo53").length,
       leo43: sats.filter((s) => s.kind === "leo43").length,
