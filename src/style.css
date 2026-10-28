@@ -1591,5 +1591,8 @@ a.home-star {
 .b-launch { background: #ff9a5c; }
 .b-intl { background: #b59cff; }
 .b-transfer { background: #ffd36a; }
+.b-ghz12 { background: #5fe0a8; }
+.b-midband { background: #ff7fb8; }
+.b-debris { background: #c9c3a8; }
 .b-unknown { background: rgba(255, 255, 255, 0.28); }
 .fcc-updated { font-size: 0.78em; opacity: 0.5; margin-top: 4px; }

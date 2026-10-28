@@ -245,7 +245,7 @@
    {
     "id": "d2c",
     "label": "Satellite-to-phone (Direct to Cell / SCS)",
-    "count": 104,
+    "count": 103,
     "topDockets": [
      {
       "docket": "GN 23-135",
@@ -317,18 +317,18 @@
    {
     "id": "intl",
     "label": "International coordination",
-    "count": 15,
+    "count": 14,
     "topDockets": [
      {
       "docket": "IB 16-185",
       "count": 6
      },
      {
-      "docket": "GN 26-48",
-      "count": 5
+      "docket": "OIA 24-30",
+      "count": 4
      },
      {
-      "docket": "OIA 24-30",
+      "docket": "GN 26-48",
       "count": 4
      }
     ],
@@ -387,29 +387,60 @@
     ]
    },
    {
-    "id": "unknown",
-    "label": "Unknown",
-    "count": 383,
+    "id": "ghz12",
+    "label": "12 GHz band",
+    "count": 41,
     "topDockets": [
      {
+      "docket": "RM-11768",
+      "count": 24
+     },
+     {
       "docket": "WT 20-443",
-      "count": 55
+      "count": 17
      },
      {
-      "docket": "GN 17-183",
-      "count": 34
-     },
-     {
-      "docket": "IB 18-313",
-      "count": 31
+      "docket": "WC 09-197",
+      "count": 2
      }
     ],
     "newest": [
      {
-      "date": "2026-10-13",
-      "summary": "Comment · SpaceX E-Rate Comments",
-      "url": "https://www.fcc.gov/ecfs/document/26110081410/1"
+      "date": "2024-09-27",
+      "summary": "Notice of ex parte · SpaceX Ex Parte Lower 12 GHz (Commissioner Carr)",
+      "url": "https://www.fcc.gov/ecfs/document/10927103847963/1"
      },
+     {
+      "date": "2024-09-03",
+      "summary": "Letter · SpaceX 12.2-12.7 GHz Fixed Service Interference Study (Sept. 3, 2024)",
+      "url": "https://www.fcc.gov/ecfs/document/10904267700031/1"
+     },
+     {
+      "date": "2024-02-06",
+      "summary": "Letter · Ex Parte Further Response to RKF re 12 GHz (02.05.2024)",
+      "url": "https://www.fcc.gov/ecfs/document/10206052350338/1"
+     }
+    ]
+   },
+   {
+    "id": "midband",
+    "label": "Mid-band spectrum",
+    "count": 24,
+    "topDockets": [
+     {
+      "docket": "GN 22-352",
+      "count": 13
+     },
+     {
+      "docket": "GN 25-59",
+      "count": 9
+     },
+     {
+      "docket": "GN 14-177",
+      "count": 8
+     }
+    ],
+    "newest": [
      {
       "date": "2026-09-25",
       "summary": "Letter · SpaceX - Iridium Sept. 25 Letter",
@@ -419,16 +450,96 @@
       "date": "2026-09-25",
       "summary": "Letter · SpaceX Spectrum Abundance RIA Ex Parte",
       "url": "https://www.fcc.gov/ecfs/document/26110078311/1"
+     },
+     {
+      "date": "2026-09-23",
+      "summary": "Notice of ex parte · SpaceX - Spectrum Abundance Ex Parte 20260923",
+      "url": "https://www.fcc.gov/ecfs/document/26110077976/1"
+     }
+    ]
+   },
+   {
+    "id": "debris",
+    "label": "Orbital debris",
+    "count": 33,
+    "topDockets": [
+     {
+      "docket": "IB 18-313",
+      "count": 31
+     },
+     {
+      "docket": "IB 02-54",
+      "count": 4
+     },
+     {
+      "docket": "ET 19-226",
+      "count": 2
+     }
+    ],
+    "newest": [
+     {
+      "date": "2024-07-14",
+      "summary": "Reply to comments · SpaceX Reply Comments Orbital Debris Refresh (7-12-2024) (FINAL)",
+      "url": "https://www.fcc.gov/ecfs/document/10713184198801/1"
+     },
+     {
+      "date": "2024-06-27",
+      "summary": "Comment · SpaceX_Comments_Orbital Debris (06-27-2024) (FINAL)",
+      "url": "https://www.fcc.gov/ecfs/document/10628238816574/1"
+     },
+     {
+      "date": "2024-06-14",
+      "summary": "Notice of ex parte · SpaceX Ex Parte Accidental Explosions (6.14.2024)",
+      "url": "https://www.fcc.gov/ecfs/document/10614155103289/1"
+     }
+    ]
+   },
+   {
+    "id": "unknown",
+    "label": "Unknown",
+    "count": 287,
+    "topDockets": [
+     {
+      "docket": "WT 20-443",
+      "count": 38
+     },
+     {
+      "docket": "GN 17-183",
+      "count": 33
+     },
+     {
+      "docket": "IB 21-456",
+      "count": 29
+     }
+    ],
+    "newest": [
+     {
+      "date": "2026-10-13",
+      "summary": "Comment · SpaceX E-Rate Comments",
+      "url": "https://www.fcc.gov/ecfs/document/26110081410/1"
+     },
+     {
+      "date": "2026-09-17",
+      "summary": "Notice of ex parte · SpaceX Reference Link ex parte",
+      "url": "https://www.fcc.gov/ecfs/document/26110076953/1"
+     },
+     {
+      "date": "2026-09-09",
+      "summary": "Letter · SpaceX UMFUS Letter",
+      "url": "https://www.fcc.gov/ecfs/document/26110076139/1"
      }
     ]
    }
   ],
   "unknown": {
-   "none": 379,
-   "conflict": 4,
+   "none": 241,
+   "conflict": 46,
    "pairs": {
+    "intl+midband": 1,
     "d2c+intl+transfer": 1,
     "d2c+transfer": 2,
+    "d2c+midband": 1,
+    "ghz12+midband": 40,
     "d2c+intl": 1
    }
   },
@@ -472,6 +583,30 @@
    {
     "bucket": "transfer",
     "why": "file number prefix: ITC-T/C, ITC-ASG, SES-T/C, SES-ASG, SAT-T/C, SAT-ASG"
+   },
+   {
+    "bucket": "ghz12",
+    "why": "keyword: 12.2-12.7 GHz / 12 GHz / MVDDS"
+   },
+   {
+    "bucket": "ghz12",
+    "why": "docket: WT 20-443 (12.2-12.7 GHz flexible use) and RM-11768 (MVDDS two-way in 12.2-12.7 GHz)"
+   },
+   {
+    "bucket": "midband",
+    "why": "keyword: mid-band / 3.7 GHz / 3.98-4.2 GHz / C-band / 12.7-13.25 GHz"
+   },
+   {
+    "bucket": "midband",
+    "why": "docket: GN 17-183 (mid-band spectrum exploration NOI)"
+   },
+   {
+    "bucket": "debris",
+    "why": "keyword: orbital debris / space safety / collision / conjunction / space sustainability"
+   },
+   {
+    "bucket": "debris",
+    "why": "docket: IB 18-313 and IB 02-54 (orbital debris mitigation)"
    }
   ],
   "unknownRule": "Unknown = no rule matched, or rules from two or more different buckets matched (conflict). Conflicts are never resolved by priority."
@@ -501,14 +636,12 @@
   {
    "id": "26110078312",
    "date": "2026-09-25",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "26110078311",
    "date": "2026-09-25",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "26110078211",
@@ -518,14 +651,12 @@
   {
    "id": "26110077976",
    "date": "2026-09-23",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "26110077593",
    "date": "2026-09-21",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "26110076953",
@@ -635,7 +766,8 @@
   {
    "id": "26110023006",
    "date": "2026-07-16",
-   "bucket": "intl"
+   "bucket": "unknown",
+   "reason": "conflict"
   },
   {
    "id": "26110021568",
@@ -663,8 +795,7 @@
   {
    "id": "26109835128",
    "date": "2026-06-18",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "10611077375088",
@@ -725,8 +856,7 @@
   {
    "id": "10501850610948",
    "date": "2026-05-01",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "10428302598695",
@@ -752,14 +882,12 @@
   {
    "id": "10408143108297",
    "date": "2026-04-08",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "1040227791185",
    "date": "2026-04-02",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "10402818220559",
@@ -769,8 +897,7 @@
   {
    "id": "103270734821413",
    "date": "2026-03-27",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "10323076903885",
@@ -844,8 +971,7 @@
   {
    "id": "10219250486706",
    "date": "2026-02-18",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "10214025639783",
@@ -910,8 +1036,7 @@
   {
    "id": "10121052152521",
    "date": "2026-01-20",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "10116255454544",
@@ -970,8 +1095,7 @@
   {
    "id": "1114332926470",
    "date": "2025-11-13",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "1110104258832",
@@ -1039,8 +1163,7 @@
   {
    "id": "1082610415516",
    "date": "2025-08-26",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "10820764121485",
@@ -1092,8 +1215,7 @@
   {
    "id": "107290555708199",
    "date": "2025-07-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "10728282170341",
@@ -1127,7 +1249,8 @@
   {
    "id": "10701975827708",
    "date": "2025-07-01",
-   "bucket": "d2c"
+   "bucket": "unknown",
+   "reason": "conflict"
   },
   {
    "id": "1070102931796",
@@ -1164,8 +1287,7 @@
   {
    "id": "10530595115437",
    "date": "2025-05-29",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "1052841943789",
@@ -1187,7 +1309,7 @@
    "id": "105162858026582",
    "date": "2025-05-16",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "1051418495002",
@@ -1204,7 +1326,7 @@
    "id": "10513821611642",
    "date": "2025-05-12",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "1051234790904",
@@ -1225,8 +1347,7 @@
   {
    "id": "10430275583050",
    "date": "2025-04-29",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "10429169905282",
@@ -1306,8 +1427,7 @@
   {
    "id": "102212217521710",
    "date": "2025-02-21",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "1021875349689",
@@ -1322,8 +1442,7 @@
   {
    "id": "101300625019316",
    "date": "2025-01-30",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "10123934904068",
@@ -1432,13 +1551,13 @@
    "id": "100467199550",
    "date": "2024-10-04",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "1004044132384",
    "date": "2024-10-04",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "1003907910762",
@@ -1464,8 +1583,7 @@
   {
    "id": "10927103847963",
    "date": "2024-09-27",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "1092754358530",
@@ -1475,14 +1593,13 @@
   {
    "id": "10925083422191",
    "date": "2024-09-25",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "10925215061014",
    "date": "2024-09-25",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10920218526981",
@@ -1494,7 +1611,7 @@
    "id": "10919229903520",
    "date": "2024-09-18",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "1091870146061",
@@ -1509,8 +1626,7 @@
   {
    "id": "10904267700031",
    "date": "2024-09-03",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "1083138119054",
@@ -1570,8 +1686,7 @@
   {
    "id": "108062414306482",
    "date": "2024-08-05",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "1080126463832",
@@ -1605,8 +1720,7 @@
   {
    "id": "10713184198801",
    "date": "2024-07-14",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "1070996293486",
@@ -1626,8 +1740,7 @@
   {
    "id": "10628238816574",
    "date": "2024-06-27",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "106260098726076",
@@ -1653,8 +1766,7 @@
   {
    "id": "10614155103289",
    "date": "2024-06-14",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "10607127696881",
@@ -1698,8 +1810,7 @@
   {
    "id": "10523697220317",
    "date": "2024-05-23",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "1052347859578",
@@ -1886,8 +1997,7 @@
   {
    "id": "10206052350338",
    "date": "2024-02-06",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10205044720051",
@@ -1919,8 +2029,7 @@
   {
    "id": "101181657816206",
    "date": "2024-01-18",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "10118497228943",
@@ -2023,8 +2132,7 @@
   {
    "id": "1102424118751",
    "date": "2023-11-01",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10242169217743",
@@ -2034,8 +2142,7 @@
   {
    "id": "101741483007",
    "date": "2023-10-17",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10131259912673",
@@ -2062,8 +2169,7 @@
   {
    "id": "109282554827449",
    "date": "2023-09-27",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "10920027472488",
@@ -2097,14 +2203,12 @@
   {
    "id": "109082731407974",
    "date": "2023-09-08",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "1090805139384",
    "date": "2023-09-08",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10905870516177",
@@ -2125,14 +2229,12 @@
   {
    "id": "10809152238567",
    "date": "2023-08-09",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "10809310451239",
    "date": "2023-08-09",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10807029201217",
@@ -2153,14 +2255,12 @@
   {
    "id": "10629403013960",
    "date": "2023-06-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "10628004310624",
    "date": "2023-06-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "106202685824663",
@@ -2218,7 +2318,7 @@
    "id": "10508997720950",
    "date": "2023-05-08",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "1042135349870",
@@ -2240,8 +2340,7 @@
   {
    "id": "10321237267052",
    "date": "2023-03-21",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10321276685758",
@@ -2303,14 +2402,13 @@
   {
    "id": "10117650910086",
    "date": "2023-01-17",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "10111235085876",
    "date": "2023-01-10",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "122879731252",
@@ -2333,8 +2431,7 @@
   {
    "id": "1212107595245",
    "date": "2022-12-12",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "112891623092",
@@ -2345,8 +2442,7 @@
   {
    "id": "11230351722769",
    "date": "2022-11-23",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "11222079017660",
@@ -2363,8 +2459,7 @@
   {
    "id": "11170412807335",
    "date": "2022-11-17",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "1108007906176",
@@ -2388,7 +2483,7 @@
    "id": "101734175376",
    "date": "2022-10-17",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "100626198496",
@@ -2400,7 +2495,7 @@
    "id": "1004870003468",
    "date": "2022-10-04",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "1093077393617",
@@ -2417,32 +2512,28 @@
   {
    "id": "109233023027307",
    "date": "2022-09-23",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "1092385441437",
    "date": "2022-09-23",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "109172713119853",
    "date": "2022-09-18",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10916955428585",
    "date": "2022-09-16",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "1091521625586",
    "date": "2022-09-15",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "109071270500320",
@@ -2453,8 +2544,7 @@
   {
    "id": "10901303522396",
    "date": "2022-09-01",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "108231708405448",
@@ -2472,7 +2562,7 @@
    "id": "107262809226194",
    "date": "2022-07-26",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "1072573267147",
@@ -2483,26 +2573,24 @@
   {
    "id": "107251368700932",
    "date": "2022-07-25",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "107221353607244",
    "date": "2022-07-22",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "1071599889404",
    "date": "2022-07-15",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "1071070481552",
    "date": "2022-07-11",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10707022216148",
@@ -2513,19 +2601,19 @@
    "id": "10623391529667",
    "date": "2022-06-23",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "106211895209357",
    "date": "2022-06-21",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "106152204509675",
    "date": "2022-06-15",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "1061039009865",
@@ -2536,19 +2624,19 @@
    "id": "106081222103252",
    "date": "2022-06-08",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10603366114055",
    "date": "2022-06-03",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10601201120306",
    "date": "2022-06-01",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "1060106925372",
@@ -2560,13 +2648,13 @@
    "id": "1052573667506",
    "date": "2022-05-25",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10525741522135",
    "date": "2022-05-25",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10524126425814",
@@ -2578,19 +2666,19 @@
    "id": "10523296317102",
    "date": "2022-05-23",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "105190113624771",
    "date": "2022-05-19",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10512149926298",
    "date": "2022-05-12",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10426167427010",
@@ -2608,7 +2696,7 @@
    "id": "104113105921265",
    "date": "2022-04-11",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10325455206505",
@@ -2620,13 +2708,13 @@
    "id": "10318219011384",
    "date": "2022-03-18",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "103121053830548",
    "date": "2022-03-11",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10310353407607",
@@ -2638,7 +2726,7 @@
    "id": "10301149453957",
    "date": "2022-03-01",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10131084826212",
@@ -2668,7 +2756,7 @@
    "id": "11292774525804",
    "date": "2021-11-29",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "11081837010748",
@@ -2680,13 +2768,13 @@
    "id": "1029032116928",
    "date": "2021-10-29",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "101316391741",
    "date": "2021-10-13",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "1012450926354",
@@ -2704,7 +2792,7 @@
    "id": "10927284447550",
    "date": "2021-09-27",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10922254860403",
@@ -2720,8 +2808,7 @@
   {
    "id": "10826842419313",
    "date": "2021-08-26",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "108112939629040",
@@ -2731,20 +2818,18 @@
   {
    "id": "1081071029897",
    "date": "2021-08-10",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "108023048910723",
    "date": "2021-08-02",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "1072767907288",
    "date": "2021-07-26",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "107192647322112",
@@ -2756,13 +2841,12 @@
    "id": "10707836107181",
    "date": "2021-07-07",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "107062660823538",
    "date": "2021-07-06",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10628472429754",
@@ -2804,7 +2888,7 @@
    "id": "10525088110692",
    "date": "2021-05-24",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10517190917114",
@@ -2816,7 +2900,7 @@
    "id": "10507278990437",
    "date": "2021-05-07",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10506925320098",
@@ -2827,20 +2911,17 @@
   {
    "id": "1043089569503",
    "date": "2021-04-30",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10430175612989",
    "date": "2021-04-30",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "1042873018240",
    "date": "2021-04-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10422166460735",
@@ -2858,31 +2939,27 @@
    "id": "103221108207347",
    "date": "2021-03-22",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "1031843905881",
    "date": "2021-03-18",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10309199258550",
    "date": "2021-03-09",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "103080679307537",
    "date": "2021-03-08",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "1030216160023",
    "date": "2021-03-02",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "10302161367031",
@@ -2893,8 +2970,7 @@
   {
    "id": "10225021913878",
    "date": "2021-02-25",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "101220897228398",
@@ -2905,32 +2981,27 @@
   {
    "id": "10106261557127",
    "date": "2021-01-06",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10105625211008",
    "date": "2021-01-05",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "122934156563",
    "date": "2020-12-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "12290750328934",
    "date": "2020-12-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "122123153034",
    "date": "2020-12-21",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "1210142339859",
@@ -2947,20 +3018,17 @@
   {
    "id": "1204311607587",
    "date": "2020-12-04",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "1203463811235",
    "date": "2020-12-03",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "1116881719291",
    "date": "2020-11-16",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "11120432103770",
@@ -2971,74 +3039,62 @@
   {
    "id": "1109148253085",
    "date": "2020-11-09",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "11062433513503",
    "date": "2020-11-06",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "1105361121181",
    "date": "2020-11-05",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "1027192165649",
    "date": "2020-10-27",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "102390599138",
    "date": "2020-10-23",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "102017841784",
    "date": "2020-10-20",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10201928610093",
    "date": "2020-10-20",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "101548191460",
    "date": "2020-10-15",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "100931208348",
    "date": "2020-10-09",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "109241215406005",
    "date": "2020-09-24",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "10923244253892",
    "date": "2020-09-23",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "109180026507221",
    "date": "2020-09-18",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10904057738143",
@@ -3049,8 +3105,7 @@
   {
    "id": "109041365616217",
    "date": "2020-09-04",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10902541128678",
@@ -3073,8 +3128,7 @@
   {
    "id": "10806563323730",
    "date": "2020-08-06",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "1080571538794",
@@ -3085,32 +3139,28 @@
   {
    "id": "10731117401624",
    "date": "2020-07-31",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10722065772449",
    "date": "2020-07-22",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "1071012325251",
    "date": "2020-07-10",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10710106168381",
    "date": "2020-07-10",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10708138947520",
    "date": "2020-07-08",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "10706003157598",
@@ -3126,8 +3176,7 @@
   {
    "id": "1060479869727",
    "date": "2020-06-04",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "106021658914551",
@@ -3168,8 +3217,7 @@
   {
    "id": "1051359686223",
    "date": "2020-05-13",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "midband"
   },
   {
    "id": "10430247220467",
@@ -3240,8 +3288,7 @@
   {
    "id": "12042779217348",
    "date": "2019-12-04",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "1023053056183",
@@ -3264,8 +3311,7 @@
   {
    "id": "1080171710082",
    "date": "2019-08-01",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "10607264996547",
@@ -3276,26 +3322,22 @@
   {
    "id": "10506180178936",
    "date": "2019-05-06",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "104050365604744",
    "date": "2019-04-05",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "1109934429003",
    "date": "2018-11-09",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "11082210130118",
    "date": "2018-11-08",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "101831942940",
@@ -3348,7 +3390,7 @@
    "id": "10228635924692",
    "date": "2018-02-28",
    "bucket": "unknown",
-   "reason": "none"
+   "reason": "conflict"
   },
   {
    "id": "10220039340858",
@@ -3535,8 +3577,7 @@
   {
    "id": "60001990644",
    "date": "2016-06-08",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "ghz12"
   },
   {
    "id": "60001394450",
@@ -3586,14 +3627,12 @@
   {
    "id": "6017112100",
    "date": "2012-09-19",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   },
   {
    "id": "6017112527",
    "date": "2012-09-19",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "debris"
   }
  ]
 }
