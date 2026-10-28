@@ -38,7 +38,12 @@ npm run umbrella:intake -- --list
 npm run test:umbrella
 ```
 
-App: **Info → Umbrella data intake** (collapsed by default). Paste text or a link, add a file, then Extract.
+App (Mo's own builds only): **Info → Umbrella data intake** (collapsed by default). The panel is compiled
+out of the public web build (`npm run build`, vibealive.us) and the Release / TestFlight iOS bundle
+(`MeshWeave/Web`), so the App Store app does not read as a finance app. It is in `npm run dev`,
+`npm run build:private`, and Debug Simulator builds, which serve `build/web-private` from the checkout
+(`npm run ios:web` writes both bundles, then `npm run check:release` greps the Release outputs for intake code).
+Debug builds on a physical device use the public bundle. Paste text or a link, add a file, then Extract.
 Most news sites will not let the app fetch them directly; paste the link on the first line and the article
 text below it. The panel keeps its own queue on the device; **Export queue** saves (and copies) it as JSON for
 `--import`.

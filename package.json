@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:private": "tsc --noEmit && MESHWEAVE_PRIVATE=1 vite build --outDir build/web-private --emptyOutDir",
     "preview": "vite preview",
     "fetch-data": "node scripts/fetch-data.mjs",
     "ios:web": "node scripts/sync-ios-web.mjs",
@@ -14,7 +15,8 @@
     "test:fcc": "node --test scripts/fcc-classify.test.mjs scripts/fcc-concordance.test.mjs scripts/fcc-concordance-view.test.ts",
     "umbrella:intake": "node scripts/umbrella-intake.mjs",
     "umbrella:counties": "node scripts/county-lookup.mjs",
-    "test:umbrella": "node --test scripts/umbrella-intake.test.ts"
+    "test:umbrella": "node --test scripts/umbrella-intake.test.ts",
+    "check:release": "node scripts/check-intake-stripped.mjs"
   },
   "dependencies": {
     "satellite.js": "^6.0.1",

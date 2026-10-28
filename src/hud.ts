@@ -534,10 +534,10 @@ export function createHud(
           </p>
           <h2>Starlink at the FCC</h2>
           <div id="fcc-box" class="fcc-box">Loading FCC filings…</div>
-          <details class="intake">
+          ${__PRIVATE_INTAKE__ ? `<details class="intake">
             <summary>Umbrella data intake</summary>
             <div id="umbrella-intake-box" class="intake-box"></div>
-          </details>
+          </details>` : ""}
           <h2>Error</h2>
           <p>
             SGP4 is an approximation. Maneuvers, drag, and stale elements show up as
