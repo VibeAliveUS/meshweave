@@ -157,10 +157,32 @@ final class WebSchemeHandler: NSObject, WKURLSchemeHandler {
         task.didFailWithError(error)
     }
 
+    #if DEBUG && targetEnvironment(simulator)
+    /// Mo's own Debug builds on the Simulator serve the private web bundle (with the umbrella data
+    /// intake panel) straight from the checkout: `npm run ios:web` writes it to build/web-private.
+    /// It is never copied into the app, and Release / TestFlight builds do not compile this at all.
+    private static let privateWebRoot: URL? = {
+        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let dir = repo.appendingPathComponent("build/web-private")
+        guard FileManager.default.fileExists(atPath: dir.appendingPathComponent("index.html").path) else {
+            NSLog("MeshWeave web: build/web-private missing, serving the public bundle")
+            return nil
+        }
+        NSLog("MeshWeave web: serving private bundle %@", dir.path)
+        return dir
+    }()
+    #endif
+
     private func locate(_ path: String) -> URL? {
         let relative = path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         guard !relative.isEmpty, !relative.contains("..") else { return nil }
         let name = URL(fileURLWithPath: relative).lastPathComponent
+        #if DEBUG && targetEnvironment(simulator)
+        if let dev = Self.privateWebRoot {
+            let file = dev.appendingPathComponent(relative)
+            if FileManager.default.fileExists(atPath: file.path) { return file }
+        }
+        #endif
         let root = Bundle.main.resourceURL
         let candidates = [
             root?.appendingPathComponent("Web").appendingPathComponent(relative),

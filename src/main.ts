@@ -6,7 +6,6 @@ import { Globe, type HoloLock } from "./globe";
 import { createHud } from "./hud";
 import { buildFeeders, islFromPairs, moveIslEnds, type IslLines } from "./links";
 import { fillFccSection } from "./fcc";
-import { fillUmbrellaIntake } from "./umbrella-ui";
 import { CLASS_CODE, capacityLine, FCC_SHELLS, inferClass } from "./capacity";
 import { azElToScenePoint, dishOrigin, lookSceneDir, rankLookSats } from "./look";
 import { bestSatOver, routeUsers, type UserPin } from "./path";
@@ -761,7 +760,8 @@ document.addEventListener("visibilitychange", () => {
 raf = requestAnimationFrame(frame);
 void boot();
 void fillFccSection(hudRoot);
-void fillUmbrellaIntake(hudRoot);
+/* Mo's private builds only: compiled out of the public web and Release iOS bundles (vite.config.ts). */
+if (__PRIVATE_INTAKE__) void import("./umbrella-ui").then((m) => m.fillUmbrellaIntake(hudRoot));
 
 setInterval(() => {
   if (sats.length) worker.postMessage({ type: "tick", t: Date.now() });

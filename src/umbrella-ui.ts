@@ -4,6 +4,7 @@
  * (localStorage) until exported; the node script (scripts/umbrella-intake.mjs --import) merges the
  * export into public/data/umbrella-intake.json. Nothing here touches chart data.
  */
+import "./umbrella-ui.css";
 import { publicUrl } from "./public-url";
 import {
   emptyQueue, formatAmount, hostOf, intake, isPaidSource, mergeQueues, PaidSourceError, pdfToText,
