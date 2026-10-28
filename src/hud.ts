@@ -12,38 +12,32 @@ import {
   type LayerId,
 } from "./types";
 
+/** One satellite glyph for every shell; a small badge tells the shells apart. */
+const SAT_BODY = `<g stroke-linejoin="round" stroke-linecap="round">
+    <rect x="10.4" y="10.4" width="5.2" height="5.2" rx="1.1" fill="currentColor" fill-opacity="0.35"/>
+    <path d="M10.4 13H8.6M15.6 13h1.8"/>
+    <rect x="1.8" y="8.6" width="6.8" height="8.8" rx="0.7" stroke-width="1.3"/>
+    <rect x="17.4" y="8.6" width="6.8" height="8.8" rx="0.7" stroke-width="1.3"/>
+    <path d="M5.2 8.6v8.8M20.8 8.6v8.8M1.8 13h6.8M17.4 13h6.8" stroke-width="0.8"/>
+  </g>`;
+
+function satGlyph(badge: string): string {
+  return `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6">${SAT_BODY}${badge}</svg>`;
+}
+
+function badgeText(t: string): string {
+  return `<text x="13" y="24.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.2" font-weight="700" font-family="-apple-system, system-ui, sans-serif">${t}</text>`;
+}
+
 const ICONS: Record<LayerId, string> = {
-  leo53: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
-    <rect x="10" y="11" width="6" height="4" rx="0.6"/>
-    <path d="M4 13h6M16 13h6"/>
-    <path d="M6 10.5v5M20 10.5v5"/>
-    <circle cx="13" cy="13" r="1.1" fill="currentColor" stroke="none"/>
-  </svg>`,
-  leo43: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
-    <path d="M13 8.5 16.5 13 13 17.5 9.5 13Z"/>
-    <path d="M4 13h5.5M16.5 13H22"/>
-  </svg>`,
-  vleo: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
-    <path d="M13 6.8 18.2 13 13 19.2 7.8 13Z"/>
-    <path d="M3.2 13h4.6M18.2 13h4.6"/>
-    <circle cx="13" cy="13" r="1.7"/>
-  </svg>`,
-  polar: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
-    <ellipse cx="13" cy="13" rx="8" ry="3.2"/>
-    <path d="M13 5v16"/>
-    <circle cx="13" cy="7.2" r="1.15" fill="currentColor" stroke="none"/>
-    <circle cx="13" cy="18.8" r="1.15" fill="currentColor" stroke="none"/>
-  </svg>`,
-  raising: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
-    <rect x="10.2" y="13" width="5.6" height="3.4" rx="0.5"/>
-    <path d="M5 14.7h5.2M16.8 14.7H21"/>
-    <path d="M13 5.5 10.2 9.5h5.6Z" fill="currentColor" stroke="none"/>
-  </svg>`,
-  deorbit: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
-    <rect x="10.2" y="8.2" width="5.6" height="3.4" rx="0.5"/>
-    <path d="M5 9.9h5.2M16.8 9.9H21"/>
-    <path d="M13 21 10.2 16.6h5.6Z" fill="currentColor" stroke="none"/>
-  </svg>`,
+  leo53: satGlyph(badgeText("53")),
+  leo43: satGlyph(badgeText("43")),
+  vleo: satGlyph(badgeText("V")),
+  newest: satGlyph(`<path d="M13 1.2 14.1 4.3 17.2 5.4 14.1 6.5 13 9.6 11.9 6.5 8.8 5.4 11.9 4.3Z" fill="currentColor" stroke="none"/>${badgeText("NEW")}`),
+  dtc: satGlyph(`<path d="M9.2 4.6a5.4 5.4 0 0 1 7.6 0M10.9 6.4a3 3 0 0 1 4.2 0" stroke-width="1.1"/><rect x="11.3" y="19.6" width="3.4" height="5.6" rx="0.8" stroke-width="1.05"/>`),
+  polar: satGlyph(`<ellipse cx="13" cy="13" rx="4.6" ry="10.4" stroke-width="1.1" stroke-dasharray="1.6 1.4"/>`),
+  raising: satGlyph(`<path d="M13 3 10.4 7h5.2Z" fill="currentColor" stroke="none"/>`),
+  deorbit: satGlyph(`<path d="M13 24.4 10.4 20.4h5.2Z" fill="currentColor" stroke="none"/>`),
   gateway: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
     <path d="M7 18.5h12"/>
     <path d="M13 18.5 8.5 10.5h9Z"/>
@@ -88,14 +82,11 @@ const ICONS: Record<LayerId, string> = {
   </svg>`,
 };
 
-const SAT_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-  <rect x="8.15" y="9.15" width="9.7" height="9.7" rx="1.15"/>
-  <path d="M1.25 6.6 8.15 14 1.25 21.4"/>
-  <path d="M3.15 9.1v9.8"/>
-  <path d="M24.75 6.6 17.85 14 24.75 21.4"/>
-  <path d="M22.85 9.1v9.8"/>
-  <path d="M13 9.15V2.2"/>
-  <circle cx="13" cy="1.85" r="1.35" fill="currentColor" stroke="none"/>
+const SAT_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6">
+  <g transform="translate(0 -2.2)">${SAT_BODY}</g>
+  <circle cx="8.6" cy="21.6" r="1.55" fill="${LAYER_SWATCH.polar}" stroke="none"/>
+  <circle cx="13" cy="21.6" r="1.55" fill="${LAYER_SWATCH.leo53}" stroke="none"/>
+  <circle cx="17.4" cy="21.6" r="1.55" fill="${LAYER_SWATCH.leo43}" stroke="none"/>
 </svg>`;
 
 /** Waypoint pin, Starlink dish, look-plume — fills the top-bar square. */
@@ -181,6 +172,8 @@ function uiGuideHtml(): string {
     leo53: "Most of the working fleet — what a mid-latitude dish usually sees.",
     leo43: "Flatter paths. More time over the tropics and warmer latitudes.",
     vleo: "Much lower birds (~330–370 km), including Direct-to-Cell. Still usable as serving sat and laser hop.",
+    newest: "Strobes the three most recent Starlink launches so a fresh train stands out. Tap one for its launch date.",
+    dtc: "Direct to Cell birds — cell towers in space for ordinary phones. Pink ripples mark them.",
     raising: "New launches still climbing. Visible, but skipped for serving and laser hops.",
     deorbit: "Coming down (below ~315 km). Shown for completeness; skipped by routing.",
     gateway: "Live ground stations. The modeled dish path exits here into fiber.",
@@ -228,7 +221,7 @@ function uiGuideHtml(): string {
     <h2>Equipment stack</h2>
     <p>
       Tap Equipment to hang a 12 mm icon column on the left, no panel.
-      Polar through Orbital path sit in the upper stack.
+      Newest launches sits on top, then Polar through Orbital path, with Direct to Cell under VLEO.
       Earth, Continents, and Galactic center sit in their own three-tile stack at the bottom.
       Active tiles glow in their color. Inactive tiles dim.
     </p>
@@ -369,7 +362,7 @@ export function createHud(
     <div class="chrome">
       <div class="toolbar">
         <a class="tool home-star" href="/" title="The Stargazer" aria-label="The Stargazer — home">
-          <img src="/assets/stargazer-icon.svg" width="26" height="26" alt="" />
+          <img src="icons/stargazer-icon.svg" width="26" height="26" alt="" />
         </a>
         <button type="button" class="tool ui-btn" id="ui-toggle" aria-expanded="false" aria-controls="ui-sheet" title="Ui — gestures and controls">
           <span class="tool-letters" aria-hidden="true">Ui</span><span class="sr">Ui</span>
@@ -448,6 +441,22 @@ export function createHud(
             Mesh brightness can cover the 53°, 43°, and VLEO shells. The VLEO tile is the
             ~330–370 km band (V3 and Direct-to-Cell). Each live gateway locks to one satellite
             (and each satellite to one gateway) above about 25° elevation. This is not SpaceX routing.
+          </p>
+          <h2>New birds and phones</h2>
+          <p>
+            <b>Newest launches</b> strobes every spacecraft from the three most recent
+            Starlink launches in the catalog, picked by international designator. Launch
+            dates come from the
+            <a href="https://celestrak.org/satcat/" target="_blank" rel="noreferrer">CelesTrak SATCAT</a>;
+            a batch too new for SATCAT reads as just launched.
+          </p>
+          <p>
+            <b>Direct to Cell</b> marks the satellites CelesTrak tags “[DTC]”. They carry a
+            phone-band payload and fly in the low ~340–360 km planes. In the U.S. the FCC lets
+            Gen2 Starlink use the PCS G block for this, 1910–1915 MHz up and 1990–1995 MHz down,
+            leased from T-Mobile
+            (<a href="https://docs.fcc.gov/public/attachments/DA-24-1193A1.pdf" target="_blank" rel="noreferrer">FCC DA 24-1193</a>).
+            The ripple is a style, not a live footprint.
           </p>
           <h2>Error</h2>
           <p>

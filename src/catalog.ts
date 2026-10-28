@@ -1,4 +1,4 @@
-import { classifyOmm } from "./classify";
+import { classifyOmm, markNewest } from "./classify";
 import { publicUrl } from "./public-url";
 import type { Catalog, CatalogSource, Gateway, Omm } from "./types";
 
@@ -19,14 +19,26 @@ function asOmmList(raw: unknown): Omm[] {
   return raw.filter((row) => row && typeof row === "object" && "MEAN_MOTION" in row) as Omm[];
 }
 
-function toCatalog(omm: Omm[], source: CatalogSource): Catalog {
-  return { omm, sats: omm.map(classifyOmm), source, fetchedAt: Date.now() };
+let launchDates: Promise<Record<string, string>> | null = null;
+
+/** Launch designator → date, from CelesTrak SATCAT (bundled; refreshed by npm run fetch-data). */
+function loadLaunchDates(): Promise<Record<string, string>> {
+  launchDates ??= fetchJson(publicUrl("data/launch-dates.json"), 8000)
+    .then((raw) => (raw && typeof raw === "object" ? (raw as Record<string, string>) : {}))
+    .catch(() => ({}));
+  return launchDates;
+}
+
+async function toCatalog(omm: Omm[], source: CatalogSource): Promise<Catalog> {
+  const sats = omm.map(classifyOmm);
+  const newest = markNewest(sats, 3, await loadLaunchDates());
+  return { omm, sats, source, fetchedAt: Date.now(), newest };
 }
 
 export async function loadCachedCatalog(): Promise<Catalog> {
   const omm = asOmmList(await fetchJson(publicUrl("data/starlink-omm.json"), 20000));
   if (omm.length < 100) throw new Error(`cached catalog only ${omm.length} records`);
-  return toCatalog(omm, "cache");
+  return await toCatalog(omm, "cache");
 }
 
 export async function loadLiveCatalog(): Promise<Catalog> {
@@ -39,7 +51,7 @@ export async function loadLiveCatalog(): Promise<Catalog> {
     try {
       const omm = asOmmList(await fetchJson(attempt.url, 20000));
       if (omm.length < 100) throw new Error(`only ${omm.length} records`);
-      return toCatalog(omm, attempt.source);
+      return await toCatalog(omm, attempt.source);
     } catch (err) {
       lastError = err;
     }

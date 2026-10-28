@@ -62,6 +62,12 @@ const hud = createHud(
   (t) => globe.setSgrScale(t),
 );
 
+if (nativeHandler()) {
+  /* In the app "/" would just reload the globe; the Stargazer mark goes to vibealive.us instead. */
+  const home = hudRoot.querySelector<HTMLAnchorElement>("a.home-star");
+  if (home) home.href = "https://vibealive.us/";
+}
+
 function nativeMessage(payload: Record<string, unknown>): void {
   nativeHandler()?.postMessage(payload);
 }
@@ -179,6 +185,8 @@ function applyNow(): void {
       leo53: sats.filter((s) => s.kind === "leo53").length,
       leo43: sats.filter((s) => s.kind === "leo43").length,
       vleo: sats.filter((s) => s.kind === "vleo").length,
+      newest: sats.filter((s) => s.newest).length,
+      dtc: sats.filter((s) => s.dtc).length,
       polar: sats.filter((s) => s.kind === "polar").length,
       raising: sats.filter((s) => s.kind === "raising").length,
       deorbit: sats.filter((s) => s.kind === "deorbit").length,
@@ -304,14 +312,20 @@ function stopDish(): void {
   );
 }
 
+/** Lat and lon from one source: dish GPS when it has both, else phone GPS. Never mix them. */
+function fixLatLon(): { lat?: number; lon?: number } {
+  if (lastDish?.lat != null && lastDish?.lon != null) return { lat: lastDish.lat, lon: lastDish.lon };
+  if (phoneGps?.lat != null && phoneGps?.lon != null) return { lat: phoneGps.lat, lon: phoneGps.lon };
+  return {};
+}
+
 async function tickDish(): Promise<void> {
   if (!dishOn) return;
   const sample = await pollDish();
   lastDish = sample;
   const xyz = lerpEcef(Date.now());
   if (!applyDishLook(xyz)) return;
-  const lat = lastDish?.lat ?? phoneGps?.lat;
-  const lon = lastDish?.lon ?? phoneGps?.lon;
+  const { lat, lon } = fixLatLon();
   if (lat == null || lon == null) return;
   users = [
     {
@@ -328,8 +342,7 @@ async function tickDish(): Promise<void> {
 }
 
 function applyDishLook(xyz: Float32Array): boolean {
-  const lat = lastDish?.lat ?? phoneGps?.lat;
-  const lon = lastDish?.lon ?? phoneGps?.lon;
+  const { lat, lon } = fixLatLon();
   if (lat == null || lon == null) {
     hud.setStatus(lastDish?.reachable ? "Dish reachable — waiting on GPS" : "Dish not on LAN — enable location, or join Starlink Wi‑Fi");
     return false;
@@ -379,7 +392,7 @@ function applyDishLook(xyz: Float32Array): boolean {
   showLockedBird(dishLock, xyz, activeMatch?.angleDeg);
 
   const src = lastDish?.reachable
-    ? lastDish.lat != null
+    ? lastDish.lat != null && lastDish.lon != null
       ? "dish GPS"
       : "phone GPS + dish look"
     : "phone GPS";
@@ -419,8 +432,16 @@ function satCard(i: number, xyz: Float32Array | null, extra = ""): string {
     xyz && xyz.length >= i * 3 + 3
       ? ecefKmToScene(xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2])
       : globe.satScenePos(i);
-  const alt = Math.max(0, sceneLengthToKm(Math.hypot(x, y, z)) - 6378.137);
-  return `<div class="inspect-card" data-layer="${sat.kind}"><b>${sat.name}</b><br>NORAD ${sat.norad} · ${sat.objectId}<br>${sat.inc.toFixed(2)}° inc · ${alt.toFixed(0)} km alt · ${sat.kind}${extra}</div>`;
+  const r = Math.hypot(x, y, z);
+  /* (0,0,0) means SGP4 had no position; don't show it as "0 km alt". */
+  const altTxt = r > 1e-6 ? `${Math.max(0, sceneLengthToKm(r) - 6378.137).toFixed(0)} km alt` : "alt —";
+  const tags: string[] = [];
+  if (sat.dtc) tags.push(`<span class="tag tag-dtc">Direct to Cell</span>`);
+  if (sat.newest) tags.push(`<span class="tag tag-new">New · ${sat.launchDate ? `launched ${sat.launchDate}` : "just launched"}</span>`);
+  else if (sat.launchDate) tags.push(`<span class="tag">Launched ${sat.launchDate}</span>`);
+  const tagRow = tags.length ? `<br>${tags.join(" ")}` : "";
+  const layer = sat.newest ? "newest" : sat.dtc ? "dtc" : sat.kind;
+  return `<div class="inspect-card" data-layer="${layer}"><b>${sat.name}</b><br>NORAD ${sat.norad} · ${sat.objectId}<br>${sat.inc.toFixed(2)}° inc · ${altTxt} · ${sat.kind}${tagRow}${extra}</div>`;
 }
 
 function requestTrail(i: number, force = false): void {

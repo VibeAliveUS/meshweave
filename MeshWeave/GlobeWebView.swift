@@ -90,6 +90,43 @@ struct GlobeWebView: UIViewRepresentable {
             log.error("provisional fail \(error.localizedDescription, privacy: .public)")
         }
 
+        /// Credit, source, privacy, and mail links leave the app for Safari or Mail; the globe never navigates away.
+        func webView(
+            _ webView: WKWebView,
+            decidePolicyFor navigationAction: WKNavigationAction,
+            decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void
+        ) {
+            guard let url = navigationAction.request.url, let scheme = url.scheme?.lowercased() else {
+                decisionHandler(.allow)
+                return
+            }
+            if scheme == WebSchemeHandler.scheme {
+                decisionHandler(.allow)
+                return
+            }
+            if ["http", "https", "mailto"].contains(scheme) {
+                if navigationAction.targetFrame?.isMainFrame ?? true {
+                    UIApplication.shared.open(url)
+                    decisionHandler(.cancel)
+                    return
+                }
+            }
+            decisionHandler(.allow)
+        }
+
+        /// target="_blank" links: open outside instead of silently doing nothing.
+        func webView(
+            _ webView: WKWebView,
+            createWebViewWith configuration: WKWebViewConfiguration,
+            for navigationAction: WKNavigationAction,
+            windowFeatures: WKWindowFeatures
+        ) -> WKWebView? {
+            if let url = navigationAction.request.url, ["http", "https", "mailto"].contains(url.scheme?.lowercased() ?? "") {
+                UIApplication.shared.open(url)
+            }
+            return nil
+        }
+
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             log.info("loaded \(webView.url?.absoluteString ?? "", privacy: .public)")
         }

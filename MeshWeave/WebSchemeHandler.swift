@@ -81,21 +81,57 @@ final class WebSchemeHandler: NSObject, WKURLSchemeHandler {
             return
         }
 
+        /* CelesTrak updates every 2 hours and answers 403 to repeat pulls inside that window.
+           Keep the last good catalog on disk: serve it while fresh, and fall back to it on any error. */
+        let cacheFile = Self.cacheURL(for: path)
+        if let cacheFile, let cached = Self.readCache(cacheFile, maxAge: 2 * 3600) {
+            finish(task, data: cached, mime: "application/json", status: 200, cache: "no-store")
+            return
+        }
+
         var request = URLRequest(url: remote, timeoutInterval: 45)
         request.setValue("MeshWeave/1.0 (iOS)", forHTTPHeaderField: "User-Agent")
         URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
+            let status = (response as? HTTPURLResponse)?.statusCode ?? (error == nil ? 200 : 0)
+            let payload = data ?? Data()
+            let good = error == nil && status == 200 && Self.looksLikeCatalog(payload)
+            if good, let cacheFile { try? payload.write(to: cacheFile, options: .atomic) }
+            let stale = good ? nil : cacheFile.flatMap { Self.readCache($0, maxAge: .infinity) }
             DispatchQueue.main.async {
                 guard let self else { return }
-                if let error {
+                if good {
+                    self.finish(task, data: payload, mime: "application/json", status: 200, cache: "public, max-age=60")
+                } else if let stale {
+                    self.finish(task, data: stale, mime: "application/json", status: 200, cache: "no-store")
+                } else if let error {
                     self.fail(task, error)
-                    return
+                } else {
+                    let mime = (response as? HTTPURLResponse).flatMap { $0.value(forHTTPHeaderField: "Content-Type") } ?? "text/plain"
+                    self.finish(task, data: payload, mime: mime, status: status == 200 ? 502 : status, cache: "no-store")
                 }
-                let payload = data ?? Data()
-                let mime = (response as? HTTPURLResponse).flatMap { $0.value(forHTTPHeaderField: "Content-Type") } ?? "application/json"
-                let status = (response as? HTTPURLResponse)?.statusCode ?? 200
-                self.finish(task, data: payload, mime: mime, status: status, cache: status == 200 ? "public, max-age=60" : "no-store")
             }
         }.resume()
+    }
+
+    private static func cacheURL(for path: String) -> URL? {
+        guard let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
+        let name = path.trimmingCharacters(in: CharacterSet(charactersIn: "/")).replacingOccurrences(of: "/", with: "-")
+        return dir.appendingPathComponent("celestrak-\(name).json")
+    }
+
+    private static func readCache(_ url: URL, maxAge: TimeInterval) -> Data? {
+        guard let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let modified = attrs[.modificationDate] as? Date,
+              Date().timeIntervalSince(modified) < maxAge,
+              let data = try? Data(contentsOf: url),
+              looksLikeCatalog(data) else { return nil }
+        return data
+    }
+
+    /// A JSON array of OMM rows, not CelesTrak's plain-text "has not updated" notice.
+    private static func looksLikeCatalog(_ data: Data) -> Bool {
+        guard data.count > 10_000, let first = data.first(where: { $0 != 0x20 && $0 != 0x0A && $0 != 0x0D }) else { return false }
+        return first == UInt8(ascii: "[")
     }
 
     private func finish(_ task: any WKURLSchemeTask, data: Data, mime: String, status: Int, cache: String) {

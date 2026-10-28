@@ -6,9 +6,12 @@ export type LinkKind = "isl" | "feeder";
 
 export type TrackKind = "orbit";
 
+/** Highlights drawn on top of the shells: newest launches and Direct to Cell birds. */
+export type HighlightKind = "newest" | "dtc";
+
 export type OverlayKind = "galaxy" | "coast" | "earth";
 
-export type LayerId = SkyKind | GroundKind | LinkKind | TrackKind | OverlayKind;
+export type LayerId = SkyKind | HighlightKind | GroundKind | LinkKind | TrackKind | OverlayKind;
 
 export type Omm = {
   OBJECT_NAME: string;
@@ -51,6 +54,14 @@ export type SatMeta = {
   epochMs: number;
   plane: number;
   altEpochKm: number;
+  /** Launch designator, e.g. "2026-242" (from OBJECT_ID). */
+  launch: string;
+  /** CelesTrak SATCAT launch date when known (YYYY-MM-DD). */
+  launchDate?: string;
+  /** "[DTC]" in the CelesTrak name: a Starlink Direct to Cell satellite. */
+  dtc: boolean;
+  /** One of the most recent Starlink launches in this catalog. */
+  newest: boolean;
 };
 
 export type CatalogSource = "supgp" | "gp" | "cache";
@@ -60,13 +71,17 @@ export type Catalog = {
   sats: SatMeta[];
   source: CatalogSource;
   fetchedAt: number;
+  /** Launch designators flagged as newest, most recent first. */
+  newest: string[];
 };
 
 export const FLEET_LAYERS: LayerId[] = [
+  "newest",
   "polar",
   "leo53",
   "leo43",
   "vleo",
+  "dtc",
   "raising",
   "deorbit",
   "gateway",
@@ -88,6 +103,8 @@ export const LAYER_LABEL: Record<LayerId, string> = {
   leo53: "53° shell",
   leo43: "43° shell",
   vleo: "VLEO shell",
+  newest: "Newest launches",
+  dtc: "Direct to Cell",
   raising: "Raising",
   deorbit: "Deorbit",
   gateway: "Gateway",
@@ -104,6 +121,8 @@ export const LAYER_HINT: Record<LayerId, string> = {
   leo53: "Operational Starlink in the ~53° shells",
   leo43: "Operational Starlink in the ~43° shells",
   vleo: "Operational Starlink in the ~330–370 km VLEO shells",
+  newest: "Strobes the spacecraft from the three most recent Starlink launches in the catalog",
+  dtc: "Direct to Cell satellites (\"[DTC]\" in the CelesTrak name) with a cell-tower ripple",
   polar: "70° and sun-synchronous planes",
   raising: "Below shell altitude, still climbing",
   deorbit: "Low altitude, likely leaving orbit",
@@ -118,6 +137,22 @@ export const LAYER_HINT: Record<LayerId, string> = {
 };
 
 export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilities: string; detail: string }> = {
+  newest: {
+    name: "Newest launches",
+    type: "Fresh Starlink batches",
+    capabilities:
+      "Strobes every spacecraft from the three most recent Starlink launches in the loaded catalog, so you can watch a new train spread out and climb. Recent batches have gone to 53°, 70°, sun-synchronous, and a new ~30° plane.",
+    detail:
+      "Picked by international designator (year and launch number from OBJECT_ID), newest first. The launch date comes from the CelesTrak SATCAT when it has caught up; batches too new for SATCAT show as just launched. Tap one for its batch and launch date. The strobe sits on top of the shell colors, so a new bird keeps its shell tile too.",
+  },
+  dtc: {
+    name: "Direct to Cell",
+    type: "Cell towers in space",
+    capabilities:
+      "Starlink satellites that carry a phone-band payload as well as broadband. They talk straight to ordinary LTE phones in dead zones (T-Mobile T-Satellite in the U.S.). CelesTrak tags them \"[DTC]\".",
+    detail:
+      "They fly in the low ~340–360 km planes at 53° and 43°. In the U.S. the FCC (DA 24-1193, Nov 2024) lets Gen2 Starlink use the PCS G block for this: 1910–1915 MHz phone to space and 1990–1995 MHz space to phone, leased from T-Mobile. Outside the U.S. it may use sub-bands between 1429 and 2690 MHz with each country's approval. The ripple is a style, not a live coverage footprint.",
+  },
   polar: {
     name: "Polar / SSO",
     type: "High-latitude satellites",
@@ -230,7 +265,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
 };
 
 export const SKY_COLOR: Record<SkyKind, [number, number, number]> = {
-  leo53: [0.90, 0.93, 0.97],
+  leo53: [0.749, 0.89, 1.0],
   leo43: [0.55, 0.82, 0.95],
   vleo: [0.96, 0.64, 0.36],
   polar: [0.58, 0.42, 0.98],
@@ -239,9 +274,11 @@ export const SKY_COLOR: Record<SkyKind, [number, number, number]> = {
 };
 
 export const LAYER_SWATCH: Record<LayerId, string> = {
-  leo53: "#e6eef7",
+  leo53: "#bfe3ff",
   leo43: "#8cd1f2",
   vleo: "#f4a35c",
+  newest: "#fff4c2",
+  dtc: "#ff5edb",
   polar: "#9470fa",
   raising: "#5eebcf",
   deorbit: "#fb7385",
