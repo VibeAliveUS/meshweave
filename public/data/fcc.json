@@ -239,5 +239,3361 @@
   }
  ],
  "method": "Every ECFS filing whose filer name is exactly one of the three SpaceX names, from publicapi.fcc.gov/ecfs/filings, de-duplicated by submission id and dated by receipt in U.S. Eastern time. Orders are a short hand-checked list from docs.fcc.gov.",
- "excludes": "Not counted: satellite and earth-station applications in ICFS/IBFS, ULS licence filings, FCC orders, and filings submitted under other names (law firms, affiliates)."
+ "excludes": "Not counted: satellite and earth-station applications in ICFS/IBFS, ULS licence filings, FCC orders, and filings submitted under other names (law firms, affiliates).",
+ "clusters": {
+  "buckets": [
+   {
+    "id": "d2c",
+    "label": "Satellite-to-phone (Direct to Cell / SCS)",
+    "count": 104,
+    "topDockets": [
+     {
+      "docket": "GN 23-135",
+      "count": 55
+     },
+     {
+      "docket": "GN 23-65",
+      "count": 27
+     },
+     {
+      "docket": "IB 22-271",
+      "count": 19
+     }
+    ],
+    "newest": [
+     {
+      "date": "2026-10-23",
+      "summary": "Notice of ex parte · Ex Parte summary - SCS 2.0 pre-Sunshine",
+      "url": "https://www.fcc.gov/ecfs/document/26110083691/1"
+     },
+     {
+      "date": "2026-09-03",
+      "summary": "Letter · SpaceX Letter re D2D Bands",
+      "url": "https://www.fcc.gov/ecfs/document/26110075446/1"
+     },
+     {
+      "date": "2026-08-10",
+      "summary": "Letter · SpaceX Letter re Buildout and New Bands",
+      "url": "https://www.fcc.gov/ecfs/document/26110070253/1"
+     }
+    ]
+   },
+   {
+    "id": "launch",
+    "label": "Launch spectrum",
+    "count": 31,
+    "topDockets": [
+     {
+      "docket": "ET 13-115",
+      "count": 31
+     },
+     {
+      "docket": "RM-12025",
+      "count": 2
+     },
+     {
+      "docket": "ET 17-215",
+      "count": 1
+     }
+    ],
+    "newest": [
+     {
+      "date": "2026-09-24",
+      "summary": "Reply to comments · SpaceX Reply Comments Launch PN",
+      "url": "https://www.fcc.gov/ecfs/document/26110078211/1"
+     },
+     {
+      "date": "2026-09-14",
+      "summary": "Comment · SpaceX Launch PN Comment",
+      "url": "https://www.fcc.gov/ecfs/document/26110076656/1"
+     },
+     {
+      "date": "2026-05-20",
+      "summary": "Notice of ex parte · SpaceX Ex Parte",
+      "url": "https://www.fcc.gov/ecfs/document/10521023807975/1"
+     }
+    ]
+   },
+   {
+    "id": "intl",
+    "label": "International coordination",
+    "count": 15,
+    "topDockets": [
+     {
+      "docket": "IB 16-185",
+      "count": 6
+     },
+     {
+      "docket": "GN 26-48",
+      "count": 5
+     },
+     {
+      "docket": "OIA 24-30",
+      "count": 4
+     }
+    ],
+    "newest": [
+     {
+      "date": "2026-10-06",
+      "summary": "Comment · SpaceX WAC Comments (10-6-2026)",
+      "url": "https://www.fcc.gov/ecfs/document/26110079690/1"
+     },
+     {
+      "date": "2026-09-01",
+      "summary": "Comment · SpaceX WAC Comments 1.18 (9-1-2026)",
+      "url": "https://www.fcc.gov/ecfs/document/26110074423/1"
+     },
+     {
+      "date": "2026-08-21",
+      "summary": "Letter · SpaceX - Market Access Reciprocity Response Letter 20260821",
+      "url": "https://www.fcc.gov/ecfs/document/26110072651/1"
+     }
+    ]
+   },
+   {
+    "id": "transfer",
+    "label": "Third-party transfers",
+    "count": 14,
+    "topDockets": [
+     {
+      "docket": "IB 22-153",
+      "count": 6
+     },
+     {
+      "docket": "GN 25-302",
+      "count": 6
+     },
+     {
+      "docket": "GN 26-257",
+      "count": 1
+     }
+    ],
+    "newest": [
+     {
+      "date": "2026-10-15",
+      "summary": "Letter · SpaceX - Iridium Oct. 15 Letter",
+      "url": "https://www.fcc.gov/ecfs/document/26110081829/1"
+     },
+     {
+      "date": "2026-05-12",
+      "summary": "Letter · SpaceX Commitments Dkt 25-302",
+      "url": "https://www.fcc.gov/ecfs/document/1051290720808/1"
+     },
+     {
+      "date": "2026-04-14",
+      "summary": "Letter · AWS Licenses Waiver Request Ex Parte (4.14.2026)",
+      "url": "https://www.fcc.gov/ecfs/document/1041577036180/1"
+     }
+    ]
+   },
+   {
+    "id": "unknown",
+    "label": "Unknown",
+    "count": 383,
+    "topDockets": [
+     {
+      "docket": "WT 20-443",
+      "count": 55
+     },
+     {
+      "docket": "GN 17-183",
+      "count": 34
+     },
+     {
+      "docket": "IB 18-313",
+      "count": 31
+     }
+    ],
+    "newest": [
+     {
+      "date": "2026-10-13",
+      "summary": "Comment · SpaceX E-Rate Comments",
+      "url": "https://www.fcc.gov/ecfs/document/26110081410/1"
+     },
+     {
+      "date": "2026-09-25",
+      "summary": "Letter · SpaceX - Iridium Sept. 25 Letter",
+      "url": "https://www.fcc.gov/ecfs/document/26110078312/1"
+     },
+     {
+      "date": "2026-09-25",
+      "summary": "Letter · SpaceX Spectrum Abundance RIA Ex Parte",
+      "url": "https://www.fcc.gov/ecfs/document/26110078311/1"
+     }
+    ]
+   }
+  ],
+  "unknown": {
+   "none": 379,
+   "conflict": 4,
+   "pairs": {
+    "d2c+intl+transfer": 1,
+    "d2c+transfer": 2,
+    "d2c+intl": 1
+   }
+  },
+  "rules": [
+   {
+    "bucket": "d2c",
+    "why": "keyword: supplemental coverage from space / SCS / direct-to-cell / direct-to-device / D2D"
+   },
+   {
+    "bucket": "d2c",
+    "why": "keyword: mobile satellite service / MSS / Big LEO"
+   },
+   {
+    "bucket": "d2c",
+    "why": "keyword: phone bands AWS-3 / AWS-4 / PCS G or H block / 1675-1680 MHz"
+   },
+   {
+    "bucket": "d2c",
+    "why": "keyword: satellite-to-phone / satellite-to-mobile / satellite-to-cell"
+   },
+   {
+    "bucket": "launch",
+    "why": "keyword: space launch / launch spectrum / launch vehicle / launch PN"
+   },
+   {
+    "bucket": "launch",
+    "why": "docket: ET 13-115 and RM-12025 are the FCC's commercial space launch spectrum dockets"
+   },
+   {
+    "bucket": "intl",
+    "why": "keyword: World Radiocommunication Conference / WRC / ITU / international coordination"
+   },
+   {
+    "bucket": "intl",
+    "why": "keyword: market access / reciprocity / Office of International Affairs"
+   },
+   {
+    "bucket": "transfer",
+    "why": "keyword: transfer of control / consent to assign or transfer / assignment"
+   },
+   {
+    "bucket": "transfer",
+    "why": "file number prefix: ITC-T/C, ITC-ASG, SES-T/C, SES-ASG, SAT-T/C, SAT-ASG"
+   }
+  ],
+  "unknownRule": "Unknown = no rule matched, or rules from two or more different buckets matched (conflict). Conflicts are never resolved by priority."
+ },
+ "filings": [
+  {
+   "id": "26110083691",
+   "date": "2026-10-23",
+   "bucket": "d2c"
+  },
+  {
+   "id": "26110081829",
+   "date": "2026-10-15",
+   "bucket": "transfer"
+  },
+  {
+   "id": "26110081410",
+   "date": "2026-10-13",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110079690",
+   "date": "2026-10-06",
+   "bucket": "intl"
+  },
+  {
+   "id": "26110078312",
+   "date": "2026-09-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110078311",
+   "date": "2026-09-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110078211",
+   "date": "2026-09-24",
+   "bucket": "launch"
+  },
+  {
+   "id": "26110077976",
+   "date": "2026-09-23",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110077593",
+   "date": "2026-09-21",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110076953",
+   "date": "2026-09-17",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110076656",
+   "date": "2026-09-14",
+   "bucket": "launch"
+  },
+  {
+   "id": "26110076139",
+   "date": "2026-09-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110075534",
+   "date": "2026-09-03",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110075446",
+   "date": "2026-09-03",
+   "bucket": "d2c"
+  },
+  {
+   "id": "26110074423",
+   "date": "2026-09-01",
+   "bucket": "intl"
+  },
+  {
+   "id": "26110073483",
+   "date": "2026-08-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110073238",
+   "date": "2026-08-26",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110072651",
+   "date": "2026-08-21",
+   "bucket": "intl"
+  },
+  {
+   "id": "26110072093",
+   "date": "2026-08-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110070258",
+   "date": "2026-08-10",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110070253",
+   "date": "2026-08-10",
+   "bucket": "d2c"
+  },
+  {
+   "id": "26110069704",
+   "date": "2026-08-07",
+   "bucket": "d2c"
+  },
+  {
+   "id": "26110069485",
+   "date": "2026-08-04",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110069222",
+   "date": "2026-07-31",
+   "bucket": "d2c"
+  },
+  {
+   "id": "26110066363",
+   "date": "2026-07-29",
+   "bucket": "intl"
+  },
+  {
+   "id": "26110058273",
+   "date": "2026-07-27",
+   "bucket": "d2c"
+  },
+  {
+   "id": "26110039599",
+   "date": "2026-07-21",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110024626",
+   "date": "2026-07-16",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110023006",
+   "date": "2026-07-16",
+   "bucket": "intl"
+  },
+  {
+   "id": "26110021568",
+   "date": "2026-07-15",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110016162",
+   "date": "2026-07-13",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26109956122",
+   "date": "2026-06-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26109925665",
+   "date": "2026-06-25",
+   "bucket": "d2c"
+  },
+  {
+   "id": "26109835128",
+   "date": "2026-06-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10611077375088",
+   "date": "2026-06-11",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "106102944823561",
+   "date": "2026-06-10",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10609141167400",
+   "date": "2026-06-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10603284815649",
+   "date": "2026-06-03",
+   "bucket": "unknown",
+   "reason": "conflict"
+  },
+  {
+   "id": "10521023807975",
+   "date": "2026-05-20",
+   "bucket": "launch"
+  },
+  {
+   "id": "10519898400259",
+   "date": "2026-05-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1051489326575",
+   "date": "2026-05-13",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1051290720808",
+   "date": "2026-05-12",
+   "bucket": "transfer"
+  },
+  {
+   "id": "1051155239712",
+   "date": "2026-05-11",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "105070412910167",
+   "date": "2026-05-07",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10501850610948",
+   "date": "2026-05-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10428302598695",
+   "date": "2026-04-27",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10424150549773",
+   "date": "2026-04-24",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1041603960266",
+   "date": "2026-04-16",
+   "bucket": "intl"
+  },
+  {
+   "id": "1041577036180",
+   "date": "2026-04-14",
+   "bucket": "transfer"
+  },
+  {
+   "id": "10408143108297",
+   "date": "2026-04-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1040227791185",
+   "date": "2026-04-02",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10402818220559",
+   "date": "2026-04-01",
+   "bucket": "intl"
+  },
+  {
+   "id": "103270734821413",
+   "date": "2026-03-27",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10323076903885",
+   "date": "2026-03-23",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1032113069162",
+   "date": "2026-03-20",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1032193545599",
+   "date": "2026-03-20",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10309260294165",
+   "date": "2026-03-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "103072597713521",
+   "date": "2026-03-06",
+   "bucket": "intl"
+  },
+  {
+   "id": "10306062857261",
+   "date": "2026-03-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10305969012904",
+   "date": "2026-03-05",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "103030787912888",
+   "date": "2026-03-03",
+   "bucket": "transfer"
+  },
+  {
+   "id": "10302945021520",
+   "date": "2026-03-02",
+   "bucket": "unknown",
+   "reason": "conflict"
+  },
+  {
+   "id": "102262452011831",
+   "date": "2026-02-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10219288981736",
+   "date": "2026-02-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1021901338308",
+   "date": "2026-02-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10219250486706",
+   "date": "2026-02-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10214025639783",
+   "date": "2026-02-17",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1020658516938",
+   "date": "2026-02-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "102062971706239",
+   "date": "2026-02-06",
+   "bucket": "unknown",
+   "reason": "conflict"
+  },
+  {
+   "id": "1020672572346",
+   "date": "2026-02-05",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "102020753601979",
+   "date": "2026-02-02",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10130194015722",
+   "date": "2026-01-30",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1012973490450",
+   "date": "2026-01-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1012205320609",
+   "date": "2026-01-21",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10121363229649",
+   "date": "2026-01-20",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1012194974711",
+   "date": "2026-01-20",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10121052152521",
+   "date": "2026-01-20",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10116255454544",
+   "date": "2026-01-16",
+   "bucket": "transfer"
+  },
+  {
+   "id": "10115637204420",
+   "date": "2026-01-15",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1010615259810",
+   "date": "2026-01-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1229565109013",
+   "date": "2025-12-29",
+   "bucket": "transfer"
+  },
+  {
+   "id": "1222561810034",
+   "date": "2025-12-22",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1222105268272",
+   "date": "2025-12-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1216151675925",
+   "date": "2025-12-15",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "121078930848",
+   "date": "2025-12-10",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1118725911868",
+   "date": "2025-11-18",
+   "bucket": "d2c"
+  },
+  {
+   "id": "11181902418605",
+   "date": "2025-11-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1114332926470",
+   "date": "2025-11-13",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1110104258832",
+   "date": "2025-11-10",
+   "bucket": "transfer"
+  },
+  {
+   "id": "111051875814",
+   "date": "2025-11-10",
+   "bucket": "transfer"
+  },
+  {
+   "id": "10292487815632",
+   "date": "2025-10-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10220181201985",
+   "date": "2025-10-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10930111799375",
+   "date": "2025-09-30",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10926165805350",
+   "date": "2025-09-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10919070648833",
+   "date": "2025-09-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1091941380832",
+   "date": "2025-09-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1091917377578",
+   "date": "2025-09-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10909130728784",
+   "date": "2025-09-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "108270923000618",
+   "date": "2025-08-27",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1082610415516",
+   "date": "2025-08-26",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10820764121485",
+   "date": "2025-08-20",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10818736523611",
+   "date": "2025-08-18",
+   "bucket": "launch"
+  },
+  {
+   "id": "1081529726872",
+   "date": "2025-08-15",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10814018178481",
+   "date": "2025-08-14",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1080729556280",
+   "date": "2025-08-07",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10730270085434",
+   "date": "2025-07-30",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10730813917729",
+   "date": "2025-07-30",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "107292787118345",
+   "date": "2025-07-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "107290555708199",
+   "date": "2025-07-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10728282170341",
+   "date": "2025-07-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10728154054804",
+   "date": "2025-07-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1072227291575",
+   "date": "2025-07-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10718319614820",
+   "date": "2025-07-18",
+   "bucket": "launch"
+  },
+  {
+   "id": "10714398224649",
+   "date": "2025-07-14",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10701975827708",
+   "date": "2025-07-01",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1070102931796",
+   "date": "2025-07-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10624224127292",
+   "date": "2025-06-23",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "106232025530840",
+   "date": "2025-06-23",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10618044993143",
+   "date": "2025-06-18",
+   "bucket": "d2c"
+  },
+  {
+   "id": "106170498924415",
+   "date": "2025-06-16",
+   "bucket": "launch"
+  },
+  {
+   "id": "1060737291560",
+   "date": "2025-06-06",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10530595115437",
+   "date": "2025-05-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1052841943789",
+   "date": "2025-05-27",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1052702270683",
+   "date": "2025-05-27",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10522233747806",
+   "date": "2025-05-22",
+   "bucket": "d2c"
+  },
+  {
+   "id": "105162858026582",
+   "date": "2025-05-16",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1051418495002",
+   "date": "2025-05-13",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "105140390226740",
+   "date": "2025-05-13",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10513821611642",
+   "date": "2025-05-12",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1051234790904",
+   "date": "2025-05-12",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "105121426001658",
+   "date": "2025-05-12",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1050692556176",
+   "date": "2025-05-06",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10430275583050",
+   "date": "2025-04-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10429169905282",
+   "date": "2025-04-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "104221944830638",
+   "date": "2025-04-23",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10418204462242",
+   "date": "2025-04-21",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1041417129693",
+   "date": "2025-04-15",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10411066842298",
+   "date": "2025-04-14",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10411462827401",
+   "date": "2025-04-14",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "104112370030898",
+   "date": "2025-04-14",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1041135980453",
+   "date": "2025-04-11",
+   "bucket": "launch"
+  },
+  {
+   "id": "104082801524379",
+   "date": "2025-04-09",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1032769230215",
+   "date": "2025-03-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1032142811849",
+   "date": "2025-03-21",
+   "bucket": "launch"
+  },
+  {
+   "id": "1031404963251",
+   "date": "2025-03-14",
+   "bucket": "launch"
+  },
+  {
+   "id": "103113054226171",
+   "date": "2025-03-12",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1030735515358",
+   "date": "2025-03-07",
+   "bucket": "unknown",
+   "reason": "conflict"
+  },
+  {
+   "id": "102212217521710",
+   "date": "2025-02-21",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1021875349689",
+   "date": "2025-02-19",
+   "bucket": "launch"
+  },
+  {
+   "id": "1021716522077",
+   "date": "2025-02-18",
+   "bucket": "d2c"
+  },
+  {
+   "id": "101300625019316",
+   "date": "2025-01-30",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10123934904068",
+   "date": "2025-01-22",
+   "bucket": "launch"
+  },
+  {
+   "id": "101081757407316",
+   "date": "2025-01-10",
+   "bucket": "d2c"
+  },
+  {
+   "id": "121023345528",
+   "date": "2024-12-10",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "11260307220263",
+   "date": "2024-11-25",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1125141758351",
+   "date": "2024-11-25",
+   "bucket": "d2c"
+  },
+  {
+   "id": "111922661306",
+   "date": "2024-11-18",
+   "bucket": "launch"
+  },
+  {
+   "id": "1118939413693",
+   "date": "2024-11-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1105347320209",
+   "date": "2024-11-04",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1105485302566",
+   "date": "2024-11-04",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1101269309930",
+   "date": "2024-11-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "102879706374",
+   "date": "2024-10-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1025246840501",
+   "date": "2024-10-25",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1025672531017",
+   "date": "2024-10-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "102503381367",
+   "date": "2024-10-24",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "102409889998",
+   "date": "2024-10-24",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1023240327611",
+   "date": "2024-10-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10180057328917",
+   "date": "2024-10-18",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10170343528889",
+   "date": "2024-10-17",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10081350721806",
+   "date": "2024-10-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "100467199550",
+   "date": "2024-10-04",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1004044132384",
+   "date": "2024-10-04",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1003907910762",
+   "date": "2024-10-02",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10021196002506",
+   "date": "2024-10-02",
+   "bucket": "d2c"
+  },
+  {
+   "id": "109301609001604",
+   "date": "2024-09-30",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10930996206911",
+   "date": "2024-09-30",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10927103847963",
+   "date": "2024-09-27",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1092754358530",
+   "date": "2024-09-27",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10925083422191",
+   "date": "2024-09-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10925215061014",
+   "date": "2024-09-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10920218526981",
+   "date": "2024-09-19",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10919229903520",
+   "date": "2024-09-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1091870146061",
+   "date": "2024-09-18",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10914226871971",
+   "date": "2024-09-15",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10904267700031",
+   "date": "2024-09-03",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1083138119054",
+   "date": "2024-09-01",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1083069172357",
+   "date": "2024-08-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "108261031925486",
+   "date": "2024-08-26",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10823734607010",
+   "date": "2024-08-23",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10823080475644",
+   "date": "2024-08-22",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1082195800970",
+   "date": "2024-08-21",
+   "bucket": "intl"
+  },
+  {
+   "id": "108142722408935",
+   "date": "2024-08-14",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "108120613402687",
+   "date": "2024-08-12",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10809160739016",
+   "date": "2024-08-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1105426223793",
+   "date": "2024-08-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "108062414306482",
+   "date": "2024-08-05",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1080126463832",
+   "date": "2024-08-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1073029300423",
+   "date": "2024-07-30",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "107260078416008",
+   "date": "2024-07-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10720522306463",
+   "date": "2024-07-21",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1071516335170",
+   "date": "2024-07-15",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10713184198801",
+   "date": "2024-07-14",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1070996293486",
+   "date": "2024-07-09",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10703033516032",
+   "date": "2024-07-03",
+   "bucket": "d2c"
+  },
+  {
+   "id": "107022013329283",
+   "date": "2024-07-01",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10628238816574",
+   "date": "2024-06-27",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "106260098726076",
+   "date": "2024-06-25",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1062473968082",
+   "date": "2024-06-24",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10621187228703",
+   "date": "2024-06-21",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10620195819974",
+   "date": "2024-06-20",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10614155103289",
+   "date": "2024-06-14",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10607127696881",
+   "date": "2024-06-06",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10531290671053",
+   "date": "2024-05-31",
+   "bucket": "d2c"
+  },
+  {
+   "id": "105311484428351",
+   "date": "2024-05-30",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1053038197396",
+   "date": "2024-05-30",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "105300608714136",
+   "date": "2024-05-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "105240580928449",
+   "date": "2024-05-24",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10524243647860",
+   "date": "2024-05-23",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10523697220317",
+   "date": "2024-05-23",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1052347859578",
+   "date": "2024-05-23",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10517236188967",
+   "date": "2024-05-17",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10510692228780",
+   "date": "2024-05-10",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10510270435904",
+   "date": "2024-05-10",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10508853729259",
+   "date": "2024-05-08",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10508936102859",
+   "date": "2024-05-08",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10508026659701",
+   "date": "2024-05-08",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1050639517783",
+   "date": "2024-05-06",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10430552921795",
+   "date": "2024-04-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1043097122233",
+   "date": "2024-04-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1042939738628",
+   "date": "2024-04-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1041736378750",
+   "date": "2024-04-17",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10413129469578",
+   "date": "2024-04-14",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1040802425291",
+   "date": "2024-04-08",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10403279730049",
+   "date": "2024-04-03",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10402208014655",
+   "date": "2024-04-01",
+   "bucket": "launch"
+  },
+  {
+   "id": "10402121436619",
+   "date": "2024-04-01",
+   "bucket": "launch"
+  },
+  {
+   "id": "10325079407742",
+   "date": "2024-03-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1032287246851",
+   "date": "2024-03-22",
+   "bucket": "d2c"
+  },
+  {
+   "id": "103120567418465",
+   "date": "2024-03-12",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1030712968789",
+   "date": "2024-03-07",
+   "bucket": "d2c"
+  },
+  {
+   "id": "103052122330437",
+   "date": "2024-03-04",
+   "bucket": "launch"
+  },
+  {
+   "id": "10229965714700",
+   "date": "2024-02-28",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1022285915062",
+   "date": "2024-02-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "102211948918123",
+   "date": "2024-02-21",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "102212161700732",
+   "date": "2024-02-21",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1021510567394",
+   "date": "2024-02-15",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10214131390033",
+   "date": "2024-02-14",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1021391547062",
+   "date": "2024-02-13",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1020974253377",
+   "date": "2024-02-09",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10209055098066",
+   "date": "2024-02-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10209937602284",
+   "date": "2024-02-08",
+   "bucket": "intl"
+  },
+  {
+   "id": "102081456406122",
+   "date": "2024-02-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10207392128276",
+   "date": "2024-02-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10206052350338",
+   "date": "2024-02-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10205044720051",
+   "date": "2024-02-05",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "101311786304689",
+   "date": "2024-01-31",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10129023525327",
+   "date": "2024-01-29",
+   "bucket": "d2c"
+  },
+  {
+   "id": "101272958704282",
+   "date": "2024-01-28",
+   "bucket": "d2c"
+  },
+  {
+   "id": "101230504914971",
+   "date": "2024-01-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "101181657816206",
+   "date": "2024-01-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10118497228943",
+   "date": "2024-01-17",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10117285500070",
+   "date": "2024-01-17",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "101170588916259",
+   "date": "2024-01-17",
+   "bucket": "d2c"
+  },
+  {
+   "id": "101091651304229",
+   "date": "2024-01-09",
+   "bucket": "d2c"
+  },
+  {
+   "id": "101092220717008",
+   "date": "2024-01-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1214888708707",
+   "date": "2023-12-14",
+   "bucket": "intl"
+  },
+  {
+   "id": "121299238977",
+   "date": "2023-12-12",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1201354824567",
+   "date": "2023-12-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "11302992521796",
+   "date": "2023-11-30",
+   "bucket": "d2c"
+  },
+  {
+   "id": "112980561356",
+   "date": "2023-11-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1124721905106",
+   "date": "2023-11-24",
+   "bucket": "d2c"
+  },
+  {
+   "id": "112244540508",
+   "date": "2023-11-22",
+   "bucket": "d2c"
+  },
+  {
+   "id": "11220362430076",
+   "date": "2023-11-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "111720552158",
+   "date": "2023-11-17",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1114260540082",
+   "date": "2023-11-14",
+   "bucket": "d2c"
+  },
+  {
+   "id": "11092801229267",
+   "date": "2023-11-08",
+   "bucket": "intl"
+  },
+  {
+   "id": "110911459774",
+   "date": "2023-11-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1106935610128",
+   "date": "2023-11-06",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1102424118751",
+   "date": "2023-11-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10242169217743",
+   "date": "2023-10-24",
+   "bucket": "d2c"
+  },
+  {
+   "id": "101741483007",
+   "date": "2023-10-17",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10131259912673",
+   "date": "2023-10-13",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1011529209941",
+   "date": "2023-10-11",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1004898210008",
+   "date": "2023-10-03",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10929479607491",
+   "date": "2023-09-29",
+   "bucket": "d2c"
+  },
+  {
+   "id": "109282554827449",
+   "date": "2023-09-27",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10920027472488",
+   "date": "2023-09-20",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1091457827297",
+   "date": "2023-09-14",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10914371114828",
+   "date": "2023-09-13",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109121436314323",
+   "date": "2023-09-12",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109120623813950",
+   "date": "2023-09-11",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109082731407974",
+   "date": "2023-09-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1090805139384",
+   "date": "2023-09-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10905870516177",
+   "date": "2023-09-05",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1090122756283",
+   "date": "2023-09-01",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10825108569204",
+   "date": "2023-08-25",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10809152238567",
+   "date": "2023-08-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10809310451239",
+   "date": "2023-08-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10807029201217",
+   "date": "2023-08-07",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1072636568866",
+   "date": "2023-07-26",
+   "bucket": "d2c"
+  },
+  {
+   "id": "107192323324477",
+   "date": "2023-07-19",
+   "bucket": "transfer"
+  },
+  {
+   "id": "10629403013960",
+   "date": "2023-06-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10628004310624",
+   "date": "2023-06-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "106202685824663",
+   "date": "2023-06-20",
+   "bucket": "transfer"
+  },
+  {
+   "id": "106142122600424",
+   "date": "2023-06-14",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10613581919784",
+   "date": "2023-06-13",
+   "bucket": "intl"
+  },
+  {
+   "id": "10612273812388",
+   "date": "2023-06-12",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1060781479841",
+   "date": "2023-06-06",
+   "bucket": "d2c"
+  },
+  {
+   "id": "106061985322174",
+   "date": "2023-06-05",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10602166984998",
+   "date": "2023-06-02",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10530137821424",
+   "date": "2023-05-30",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10518005367815",
+   "date": "2023-05-18",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10513344625264",
+   "date": "2023-05-14",
+   "bucket": "d2c"
+  },
+  {
+   "id": "10508997720950",
+   "date": "2023-05-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1042135349870",
+   "date": "2023-04-21",
+   "bucket": "intl"
+  },
+  {
+   "id": "104121400108463",
+   "date": "2023-04-12",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10403673615286",
+   "date": "2023-04-03",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10321237267052",
+   "date": "2023-03-21",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10321276685758",
+   "date": "2023-03-21",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10316130807857",
+   "date": "2023-03-16",
+   "bucket": "transfer"
+  },
+  {
+   "id": "1031543709662",
+   "date": "2023-03-15",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "103082477514522",
+   "date": "2023-03-08",
+   "bucket": "d2c"
+  },
+  {
+   "id": "1030320030236",
+   "date": "2023-03-03",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1030190139433",
+   "date": "2023-03-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10228212129069",
+   "date": "2023-02-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1020758359191",
+   "date": "2023-02-07",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10124277455697",
+   "date": "2023-01-24",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10124169446887",
+   "date": "2023-01-23",
+   "bucket": "transfer"
+  },
+  {
+   "id": "10117650910086",
+   "date": "2023-01-17",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10111235085876",
+   "date": "2023-01-10",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "122879731252",
+   "date": "2022-12-27",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1216875729651",
+   "date": "2022-12-16",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1214923020370",
+   "date": "2022-12-14",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1212107595245",
+   "date": "2022-12-12",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "112891623092",
+   "date": "2022-11-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "11230351722769",
+   "date": "2022-11-23",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "11222079017660",
+   "date": "2022-11-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1122079587386",
+   "date": "2022-11-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "11170412807335",
+   "date": "2022-11-17",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1108007906176",
+   "date": "2022-11-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1031204768719",
+   "date": "2022-10-31",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10210434923506",
+   "date": "2022-10-21",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "101734175376",
+   "date": "2022-10-17",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "100626198496",
+   "date": "2022-10-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1004870003468",
+   "date": "2022-10-04",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1093077393617",
+   "date": "2022-09-30",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10928294974970",
+   "date": "2022-09-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109233023027307",
+   "date": "2022-09-23",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1092385441437",
+   "date": "2022-09-23",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109172713119853",
+   "date": "2022-09-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10916955428585",
+   "date": "2022-09-16",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1091521625586",
+   "date": "2022-09-15",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109071270500320",
+   "date": "2022-09-07",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10901303522396",
+   "date": "2022-09-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "108231708405448",
+   "date": "2022-08-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "108012923324722",
+   "date": "2022-08-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "107262809226194",
+   "date": "2022-07-26",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1072573267147",
+   "date": "2022-07-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "107251368700932",
+   "date": "2022-07-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "107221353607244",
+   "date": "2022-07-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1071599889404",
+   "date": "2022-07-15",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1071070481552",
+   "date": "2022-07-11",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10707022216148",
+   "date": "2022-07-07",
+   "bucket": "transfer"
+  },
+  {
+   "id": "10623391529667",
+   "date": "2022-06-23",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "106211895209357",
+   "date": "2022-06-21",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "106152204509675",
+   "date": "2022-06-15",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1061039009865",
+   "date": "2022-06-10",
+   "bucket": "transfer"
+  },
+  {
+   "id": "106081222103252",
+   "date": "2022-06-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10603366114055",
+   "date": "2022-06-03",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10601201120306",
+   "date": "2022-06-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1060106925372",
+   "date": "2022-05-31",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1052573667506",
+   "date": "2022-05-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10525741522135",
+   "date": "2022-05-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10524126425814",
+   "date": "2022-05-23",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10523296317102",
+   "date": "2022-05-23",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "105190113624771",
+   "date": "2022-05-19",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10512149926298",
+   "date": "2022-05-12",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10426167427010",
+   "date": "2022-04-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1042577786375",
+   "date": "2022-04-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "104113105921265",
+   "date": "2022-04-11",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10325455206505",
+   "date": "2022-03-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10318219011384",
+   "date": "2022-03-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "103121053830548",
+   "date": "2022-03-11",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10310353407607",
+   "date": "2022-03-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10301149453957",
+   "date": "2022-03-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10131084826212",
+   "date": "2022-01-31",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10106298019117",
+   "date": "2022-01-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10103157374741",
+   "date": "2022-01-03",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "120679083634",
+   "date": "2021-12-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "11292774525804",
+   "date": "2021-11-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "11081837010748",
+   "date": "2021-11-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1029032116928",
+   "date": "2021-10-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "101316391741",
+   "date": "2021-10-13",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1012450926354",
+   "date": "2021-10-12",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109301029302475",
+   "date": "2021-09-30",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10927284447550",
+   "date": "2021-09-27",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10922254860403",
+   "date": "2021-09-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109101992903603",
+   "date": "2021-09-10",
+   "bucket": "launch"
+  },
+  {
+   "id": "10826842419313",
+   "date": "2021-08-26",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "108112939629040",
+   "date": "2021-08-11",
+   "bucket": "launch"
+  },
+  {
+   "id": "1081071029897",
+   "date": "2021-08-10",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "108023048910723",
+   "date": "2021-08-02",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1072767907288",
+   "date": "2021-07-26",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "107192647322112",
+   "date": "2021-07-19",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10707836107181",
+   "date": "2021-07-07",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "107062660823538",
+   "date": "2021-07-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10628472429754",
+   "date": "2021-06-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10624709300852",
+   "date": "2021-06-24",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10616075707722",
+   "date": "2021-06-16",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10603057950834",
+   "date": "2021-06-03",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1060313520613",
+   "date": "2021-06-03",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10528812222769",
+   "date": "2021-05-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10525088110692",
+   "date": "2021-05-24",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10517190917114",
+   "date": "2021-05-17",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10507278990437",
+   "date": "2021-05-07",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10506925320098",
+   "date": "2021-05-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1043089569503",
+   "date": "2021-04-30",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10430175612989",
+   "date": "2021-04-30",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1042873018240",
+   "date": "2021-04-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10422166460735",
+   "date": "2021-04-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10331156531161",
+   "date": "2021-03-31",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "103221108207347",
+   "date": "2021-03-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1031843905881",
+   "date": "2021-03-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10309199258550",
+   "date": "2021-03-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "103080679307537",
+   "date": "2021-03-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1030216160023",
+   "date": "2021-03-02",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10302161367031",
+   "date": "2021-03-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10225021913878",
+   "date": "2021-02-25",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "101220897228398",
+   "date": "2021-01-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10106261557127",
+   "date": "2021-01-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10105625211008",
+   "date": "2021-01-05",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "122934156563",
+   "date": "2020-12-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "12290750328934",
+   "date": "2020-12-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "122123153034",
+   "date": "2020-12-21",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1210142339859",
+   "date": "2020-12-10",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "120734335781",
+   "date": "2020-12-07",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1204311607587",
+   "date": "2020-12-04",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1203463811235",
+   "date": "2020-12-03",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1116881719291",
+   "date": "2020-11-16",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "11120432103770",
+   "date": "2020-11-12",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1109148253085",
+   "date": "2020-11-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "11062433513503",
+   "date": "2020-11-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1105361121181",
+   "date": "2020-11-05",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1027192165649",
+   "date": "2020-10-27",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "102390599138",
+   "date": "2020-10-23",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "102017841784",
+   "date": "2020-10-20",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10201928610093",
+   "date": "2020-10-20",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "101548191460",
+   "date": "2020-10-15",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "100931208348",
+   "date": "2020-10-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109241215406005",
+   "date": "2020-09-24",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10923244253892",
+   "date": "2020-09-23",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109180026507221",
+   "date": "2020-09-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10904057738143",
+   "date": "2020-09-04",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109041365616217",
+   "date": "2020-09-04",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10902541128678",
+   "date": "2020-09-02",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1090172859745",
+   "date": "2020-09-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1081799955000",
+   "date": "2020-08-17",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10806563323730",
+   "date": "2020-08-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1080571538794",
+   "date": "2020-08-05",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10731117401624",
+   "date": "2020-07-31",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10722065772449",
+   "date": "2020-07-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1071012325251",
+   "date": "2020-07-10",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10710106168381",
+   "date": "2020-07-10",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10708138947520",
+   "date": "2020-07-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10706003157598",
+   "date": "2020-07-06",
+   "bucket": "launch"
+  },
+  {
+   "id": "10629638621304",
+   "date": "2020-06-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1060479869727",
+   "date": "2020-06-04",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "106021658914551",
+   "date": "2020-06-02",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "106012288627473",
+   "date": "2020-06-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1060474099984",
+   "date": "2020-06-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10529094752788",
+   "date": "2020-05-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10528037609409",
+   "date": "2020-05-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "105222076904306",
+   "date": "2020-05-22",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1051359686223",
+   "date": "2020-05-13",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10430247220467",
+   "date": "2020-04-30",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1042776072810",
+   "date": "2020-04-27",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1041019237705",
+   "date": "2020-04-10",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "103270664409099",
+   "date": "2020-03-27",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10221105507553",
+   "date": "2020-02-21",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10220006908863",
+   "date": "2020-02-20",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10220157238148",
+   "date": "2020-02-20",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1012068447797",
+   "date": "2020-01-21",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1010622200302",
+   "date": "2020-01-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1206177688292",
+   "date": "2019-12-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "12061590210199",
+   "date": "2019-12-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "12042779217348",
+   "date": "2019-12-04",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1023053056183",
+   "date": "2019-10-23",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1021652612780",
+   "date": "2019-10-21",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109200339509883",
+   "date": "2019-09-20",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1080171710082",
+   "date": "2019-08-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10607264996547",
+   "date": "2019-06-07",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10506180178936",
+   "date": "2019-05-06",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "104050365604744",
+   "date": "2019-04-05",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1109934429003",
+   "date": "2018-11-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "11082210130118",
+   "date": "2018-11-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "101831942940",
+   "date": "2018-10-17",
+   "bucket": "intl"
+  },
+  {
+   "id": "10928600725631",
+   "date": "2018-09-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10910347103480",
+   "date": "2018-09-10",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1080778940255",
+   "date": "2018-08-07",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "107091962121230",
+   "date": "2018-07-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "105161698104167",
+   "date": "2018-05-16",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10508902428357",
+   "date": "2018-05-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "104162254024645",
+   "date": "2018-04-16",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10228635924692",
+   "date": "2018-02-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10220039340858",
+   "date": "2018-02-20",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10202962604893",
+   "date": "2018-02-02",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10131189334646",
+   "date": "2018-01-31",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10129219317471",
+   "date": "2018-01-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1010264455002",
+   "date": "2018-01-02",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1220142321682",
+   "date": "2017-12-20",
+   "bucket": "launch"
+  },
+  {
+   "id": "110877711006",
+   "date": "2017-11-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1030237505569",
+   "date": "2017-10-30",
+   "bucket": "launch"
+  },
+  {
+   "id": "1018302226976",
+   "date": "2017-10-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1091908723286",
+   "date": "2017-09-19",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109192175404696",
+   "date": "2017-09-19",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10919285120933",
+   "date": "2017-09-19",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109180523418521",
+   "date": "2017-09-18",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "109150380100672",
+   "date": "2017-09-15",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1091516830344",
+   "date": "2017-09-15",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "108280568224816",
+   "date": "2017-08-28",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10817028488410",
+   "date": "2017-08-17",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10803139018694",
+   "date": "2017-08-03",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10627815618448",
+   "date": "2017-06-27",
+   "bucket": "launch"
+  },
+  {
+   "id": "10615198425646",
+   "date": "2017-06-15",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "10614272336785",
+   "date": "2017-06-14",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "105303042704142",
+   "date": "2017-05-30",
+   "bucket": "launch"
+  },
+  {
+   "id": "1051158083961",
+   "date": "2017-05-11",
+   "bucket": "launch"
+  },
+  {
+   "id": "1041089436756",
+   "date": "2017-04-10",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1033004910823",
+   "date": "2017-03-30",
+   "bucket": "launch"
+  },
+  {
+   "id": "103102247301192",
+   "date": "2017-03-10",
+   "bucket": "launch"
+  },
+  {
+   "id": "10301123937718",
+   "date": "2017-03-01",
+   "bucket": "launch"
+  },
+  {
+   "id": "103012364402280",
+   "date": "2017-03-01",
+   "bucket": "launch"
+  },
+  {
+   "id": "10227070890381",
+   "date": "2017-02-27",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "121596847744",
+   "date": "2016-12-15",
+   "bucket": "launch"
+  },
+  {
+   "id": "107011739607406",
+   "date": "2016-07-01",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "1062355941346",
+   "date": "2016-06-24",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "60001990644",
+   "date": "2016-06-08",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "60001394450",
+   "date": "2016-02-09",
+   "bucket": "launch"
+  },
+  {
+   "id": "60001394451",
+   "date": "2016-02-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "60001321941",
+   "date": "2015-12-03",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "60001321939",
+   "date": "2015-12-03",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "60001303070",
+   "date": "2015-10-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "60001303071",
+   "date": "2015-10-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "6018210368",
+   "date": "2014-07-18",
+   "bucket": "launch"
+  },
+  {
+   "id": "6017476722",
+   "date": "2013-11-14",
+   "bucket": "launch"
+  },
+  {
+   "id": "6017112100",
+   "date": "2012-09-19",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "6017112527",
+   "date": "2012-09-19",
+   "bucket": "unknown",
+   "reason": "none"
+  }
+ ]
 }

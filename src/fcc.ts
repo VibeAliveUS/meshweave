@@ -10,6 +10,29 @@ type FccData = {
   recent: FccItem[];
   method: string;
   excludes: string;
+  clusters?: FccClusters;
+};
+type FccBucket = {
+  id: string;
+  label: string;
+  count: number;
+  topDockets: { docket: string; count: number }[];
+  newest: { date: string; summary: string; url: string }[];
+};
+type FccClusters = {
+  buckets: FccBucket[];
+  unknown: { none: number; conflict: number; pairs: Record<string, number> };
+  rules: { bucket: string; why: string }[];
+  unknownRule: string;
+};
+type FccStatus = { lastRun: string; status: string; newFilings: number; unknownCount: number | null; dataAsOf?: string | null };
+
+const SHORT: Record<string, string> = {
+  d2c: "Satellite-to-phone",
+  launch: "Launch spectrum",
+  intl: "International",
+  transfer: "Transfers",
+  unknown: "Unknown",
 };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -66,6 +89,54 @@ function charts(data: FccData): string {
     </svg>`;
 }
 
+/** One proportional strip plus a row per bucket: count, share, busiest dockets, newest three filings. */
+function clusterView(c: FccClusters, total: number): string {
+  const label = (id: string) => SHORT[id] ?? id;
+  const strip = c.buckets
+    .filter((b) => b.count > 0)
+    .map((b) => `<span class="fcc-seg b-${esc(b.id)}" style="flex:${b.count}" title="${esc(b.label)}: ${b.count}"></span>`)
+    .join("");
+  const rows = c.buckets
+    .map((b) => {
+      const pct = total ? Math.round((b.count / total) * 100) : 0;
+      const dockets = b.topDockets.map((d) => `${esc(d.docket)} (${d.count})`).join(", ");
+      const newest = b.newest
+        .map((n) => `<li><span class="fcc-date">${esc(niceDate(n.date))}</span> <a href="${esc(n.url)}" target="_blank" rel="noreferrer">${esc(n.summary)}</a></li>`)
+        .join("");
+      const extra =
+        b.id === "unknown"
+          ? `<p class="fcc-note">${c.unknown.none} matched no rule · ${c.unknown.conflict} matched rules from more than one bucket${
+              Object.keys(c.unknown.pairs).length
+                ? ` (${Object.entries(c.unknown.pairs).map(([k, n]) => `${esc(k.split("+").map(label).join(" + "))}: ${n}`).join("; ")})`
+                : ""
+            }.</p>`
+          : "";
+      return `<li class="fcc-bucket">
+        <div class="fcc-bucket-head"><span class="fcc-dot b-${esc(b.id)}"></span><b>${esc(b.label)}</b><span class="fcc-count">${b.count} · ${pct}%</span></div>
+        ${dockets ? `<div class="fcc-note">Busiest dockets: ${dockets}</div>` : ""}
+        ${extra}
+        ${newest ? `<details><summary>Newest ${b.newest.length}</summary><ol class="fcc-list">${newest}</ol></details>` : ""}
+      </li>`;
+    })
+    .join("");
+  const rules = c.rules.map((r) => `<li><b>${esc(label(r.bucket))}</b>: ${esc(r.why)}</li>`).join("");
+  return `
+    <h3 class="fcc-sub">By technology</h3>
+    <div class="fcc-strip" role="img" aria-label="Filings per technology bucket">${strip}</div>
+    <ul class="fcc-buckets">${rows}</ul>
+    <details class="fcc-rules"><summary>How filings are grouped</summary>
+      <p class="fcc-note">Each filing is matched on its docket numbers, the FCC's docket descriptions, its document file names, submission type and file number, nothing else. ${esc(c.unknownRule)}</p>
+      <ul class="fcc-note">${rules}</ul>
+    </details>`;
+}
+
+function updatedLine(s: FccStatus | null, data: FccData): string {
+  const when = (s?.dataAsOf ?? data.generatedAt).slice(0, 10);
+  const checked = s?.lastRun ? s.lastRun.slice(0, 10) : null;
+  const state = s && s.status !== "ok" ? ` · last check ${esc(niceDate(checked ?? when))} failed, showing earlier data` : "";
+  return `<p class="fcc-updated">FCC data updated ${esc(niceDate(when))}${state}</p>`;
+}
+
 export async function fillFccSection(root: ParentNode): Promise<void> {
   const box = root.querySelector<HTMLElement>("#fcc-box");
   if (!box) return;
@@ -73,6 +144,9 @@ export async function fillFccSection(root: ParentNode): Promise<void> {
     const res = await fetch(publicUrl("data/fcc.json"));
     if (!res.ok) throw new Error(String(res.status));
     const data = (await res.json()) as FccData;
+    const status = await fetch(publicUrl("data/fcc-status.json"))
+      .then((r) => (r.ok ? (r.json() as Promise<FccStatus>) : null))
+      .catch(() => null);
     const last12 = data.months.reduce((a, m) => a + m.count, 0);
     const list = data.recent
       .map(
@@ -85,10 +159,13 @@ export async function fillFccSection(root: ParentNode): Promise<void> {
         <b>${data.years.at(-1)?.count ?? 0}</b> in ${esc(data.years.at(-1)?.year ?? "")} · <b>${last12}</b> in the last 12 months</p>
       ${charts(data)}
       <p class="fcc-note">Bars: filings per year (number above each bar), line: running total. Lower chart: per month, last 12 months (the current month is partial).</p>
+      ${data.clusters ? clusterView(data.clusters, data.total) : ""}
+      <h3 class="fcc-sub">Latest filings and orders</h3>
       <ol class="fcc-list">${list}</ol>
       <p class="fcc-note">${esc(data.method)} ${esc(data.excludes)} Built ${esc(niceDate(data.generatedAt.slice(0, 10)))} by <code>npm run fetch-data</code>.
         Source: <a href="https://www.fcc.gov/ecfs/" target="_blank" rel="noreferrer">FCC ECFS</a> and
-        <a href="https://docs.fcc.gov/" target="_blank" rel="noreferrer">FCC EDOCS</a>.</p>`;
+        <a href="https://docs.fcc.gov/" target="_blank" rel="noreferrer">FCC EDOCS</a>.</p>
+      ${updatedLine(status, data)}`;
   } catch {
     box.textContent = "FCC filing list unavailable in this build.";
   }
