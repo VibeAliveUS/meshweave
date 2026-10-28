@@ -10,6 +10,8 @@
  *   - Two or more buckets matched  → "unknown" (reason "conflict"); we never pick a winner,
  *     so a filing such as an EchoStar 2 GHz MSS transfer (satellite-to-phone AND transfer)
  *     is shown as a conflict rather than guessed into one of them.
+ *   - "12 GHz & mid-band spectrum" is one bucket fed by two rule families (12 GHz rules and
+ *     mid-band rules); matching both is not a conflict. Matching it and any other bucket still is.
  */
 
 export const BUCKETS = [
@@ -21,10 +23,8 @@ export const BUCKETS = [
     desc: "Filings about how U.S. satellite policy lines up with other countries. This covers U.S. preparation for the ITU World Radiocommunication Conferences (the WRC-19, WRC-23 and WRC-27 advisory committees) and satellite market-access reciprocity with foreign regulators (GN 26-48)." },
   { id: "transfer", label: "Third-party transfers",
     desc: "Filings about licenses changing hands, which needs FCC approval of a transfer of control or an assignment. This includes SpaceX's purchase of EchoStar spectrum licenses (GN 25-302) and SpaceX's filings on other companies' deals, such as Viasat buying Inmarsat (IB 22-153) and Iridium with Rocket Lab (GN 26-257)." },
-  { id: "ghz12", label: "12 GHz band",
-    desc: "Filings about the 12.2-12.7 GHz band, which Starlink uses to send internet down to user dishes. In WT 20-443 the FCC weighed letting terrestrial mobile service, sought by DISH and RS Access, share the band, and SpaceX argued it would interfere with Starlink. RM-11768 is the earlier petition for two-way MVDDS mobile use of the band." },
-  { id: "midband", label: "Mid-band spectrum",
-    desc: "Filings about mid-band spectrum, roughly 3.7 to 24 GHz in this grouping. This includes the FCC's mid-band exploration inquiry (GN 17-183), the C-band and Upper C-band (3.7-4.2 GHz) proceedings, and the 12.7-13.25 GHz band. Many SpaceX 12 GHz filings were also filed in GN 17-183, so they appear under Unknown as conflicts." },
+  { id: "ghzmid", label: "12 GHz & mid-band spectrum",
+    desc: "Filings about the radio bands between about 3.7 and 24 GHz, including the 12.2-12.7 GHz band that Starlink uses to send internet down to user dishes. In WT 20-443 the FCC weighed letting terrestrial mobile service, sought by DISH and RS Access, share the 12 GHz band, and SpaceX argued it would interfere with Starlink. The group also covers the FCC's mid-band exploration inquiry (GN 17-183), where many 12 GHz filings were also lodged, the C-band and Upper C-band (3.7-4.2 GHz) proceedings, and the 12.7-13.25 GHz band." },
   { id: "debris", label: "Orbital debris",
     desc: "Filings about keeping orbit safe: how operators limit debris, avoid collisions and dispose of satellites at the end of their life. Almost all are in IB 18-313, the FCC's 2018 rulemaking on orbital debris mitigation, plus the older IB 02-54." },
   { id: "unknown", label: "Unknown" },
@@ -56,14 +56,14 @@ export const RULES = [
   { bucket: "transfer", why: "file number prefix: ITC-T/C, ITC-ASG, SES-T/C, SES-ASG, SAT-T/C, SAT-ASG",
     re: /\b(ITC|SES|SAT)-(T\/C|ASG)-/i },
 
-  { bucket: "ghz12", why: "keyword: 12.2-12.7 GHz / 12 GHz / MVDDS",
+  { bucket: "ghzmid", why: "keyword: 12.2-12.7 GHz / 12 GHz / MVDDS",
     re: /12\.2[- ]12\.7|\b12 ?GHz\b|\bMVDDS\b/i },
-  { bucket: "ghz12", why: "docket: WT 20-443 (12.2-12.7 GHz flexible use) and RM-11768 (MVDDS two-way in 12.2-12.7 GHz)",
+  { bucket: "ghzmid", why: "docket: WT 20-443 (12.2-12.7 GHz flexible use) and RM-11768 (MVDDS two-way in 12.2-12.7 GHz)",
     dockets: ["20-443", "RM-11768"] },
 
-  { bucket: "midband", why: "keyword: mid-band / 3.7 GHz / 3.98-4.2 GHz / C-band / 12.7-13.25 GHz",
+  { bucket: "ghzmid", why: "keyword: mid-band / 3.7 GHz / 3.98-4.2 GHz / C-band / 12.7-13.25 GHz",
     re: /mid[- ]band|\b3\.7 ?GHz|\b3\.98\b|\b4\.2 ?GHz|\bC-band\b|12\.7[- ]13\.25/i },
-  { bucket: "midband", why: "docket: GN 17-183 (mid-band spectrum exploration NOI)",
+  { bucket: "ghzmid", why: "docket: GN 17-183 (mid-band spectrum exploration NOI)",
     dockets: ["17-183"] },
 
   { bucket: "debris", why: "keyword: orbital debris / space safety / collision / conjunction / space sustainability",

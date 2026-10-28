@@ -1595,10 +1595,8 @@ a.home-star {
 .fcc-seg.b-intl { background: var(--fcc-c); }
 .b-transfer { --fcc-c: #ffd36a; }
 .fcc-seg.b-transfer { background: var(--fcc-c); }
-.b-ghz12 { --fcc-c: #5fe0a8; }
-.fcc-seg.b-ghz12 { background: var(--fcc-c); }
-.b-midband { --fcc-c: #ff7fb8; }
-.fcc-seg.b-midband { background: var(--fcc-c); }
+.b-ghzmid { --fcc-c: #5fe0a8; }
+.fcc-seg.b-ghzmid { background: var(--fcc-c); }
 .b-debris { --fcc-c: #c9c3a8; }
 .fcc-seg.b-debris { background: var(--fcc-c); }
 .b-unknown { --fcc-c: #6e6e74; }
