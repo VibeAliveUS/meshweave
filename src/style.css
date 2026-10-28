@@ -1626,3 +1626,11 @@ a.home-star {
   width: calc(var(--d) / 2); border-bottom-right-radius: calc(var(--d) / 2); background: var(--fcc-c);
 }
 .fcc-bucket details, .fcc-bucket .fcc-note { margin-left: 0; }
+
+/* Per-group month-over-month sparkline: faint group-colour line, new-front months as short ticks. */
+.fcc-spark { margin: 2px 0 3px; }
+.fcc-spark svg { display: block; width: 100%; height: 22px; overflow: visible; }
+.fcc-spark polyline { fill: none; stroke: var(--fcc-c); stroke-width: 1.1; stroke-linejoin: round; opacity: 0.5; vector-effect: non-scaling-stroke; }
+.fcc-spark .fcc-front { stroke: var(--fcc-c); stroke-width: 2.4; stroke-linecap: round; opacity: 0.95; vector-effect: non-scaling-stroke; }
+.fcc-spark-axis { display: flex; justify-content: space-between; gap: 8px; font-size: 0.7em; opacity: 0.45; line-height: 1.3; }
+.fcc-spark-axis span:nth-child(2) { text-align: center; }
