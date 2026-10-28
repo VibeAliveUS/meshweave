@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "updatedAt": null,
+ "note": "Review queue only. Nothing here is in the umbrella chart until Mo promotes it by hand.",
+ "rules": [
+  "Free sources only; paywalled outlets are refused.",
+  "One news report = estimate, unconfirmed until a second independent source gives the same figure (within 2%).",
+  "Merger and deal-term figures always wait for Mo's approval, even when corroborated.",
+  "Filings (SEC, FCC, county records) and company statements are ready for review but still not applied automatically."
+ ],
+ "sources": [],
+ "figures": []
+}

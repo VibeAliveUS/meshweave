@@ -24,6 +24,10 @@ The globe at [vibealive.us/apps/meshweave](https://vibealive.us/apps/meshweave) 
 
 Starlink does not publish live per-user traffic. The laser mesh is an in-plane necklace inside each operational shell, hidden where Earth blocks the line of sight. Shells do not cross-link. Raising and deorbit birds are not linked. Mesh brightness can cover the 53°, 43°, and VLEO shells. Each live gateway locks to one satellite, and each satellite to at most one gateway. The Wi-Fi dish lock can hold two birds, briefly three, at handover. This is not SpaceX routing.
 
+## Umbrella data intake
+
+Collapsed under the FCC section. Paste article text or a free link, or add a file (.txt, .html, .pdf). Figures go to a review queue with their source, never straight into the umbrella chart. Free sources only; no sign-ins. One news report stays an estimate until a second source agrees, and merger or deal terms always wait for approval. See [UMBRELLA-INTAKE.md](UMBRELLA-INTAKE.md).
+
 ## Error
 
 SGP4 is an approximation. Maneuvers, drag, and stale elements show up as kilometers of error — typically about a degree at shell altitude. Tap a spacecraft for name, NORAD id, and current altitude.
