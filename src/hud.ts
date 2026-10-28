@@ -110,22 +110,10 @@ const SCINT_ICON = `<svg viewBox="0 0 26 26" fill="currentColor" stroke="none" a
   <path d="M5.6 18.2 6.05 19.6 7.4 20.05 6.05 20.5 5.6 21.9 5.15 20.5 3.8 20.05 5.15 19.6Z" opacity="0.6"/>
 </svg>`;
 
-const CHECK_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M3.2 14.4 10.4 22.4 22.8 4.2"/>
-</svg>`;
-
 const CAPTURE_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
   <rect x="3.1" y="6.2" width="19.8" height="14.2" rx="1.35"/>
   <circle cx="13" cy="13.3" r="4.15"/>
   <path d="M8.4 6.2 9.7 3.55h6.6L17.6 6.2"/>
-</svg>`;
-
-const POWER_ON_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" aria-hidden="true">
-  <path d="M13 4.6v16.8"/>
-</svg>`;
-
-const POWER_OFF_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
-  <circle cx="13" cy="13" r="7.35"/>
 </svg>`;
 
 const SAVE_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" aria-hidden="true">
@@ -257,31 +245,28 @@ function uiGuideHtml(): string {
       hue on the top five tiles, then opacity and luminosity on two groups of three,
       scale on Earth / Continents / Galactic center. Pinch zooms along the Earth–Sgr A* line.
       Scale top is the default Earth-sized hole; bottom is about 1/500 of that.
-      The window has six icons up top, then a name, a type line, and a descriptor.
+      The window docks on the left, full height: a name, a type line, and a descriptor.
+      Its three buttons sit apart in the layer button holding area, just right of the window, under the top row.
+      Each button is split down the middle: the right half is on, the left half is off.
     </p>
     <div class="sheet-head ui-six" aria-hidden="true">
-      <span class="sheet-btn sheet-mark" style="color:${LAYER_SWATCH.polar}">${ICONS.polar}</span>
-      <span class="sheet-btn sheet-check">${CHECK_ICON}</span>
-      <span class="sheet-btn vis-on on">${POWER_ON_ICON}</span>
-      <span class="sheet-btn vis-off">${POWER_OFF_ICON}</span>
-      <span class="sheet-btn sheet-save">${SAVE_ICON}</span>
-      <span class="sheet-btn sheet-reset">${RESET_ICON}</span>
+      <span class="sheet-btn hold-split sheet-mark" style="color:${LAYER_SWATCH.polar}">${ICONS.polar}</span>
+      <span class="sheet-btn hold-split sheet-save">${SAVE_ICON}</span>
+      <span class="sheet-btn hold-split sheet-reset">${RESET_ICON}</span>
     </div>
     <p>
-      Top left is the layer mark, the same icon you tapped.
-      Top right is the checkmark. It closes the notes.
-      Green I turns the layer on. Red O turns it off.
-      The disc saves this layer’s look on this phone, not to Photos.
-      The curved arrow resets factory hue and luminosity.
+      Layer mark, the same icon you tapped: right half turns the layer on, left half turns it off.
+      Disc: right half saves this layer’s look on this phone (not to Photos); left half drops unsaved
+      changes and goes back to the look last saved.
+      Curved arrow: right half resets factory hue and luminosity; left half undoes that reset.
     </p>
     <p>
-      Under those six icons: the layer name, what kind of object it is, then the longer descriptor
+      In the window: the layer name, what kind of object it is, then the longer descriptor
       (capabilities and how this globe draws it).
     </p>
     <p>
-      The checkmark dismisses the notes. Sliding the Equipment stack up also dismisses them,
-      notes, sliders, and the whole tray. Tapping Equipment again does the same.
-      Tap the same stack icon while notes are open to close notes and sliders without putting the tray away.
+      Tap the same stack icon again to close the notes and sliders without putting the tray away.
+      Sliding the Equipment stack up closes notes, sliders, and the whole tray. Tapping Equipment again does the same.
     </p>
     <h2>Globe</h2>
     <p>
@@ -704,10 +689,11 @@ export function createHud(
             </div>
           </div>
         </div>
-        <aside class="copy-pane" id="copy-pane">
-          <aside class="layer-info" id="layer-info"></aside>
-        </aside>
       </div>
+      <aside class="copy-pane" id="copy-pane">
+        <aside class="layer-info" id="layer-info"></aside>
+      </aside>
+      <div class="layer-hold" id="layer-hold" role="group" aria-label="Layer button holding area"></div>
       <div class="floor" id="floor">
         <span class="floor-source" id="source-line">CelesTrak</span>
         <span class="floor-clock" id="clock"></span>
@@ -740,17 +726,40 @@ export function createHud(
   let clockText = "";
   const lookMap = loadLook();
   let brightId: LayerId | null = null;
+  /** Look each layer had just before its last factory reset, so the reset's left half can undo it. */
+  const beforeReset = new Map<LayerId, LayerLook>();
   const tray = root.querySelector<HTMLElement>("#tray")!;
   const copyPane = root.querySelector<HTMLElement>("#copy-pane")!;
   const layerInfo = root.querySelector<HTMLElement>("#layer-info")!;
+  /** Holding area for the layer's five buttons, apart from the notes window until Mo picks their place. */
+  const layerHold = root.querySelector<HTMLElement>("#layer-hold")!;
+  const chromeEl = root.querySelector<HTMLElement>(".chrome")!;
+  const toolbarEl = root.querySelector<HTMLElement>(".toolbar")!;
+  const floorEl = root.querySelector<HTMLElement>("#floor")!;
   const sheet = root.querySelector<HTMLElement>("#data-sheet")!;
   const uiSheet = root.querySelector<HTMLElement>("#ui-sheet")!;
   const toggle = root.querySelector<HTMLButtonElement>("#info-toggle")!;
   const uiBtn = root.querySelector<HTMLButtonElement>("#ui-toggle")!;
   const netBtn = root.querySelector<HTMLButtonElement>("#net-toggle")!;
 
+  /* Left notes window: right edge just past the Ui mark; text runs from under the top row to above the floor line. */
+  const placeCopyPane = () => {
+    if (!chromeEl.isConnected) return;
+    const c = chromeEl.getBoundingClientRect();
+    const ui = uiBtn.getBoundingClientRect();
+    const bar = toolbarEl.getBoundingClientRect();
+    const floor = floorEl.getBoundingClientRect();
+    if (ui.width) chromeEl.style.setProperty("--pane-w", `${Math.round(ui.right + 10)}px`);
+    if (bar.height) chromeEl.style.setProperty("--pane-top", `${Math.round(bar.bottom - c.top + 8)}px`);
+    if (floor.height) chromeEl.style.setProperty("--pane-bottom", `${Math.round(c.bottom - floor.top + 6)}px`);
+  };
+  window.addEventListener("resize", placeCopyPane);
+
   const syncCopyPane = () => {
-    copyPane.classList.toggle("open", layerInfo.classList.contains("open"));
+    const open = layerInfo.classList.contains("open");
+    if (open) placeCopyPane();
+    copyPane.classList.toggle("open", open);
+    layerHold.classList.toggle("open", open);
   };
 
   const syncSheets = () => {
@@ -786,7 +795,8 @@ export function createHud(
       brightPanel.style.setProperty("--bright", css);
       brightPanel.style.setProperty("--look-base", lookCss(LAYER_SWATCH[id], lookMap[id].hue, 1));
       layerInfo.style.setProperty("--look", css);
-      const mark = layerInfo.querySelector<HTMLElement>(".sheet-mark");
+      layerHold.style.setProperty("--look", css);
+      const mark = layerHold.querySelector<HTMLElement>(".sheet-mark");
       if (mark) mark.style.color = css;
     }
     for (const card of root.querySelectorAll<HTMLElement>(`.inspect-card[data-layer="${id}"]`)) {
@@ -836,13 +846,12 @@ export function createHud(
   };
 
   const syncPower = (on: boolean) => {
-    const visOn = layerInfo.querySelector<HTMLButtonElement>("#vis-on");
-    const visOff = layerInfo.querySelector<HTMLButtonElement>("#vis-off");
-    if (!visOn || !visOff) return;
-    visOn.classList.toggle("on", on);
-    visOff.classList.toggle("on", !on);
-    visOn.setAttribute("aria-pressed", String(on));
-    visOff.setAttribute("aria-pressed", String(!on));
+    const mark = layerHold.querySelector<HTMLElement>(".sheet-mark");
+    if (!mark) return;
+    mark.classList.toggle("is-on", on);
+    mark.classList.toggle("is-off", !on);
+    mark.querySelector(".half-on")?.setAttribute("aria-pressed", String(on));
+    mark.querySelector(".half-off")?.setAttribute("aria-pressed", String(!on));
   };
 
   const setOpacity = (id: LayerId, v: number, persist: boolean, fromMesh = false) => {
@@ -890,16 +899,12 @@ export function createHud(
     if (persist) persistLook(lookMap);
   };
 
-  const hideLayerCopy = () => {
-    layerInfo.classList.remove("open");
-    syncCopyPane();
-  };
-
   const closeLayerSheet = () => {
     if (brightId === "galaxy" || layerInfo.dataset.layer === "galaxy") onReleaseGalaxy();
     layerInfo.classList.remove("open");
     layerInfo.innerHTML = "";
     layerInfo.dataset.layer = "";
+    layerHold.innerHTML = "";
     brightPanel.classList.remove("open");
     brightPanel.classList.remove("hue-off");
     dock.classList.remove("expanded");
@@ -986,30 +991,42 @@ export function createHud(
       brightPanel.style.setProperty("--factory-opacity", clampOpacity(f.opacity).toFixed(4));
     }
     layerInfo.style.setProperty("--look", css);
+    layerHold.style.setProperty("--look", css);
     paintHue(look.hue);
     paintOpacity(look.opacity);
     paintLum(look.lum);
     const pressed = root.querySelector(`.layer[data-layer="${id}"]`)?.getAttribute("aria-pressed") === "true";
+    /* Each held button is split: right half = on, left half = off. */
+    const split = (cls: string, icon: string, offLabel: string, onLabel: string, style = "") => `
+        <div class="sheet-btn hold-split ${cls}"${style}>
+          ${icon}
+          <button type="button" class="half half-off" title="${offLabel}" aria-label="${offLabel}"></button>
+          <button type="button" class="half half-on" title="${onLabel}" aria-label="${onLabel}"></button>
+        </div>`;
+    layerHold.innerHTML =
+      split("sheet-mark", ICONS[id], `${LAYER_LABEL[id]} off`, `${LAYER_LABEL[id]} on`, ` style="color:${css}"`) +
+      split("sheet-save", SAVE_ICON, "Back to saved look", "Save look") +
+      split("sheet-reset", RESET_ICON, "Undo reset", "Reset to factory");
     layerInfo.innerHTML = `<section class="sheet">
-      <div class="sheet-head">
-        <button type="button" class="sheet-btn sheet-mark" style="color:${css}" title="${LAYER_LABEL[id]}">${ICONS[id]}<span class="sr">${LAYER_LABEL[id]}</span></button>
-        <button type="button" class="sheet-btn sheet-check" title="Close notes">${CHECK_ICON}<span class="sr">Close notes</span></button>
-        <button type="button" class="sheet-btn vis-on" id="vis-on" title="On">${POWER_ON_ICON}<span class="sr">On</span></button>
-        <button type="button" class="sheet-btn vis-off" id="vis-off" title="Off">${POWER_OFF_ICON}<span class="sr">Off</span></button>
-        <button type="button" class="sheet-btn sheet-save" id="bright-save" title="Save">${SAVE_ICON}<span class="sr">Save</span></button>
-        <button type="button" class="sheet-btn sheet-reset" id="bright-reset" title="Reset">${RESET_ICON}<span class="sr">Reset</span></button>
-      </div>
       <h2>${row.name}</h2>
       <p class="sheet-type">${row.type}</p>
       <p class="sheet-detail">${row.capabilities}</p>
       <p class="sheet-detail">${row.detail}</p>
     </section>`;
     syncPower(pressed);
-    layerInfo.querySelector(".sheet-check")?.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      hideLayerCopy();
-    });
-    layerInfo.querySelector("#vis-on")?.addEventListener("click", (ev) => {
+    const flash = (el: Element | null | undefined, ms: number) => {
+      const btn = el?.closest(".hold-split");
+      if (!btn) return;
+      btn.classList.add("flash");
+      window.setTimeout(() => btn.classList.remove("flash"), ms);
+    };
+    const applyLook = (to: LayerLook, persist: boolean) => {
+      if (isIslShell(id)) lookMap[id].own = to.own;
+      setHue(id, to.hue, false, isIslShell(id));
+      setOpacity(id, to.opacity, false, isIslShell(id));
+      setLum(id, to.lum, persist, isIslShell(id));
+    };
+    layerHold.querySelector(".sheet-mark .half-on")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
       onVisible(id, true);
       if (id === "galaxy") {
@@ -1017,7 +1034,7 @@ export function createHud(
         onFrameGalaxy();
       }
     });
-    layerInfo.querySelector("#vis-off")?.addEventListener("click", (ev) => {
+    layerHold.querySelector(".sheet-mark .half-off")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
       onVisible(id, false);
       if (id === "galaxy") {
@@ -1025,21 +1042,24 @@ export function createHud(
         onReleaseGalaxy();
       }
     });
-    layerInfo.querySelector("#bright-save")?.addEventListener("click", (ev) => {
+    layerHold.querySelector(".sheet-save .half-on")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
       if (isIslShell(id)) lookMap[id].own = true;
       persistLook(lookMap);
       paintLook(id);
-      const btn = ev.currentTarget as HTMLElement;
-      btn.classList.add("flash");
+      flash(ev.currentTarget as Element, 720);
       brightPanel.classList.add("saved");
-      window.setTimeout(() => {
-        btn.classList.remove("flash");
-        brightPanel.classList.remove("saved");
-      }, 720);
+      window.setTimeout(() => brightPanel.classList.remove("saved"), 720);
     });
-    layerInfo.querySelector("#bright-reset")?.addEventListener("click", (ev) => {
+    /* Save off: drop unsaved slider changes on this layer, back to the look last saved on this phone. */
+    layerHold.querySelector(".sheet-save .half-off")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
+      applyLook(loadLook()[id], false);
+      flash(ev.currentTarget as Element, 520);
+    });
+    layerHold.querySelector(".sheet-reset .half-on")?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      beforeReset.set(id, { ...lookMap[id] });
       if (isIslShell(id)) lookMap[id].own = false;
       const fresh = factoryLook(id);
       setHue(id, fresh.hue, false, isIslShell(id));
@@ -1049,9 +1069,16 @@ export function createHud(
         paintSgrScale(1);
         onSgrScale(1);
       }
-      const btn = ev.currentTarget as HTMLElement;
-      btn.classList.add("flash");
-      window.setTimeout(() => btn.classList.remove("flash"), 520);
+      flash(ev.currentTarget as Element, 520);
+    });
+    /* Reset off: undo the last reset on this layer, back to the values it had just before. */
+    layerHold.querySelector(".sheet-reset .half-off")?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const prev = beforeReset.get(id);
+      if (!prev) return;
+      beforeReset.delete(id);
+      applyLook(prev, true);
+      flash(ev.currentTarget as Element, 520);
     });
     syncCopyPane();
   };
