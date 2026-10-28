@@ -4,6 +4,7 @@ import { pollDish, type DishSample } from "./dish";
 import { dishLockSlots, EMPTY_DISH_LOCKS, fillDishLocks, type DishLockState } from "./dish-locks";
 import { Globe, type HoloLock } from "./globe";
 import { createHud } from "./hud";
+import { watchDuoFrontScreen } from "./duo-front";
 import { buildFeeders, islFromPairs, moveIslEnds, type IslLines } from "./links";
 import { fillFccSection } from "./fcc";
 import { CLASS_CODE, capacityLine, FCC_SHELLS, inferClass } from "./capacity";
@@ -759,9 +760,12 @@ document.addEventListener("visibilitychange", () => {
 
 raf = requestAnimationFrame(frame);
 void boot();
-void fillFccSection(hudRoot);
+const hudChrome = hudRoot.querySelector<HTMLElement>(".chrome")!;
+void fillFccSection(hudChrome);
 /* Mo's private builds only: compiled out of the public web and Release iOS bundles (vite.config.ts). */
-if (__PRIVATE_INTAKE__) void import("./umbrella-ui").then((m) => m.fillUmbrellaIntake(hudRoot));
+if (__PRIVATE_INTAKE__) void import("./umbrella-ui").then((m) => m.fillUmbrellaIntake(hudChrome));
+/* Duo closed front screen: globe only, no controls (chrome removed there, restored when opened). */
+if (nativeHandler()) watchDuoFrontScreen(hudRoot, hudChrome);
 
 setInterval(() => {
   if (sats.length) worker.postMessage({ type: "tick", t: Date.now() });

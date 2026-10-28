@@ -239,7 +239,7 @@ function uiGuideHtml(): string {
     </p>
     <h2>Equipment stack</h2>
     <p>
-      Tap Equipment to hang a 12 mm icon column on the left, no panel.
+      Tap Equipment to hang a 12 mm icon column on the right, no panel.
       Newest launches sits on top, then Polar through Orbital path, with Direct to Cell under VLEO.
       Earth, Continents, and Galactic center sit in their own three-tile stack at the bottom.
       Active tiles glow in their color. Inactive tiles dim.
@@ -247,7 +247,7 @@ function uiGuideHtml(): string {
     ${stack}
     <h2>Notes window</h2>
     <p>
-      Tap any stack icon and a window opens on the right. Hue and luminosity sliders float beside the stack,
+      Tap any stack icon and a window opens just left of the stack. Hue and luminosity sliders float beside the stack,
       hue above luminosity, split at φ. Laser mesh hides the hue slider.
       Each thumb is a live swatch in the layer's current colour; the luminosity rail previews the glow
       from dark to white-hot, and its thumb's halo grows as you brighten. A faint tick on each rail marks

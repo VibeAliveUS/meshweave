@@ -99,9 +99,10 @@ canvas#globe {
   flex: 1 1 auto;
   min-height: 0;
   pointer-events: none;
-  flex-direction: row;
+  /* Equipment stack on the right edge; notes window opens just left of it. */
+  flex-direction: row-reverse;
   align-items: stretch;
-  justify-content: space-between;
+  justify-content: flex-start;
   margin: 8px calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));
   touch-action: pan-y;
 }
@@ -141,6 +142,19 @@ canvas#globe {
 .dock:has(.bright-panel.open) {
   grid-template-columns: var(--dock-btn) var(--dock-btn);
   width: calc(2 * var(--dock-btn));
+}
+
+/* Mirrored for the right edge: icons hug the edge, sliders sit just inboard of them. */
+.dock.expanded .dock-icons,
+.dock:has(.bright-panel.open) .dock-icons {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.dock.expanded .dock-sliders,
+.dock:has(.bright-panel.open) .dock-sliders {
+  grid-column: 1;
+  grid-row: 1;
 }
 
 .dock-icons {
@@ -536,7 +550,7 @@ html.web .data-sheet .info-body {
   max-width: calc(2 * var(--info-btn) + 6px + 18px);
   min-width: 0;
   align-self: stretch;
-  margin-left: auto;
+  margin-right: 6px;
   background: var(--panel);
   border: 1px solid var(--gold-dim);
   backdrop-filter: blur(18px);
@@ -1452,7 +1466,7 @@ a.home-star {
 /* Value readout floats beside the thumb only while dragging or focused. */
 .look-readout {
   position: absolute;
-  left: calc(100% + 2.2mm);
+  right: calc(100% + 2.2mm);
   top: 50%;
   transform: translateY(-50%);
   padding: 2px 7px;
