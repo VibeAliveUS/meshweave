@@ -38,3 +38,5 @@ await grab(
 }
 
 console.log("Gateways are vendored from HuggingFace (CC-BY-4.0). Re-fetch parquet separately if needed.");
+
+await import("./fetch-fcc.mjs");

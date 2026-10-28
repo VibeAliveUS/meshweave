@@ -34,10 +34,12 @@ npm run fetch-data
 | Layer | Source |
 | --- | --- |
 | Satellite positions | [CelesTrak Supplemental GP](https://celestrak.org/NORAD/elements/supplemental/) fitted to SpaceX ephemerides; fallback [GP / TLE](https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=json) |
+| FCC shells | Faint reference rings for the Gen2 shells in [FCC DA 26-36](https://docs.fcc.gov/public/attachments/DA-26-36A1.pdf) (Jan 9, 2026). Credit: FCC. |
+| Capacity / power | SpaceX: V2 Mini ~96 Gbps down, V3 1,024 Gbps design target, lasers 100 Gbps sustained / 200 peak, ~9,000 lasers >42 PB/day (2024). Solar power is **est.** only: filed array area × 1361 W/m² × 18–22 % (assumed silicon cells), beginning of life. |
 | SpaceX ephemerides | [api.starlink.com public files](https://api.starlink.com/public-files/ephemerides/README.md) — 72-hour Modified ITC, ~8 hour cadence. Too large to render directly; SupGP is the usable fit. |
 | Gateways | [juliensimon/starlink-ground-stations](https://huggingface.co/datasets/juliensimon/starlink-ground-stations) (CC-BY-4.0), from FCC IBFS and community lists |
 
-Gold lines are **not** Starlink traffic. Laser mesh is an in-plane necklace inside each operational shell, plus fainter cross-plane links to the nearest bird in the next plane of the same shell (drawing only; routing stays in-plane). Pulses along the links are a style. Feeder lines are one gateway to one satellite (25° mask). The Wi-Fi dish lock still holds two birds, briefly three, at handover.
+Gold lines are **not** Starlink traffic. Laser mesh: each working bird links to up to three nearest birds in its own shell (shortest first, degree-capped), about every hundredth bird also hops to the nearest bird in the shell above or below, and each link is lit by a stable, slowly re-rolling random draw weighted by distance, shell and inferred class, so the web stays unsaturated. Topology is built in a Web Worker; segments fully behind the limb are clipped in the vertex shader (drawing only; routing stays in-plane). Pulses along the links are a style. Feeder lines are one gateway to one satellite (25° mask). The Wi-Fi dish lock still holds two birds, briefly three, at handover.
 
 Positions are SGP4 in ECEF, then mapped onto a sphere of radius 6378.137 km.
 

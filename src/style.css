@@ -1527,3 +1527,48 @@ a.home-star {
     transform: translate(-50%, 50%);
   }
 }
+
+/* Capacity line on tap cards: quiet, one step below the tags. */
+.inspect-card .cap-line {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 0.86em;
+  opacity: 0.72;
+  letter-spacing: 0.01em;
+}
+
+/* Info sheet: per-class power and comms table. */
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84em;
+  margin: 6px 0 10px;
+}
+.spec-table th,
+.spec-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.spec-table th {
+  font-weight: 600;
+  opacity: 0.75;
+}
+.spec-table small {
+  opacity: 0.6;
+}
+
+/* Info sheet: Starlink at the FCC. */
+.fcc-total { margin-bottom: 4px; }
+.fcc-chart { display: block; width: 100%; max-width: 360px; margin: 4px 0; }
+.fcc-chart .bars rect { fill: rgba(159, 180, 255, 0.55); }
+.fcc-chart .cum { fill: none; stroke: #ffd36a; stroke-width: 1.4; opacity: 0.85; }
+.fcc-chart text { fill: currentColor; opacity: 0.6; font-size: 7px; }
+.fcc-chart text.v { opacity: 0.8; font-size: 6.5px; }
+.fcc-note { font-size: 0.84em; opacity: 0.7; }
+.fcc-list { padding-left: 1.2em; margin: 6px 0; }
+.fcc-list li { margin: 0 0 7px; line-height: 1.35; }
+.fcc-date { font-weight: 600; }
+.fcc-docket, .fcc-order { font-size: 0.82em; opacity: 0.72; padding: 0 5px; border-radius: 6px; background: rgba(255, 255, 255, 0.07); }
+.fcc-order { color: #ffd36a; }

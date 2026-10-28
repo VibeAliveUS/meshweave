@@ -1,4 +1,5 @@
 import { defaultHueFromHex, lookCss } from "./color";
+import { CLASS_SPECS, solarKw } from "./capacity";
 import {
   FLEET_LAYERS,
   GLOBE_LAYERS,
@@ -69,6 +70,11 @@ const ICONS: Record<LayerId, string> = {
     <ellipse cx="13" cy="13" rx="3.7" ry="9.25"/>
     <path d="M3.75 13h18.5"/>
     <path d="M5.6 8.2h14.8M5.6 17.8h14.8"/>
+  </svg>`,
+  shells: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <circle cx="13" cy="13" r="4.6"/>
+    <ellipse cx="13" cy="13" rx="10.6" ry="4.2" transform="rotate(-28 13 13)"/>
+    <ellipse cx="13" cy="13" rx="10.6" ry="4.2" transform="rotate(38 13 13)" opacity=".55"/>
   </svg>`,
   galaxy: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
     <circle cx="13" cy="13" r="8.4"/>
@@ -190,11 +196,12 @@ function uiGuideHtml(): string {
     deorbit: "Coming down (below ~315 km). Shown for completeness; skipped by routing.",
     gateway: "Live ground stations. The modeled dish path exits here into fiber.",
     planned: "Filed or reported sites, not confirmed live. Dimmer; never a path exit.",
-    isl: "Drawn laser neighbors inside each shell, in-plane bright and cross-plane faint, with light pulses running along them. Not live SpaceX traffic.",
+    isl: "Up to three nearest-neighbour lasers per bird inside its shell, about one bird in a hundred hopping to the shell above or below, each link lit by chance. Light pulses run along them. Not live SpaceX traffic.",
     feeder: "One live gateway to one satellite overhead. A modeled landing point, not live traffic.",
     orbit: "~96 minutes of path for the selected or dish-locked bird — about one trip around Earth.",
     earth: "Night Earth and city lights. Off hides the globe and atmosphere.",
     coast: "Glowing continent outlines. A map, not country borders.",
+    shells: "Faint rings for the FCC-authorized Gen2 shells (DA 26-36, Jan 2026). Reference only, not satellites.",
     galaxy:
       "Milky Way band plus a lensed Sagittarius A*. Tap to fly onto the Earth–black-hole line; leave the tile or turn the layer off to unlock.",
   };
@@ -410,11 +417,16 @@ export function createHud(
           </p>
           <h2>Sky</h2>
           <p>
-            Catalog from CelesTrak. Primary feed is Supplemental GP, which Dr. T.S. Kelso
-            fits to SpaceX’s public ephemerides. Fallback is the operational GP / TLE group.
-            SpaceX also posts 72-hour Modified ITC ephemeris files, refreshed about every
-            eight hours, at
-            <a href="https://api.starlink.com/public-files/ephemerides/README.md" target="_blank" rel="noreferrer">api.starlink.com</a>.
+            Positions come first from SpaceX’s own data: CelesTrak Supplemental GP
+            (sup-gp.php, FILE=starlink), which Dr. T.S. Kelso fits to the ephemerides SpaceX
+            publishes about every eight hours. If that fails the app uses the operational GP / TLE
+            group, then the last good download saved on the device, then the snapshot shipped
+            with the app. The line under the clock names the feed in use and the newest element
+            epoch. SpaceX’s raw 72-hour Modified ITC files at
+            <a href="https://api.starlink.com/public-files/ephemerides/README.md" target="_blank" rel="noreferrer">api.starlink.com</a>
+            are per satellite and too heavy to load here. Because every dot is propagated from
+            these live elements, birds SpaceX is lowering from ~550 km toward the 480 km shells
+            show up at their new height on their own.
           </p>
           <p>
             The star shell is NASA Goddard SVS Deep Star Maps 2020
@@ -456,15 +468,53 @@ export function createHud(
           </p>
           <h2>Gold lines</h2>
           <p>
-            Starlink does not publish live per-user traffic. The laser mesh is an
-            in-plane necklace inside each operational shell, plus fainter cross-plane links
-            from each bird to its nearest neighbor in the next plane of the same shell, hidden
-            where Earth blocks the line of sight. The light pulses running along the links are
-            a style, not packets. Shells do not cross-link, and the modeled dish path still
-            routes in-plane only. Raising and deorbit birds are not linked.
-            Mesh brightness can cover the 53°, 43°, and VLEO shells. The VLEO tile is the
-            ~330–370 km band (V3 and Direct-to-Cell). Each live gateway locks to one satellite
-            (and each satellite to one gateway) above about 25° elevation. This is not SpaceX routing.
+            Starlink does not publish live per-user traffic. The laser mesh links each working
+            bird to its nearest neighbours in the same shell, shortest first, with at most three
+            lasers per bird (Starlink V2 Minis carry about that many). About every hundredth bird
+            also reaches the nearest bird in the shell just above or below it. Each candidate link
+            is then lit or left idle by chance — likelier when it is short, in a main shell and
+            between higher-capacity classes — and each link keeps its roll for about 45 seconds
+            before it may re-roll, so the web looks organic instead of saturated. Links Earth blocks
+            are dropped, and links fully behind the globe are not drawn. The light pulses are a
+            style, not packets, and the modeled dish path still routes in-plane only. Raising and
+            deorbit birds are not linked. Each live gateway locks to one satellite (and each
+            satellite to one gateway) above about 25° elevation. This is not SpaceX routing.
+          </p>
+          <h2>Capacity and power</h2>
+          <p>
+            SpaceX figures, not measured here: a V2 Mini serves about 96 Gbps of downlink, and a
+            V3 is designed for more than 1 Tbps (1,024 Gbps; a design target, V3 is not in
+            service). Its laser links run 100 Gbps sustained and up to 200 Gbps peak, and about
+            9,000 lasers across the fleet carried more than 42 PB a day (SpaceX, 2024). The class
+            on a tap card is inferred from launch date — v1.5 from September 2021, V2 Mini from
+            27 February 2023 — and labelled as inferred; some 2023 launches still carried v1.5.
+          </p>
+          <table class="spec-table">
+            <tr><th>Class</th><th>Solar array</th><th>Solar power (est.)</th><th>Comms</th></tr>
+            ${CLASS_SPECS.map((c) => {
+              const kw = c.areaM2 == null ? "not published" : `est. ${solarKw(c.areaM2).map((v) => v.toFixed(0)).join("–")} kW`;
+              return `<tr><td>${c.name}</td><td>${c.arrays}${c.areaM2 != null ? ` · ${c.areaM2} m²` : ""}<br><small>${c.areaNote}</small></td><td>${kw}</td><td>${c.comms}</td></tr>`;
+            }).join("")}
+          </table>
+          <p>
+            <b>How the power is estimated.</b> SpaceX does not publish solar output for any
+            Starlink class, so every power figure is labelled est.: array area × 1,361 W/m²
+            (sunlight above the atmosphere, panel facing the Sun, beginning of life) × 18–22 %.
+            That efficiency is assumed for the silicon cells Starlink reportedly uses instead of
+            triple-junction GaAs (about 30 %, which would give roughly a third more). Packing,
+            wiring, heat, ageing and SpaceX’s deliberate off-pointing near the terminator all
+            lower real output, and each orbit spends about a third in Earth’s shadow. Array
+            sizes are SpaceX’s own dimensions in its FCC filings (also quoted by Mallama 2023)
+            and, for v1.0, SpaceX via Jonathan McDowell (2020).
+          </p>
+          <h2>Authorized shells</h2>
+          <p>
+            The faint rings are the Gen2 shells in FCC Authorization and Order
+            <a href="https://docs.fcc.gov/public/attachments/DA-26-36A1.pdf" target="_blank" rel="noreferrer">DA 26-36</a>
+            (Space Bureau, released January 9, 2026): 340 km at 53°, 345 km at 48°, 350 km at 38°,
+            355 km at 43°, 360 km at 96.9°, 365 km and 475 km at 32° (or 28°), 480 km at 53°, and
+            485 km at 43°. Credit: Federal Communications Commission. Each ring is one sample
+            plane, not a satellite.
           </p>
           <h2>New birds and phones</h2>
           <p>
@@ -482,6 +532,8 @@ export function createHud(
             (<a href="https://docs.fcc.gov/public/attachments/DA-24-1193A1.pdf" target="_blank" rel="noreferrer">FCC DA 24-1193</a>).
             The ripple is a style, not a live footprint.
           </p>
+          <h2>Starlink at the FCC</h2>
+          <div id="fcc-box" class="fcc-box">Loading FCC filings…</div>
           <h2>Error</h2>
           <p>
             SGP4 is an approximation. Maneuvers, drag, and stale elements show up as
@@ -1300,11 +1352,19 @@ export function createHud(
       const el = root.querySelector("#status-line");
       if (el) el.textContent = text;
     },
-    setSource(source: CatalogSource, count?: number) {
-      const el = root.querySelector("#source-line");
+    setSource(source: CatalogSource, count?: number, epochMs?: number) {
+      const el = root.querySelector<HTMLElement>("#source-line");
       if (!el) return;
-      const name = source === "supgp" ? "CelesTrak SupGP" : source === "gp" ? "CelesTrak GP" : "cached OMM";
-      el.textContent = count != null ? `${name} · ${count.toLocaleString()}` : name;
+      const name =
+        source === "supgp" ? "SpaceX SupGP" : source === "gp" ? "GP fallback" : "Bundled snapshot";
+      const bits = [name];
+      if (count != null) bits.push(count.toLocaleString());
+      if (epochMs != null && Number.isFinite(epochMs)) {
+        const hrs = Math.max(0, (Date.now() - epochMs) / 3600000);
+        bits.push(hrs < 1 ? "<1 h old" : `${hrs.toFixed(0)} h old`);
+      }
+      el.textContent = bits.join(" · ");
+      el.title = "Position source: SupGP is fitted by CelesTrak to SpaceX’s ~8-hourly ephemerides; GP is the fallback; the bundled snapshot is last resort.";
     },
     setLoading(text: string | null) {
       const wrap = root.querySelector("#load");
@@ -1324,6 +1384,11 @@ export function createHud(
         if (el) el.textContent = n.toLocaleString();
         btn.title = `${LAYER_LABEL[id]} · ${n.toLocaleString()} — ${LAYER_HINT[id]}`;
       }
+    },
+    setCount(id: LayerId, n: number) {
+      const btn = root.querySelector<HTMLElement>(`.layer[data-layer="${id}"]`);
+      const el = btn?.querySelector("[data-count]");
+      if (el) el.textContent = n.toLocaleString();
     },
     setPressed(id: LayerId, on: boolean) {
       const btn = root.querySelector(`.layer[data-layer="${id}"]`);

@@ -1,0 +1,243 @@
+{
+ "generatedAt": "2026-10-28T13:51:52.009Z",
+ "filers": [
+  "Space Exploration Technologies Corp.",
+  "Space Exploration Holdings, LLC",
+  "Starlink"
+ ],
+ "total": 547,
+ "firstDate": "2012-09-19",
+ "years": [
+  {
+   "year": "2012",
+   "count": 2,
+   "cumulative": 2
+  },
+  {
+   "year": "2013",
+   "count": 1,
+   "cumulative": 3
+  },
+  {
+   "year": "2014",
+   "count": 1,
+   "cumulative": 4
+  },
+  {
+   "year": "2015",
+   "count": 4,
+   "cumulative": 8
+  },
+  {
+   "year": "2016",
+   "count": 6,
+   "cumulative": 14
+  },
+  {
+   "year": "2017",
+   "count": 24,
+   "cumulative": 38
+  },
+  {
+   "year": "2018",
+   "count": 16,
+   "cumulative": 54
+  },
+  {
+   "year": "2019",
+   "count": 10,
+   "cumulative": 64
+  },
+  {
+   "year": "2020",
+   "count": 52,
+   "cumulative": 116
+  },
+  {
+   "year": "2021",
+   "count": 43,
+   "cumulative": 159
+  },
+  {
+   "year": "2022",
+   "count": 58,
+   "cumulative": 217
+  },
+  {
+   "year": "2023",
+   "count": 65,
+   "cumulative": 282
+  },
+  {
+   "year": "2024",
+   "count": 112,
+   "cumulative": 394
+  },
+  {
+   "year": "2025",
+   "count": 73,
+   "cumulative": 467
+  },
+  {
+   "year": "2026",
+   "count": 80,
+   "cumulative": 547
+  }
+ ],
+ "months": [
+  {
+   "month": "2025-11",
+   "count": 5
+  },
+  {
+   "month": "2025-12",
+   "count": 5
+  },
+  {
+   "month": "2026-01",
+   "count": 9
+  },
+  {
+   "month": "2026-02",
+   "count": 9
+  },
+  {
+   "month": "2026-03",
+   "count": 10
+  },
+  {
+   "month": "2026-04",
+   "count": 7
+  },
+  {
+   "month": "2026-05",
+   "count": 7
+  },
+  {
+   "month": "2026-06",
+   "count": 7
+  },
+  {
+   "month": "2026-07",
+   "count": 8
+  },
+  {
+   "month": "2026-08",
+   "count": 8
+  },
+  {
+   "month": "2026-09",
+   "count": 11
+  },
+  {
+   "month": "2026-10",
+   "count": 4
+  }
+ ],
+ "recent": [
+  {
+   "date": "2026-10-23",
+   "docket": "WT 19-116, GN 23-65",
+   "kind": "ECFS",
+   "summary": "Notice of ex parte · Ex Parte summary - SCS 2.0 pre-Sunshine",
+   "url": "https://www.fcc.gov/ecfs/document/26110083691/1",
+   "id": "26110083691"
+  },
+  {
+   "date": "2026-10-21",
+   "docket": "WT 26-187",
+   "kind": "Order",
+   "summary": "DA 26-1129 · WTB consents to Starlink Spectrum Holdings taking control of three AWS-3 licenses (TLG) for D2D",
+   "url": "https://docs.fcc.gov/public/attachments/DA-26-1129A1.pdf"
+  },
+  {
+   "date": "2026-10-15",
+   "docket": "GN 26-257",
+   "kind": "ECFS",
+   "summary": "Letter · SpaceX - Iridium Oct. 15 Letter",
+   "url": "https://www.fcc.gov/ecfs/document/26110081829/1",
+   "id": "26110081829"
+  },
+  {
+   "date": "2026-10-13",
+   "docket": "WC 26-133, WC 13-184",
+   "kind": "ECFS",
+   "summary": "Comment · SpaceX E-Rate Comments",
+   "url": "https://www.fcc.gov/ecfs/document/26110081410/1",
+   "id": "26110081410"
+  },
+  {
+   "date": "2026-10-06",
+   "docket": "OIA 24-30",
+   "kind": "ECFS",
+   "summary": "Comment · SpaceX WAC Comments (10-6-2026)",
+   "url": "https://www.fcc.gov/ecfs/document/26110079690/1",
+   "id": "26110079690"
+  },
+  {
+   "date": "2026-10-06",
+   "docket": "GN 25-340",
+   "kind": "Order",
+   "summary": "DA 26-1078 · Space Bureau and WTB authorize the SpaceX NGSO MSS system and SCS (SAT-LOA-20250916-00282)",
+   "url": "https://docs.fcc.gov/public/attachments/DA-26-1078A1.pdf"
+  },
+  {
+   "date": "2026-09-25",
+   "docket": "SB 25-180, WT 23-158",
+   "kind": "ECFS",
+   "summary": "Letter · SpaceX - Iridium Sept. 25 Letter",
+   "url": "https://www.fcc.gov/ecfs/document/26110078312/1",
+   "id": "26110078312"
+  },
+  {
+   "date": "2026-09-25",
+   "docket": "SB 25-180, WT 23-158",
+   "kind": "ECFS",
+   "summary": "Letter · SpaceX Spectrum Abundance RIA Ex Parte",
+   "url": "https://www.fcc.gov/ecfs/document/26110078311/1",
+   "id": "26110078311"
+  },
+  {
+   "date": "2026-09-24",
+   "docket": "ET 13-115, RM-12025",
+   "kind": "ECFS",
+   "summary": "Reply to comments · SpaceX Reply Comments Launch PN",
+   "url": "https://www.fcc.gov/ecfs/document/26110078211/1",
+   "id": "26110078211"
+  },
+  {
+   "date": "2026-09-23",
+   "docket": "SB 25-180, WT 23-158",
+   "kind": "ECFS",
+   "summary": "Notice of ex parte · SpaceX - Spectrum Abundance Ex Parte 20260923",
+   "url": "https://www.fcc.gov/ecfs/document/26110077976/1",
+   "id": "26110077976"
+  },
+  {
+   "date": "2026-09-21",
+   "docket": "SB 25-180, WT 23-158",
+   "kind": "ECFS",
+   "summary": "Notice of ex parte · SpaceX - Spectrum Abundance Ex Parte 20260921",
+   "url": "https://www.fcc.gov/ecfs/document/26110077593/1",
+   "id": "26110077593"
+  },
+  {
+   "date": "2026-09-17",
+   "docket": "SB 25-157",
+   "kind": "ECFS",
+   "summary": "Notice of ex parte · SpaceX Reference Link ex parte",
+   "url": "https://www.fcc.gov/ecfs/document/26110076953/1",
+   "id": "26110076953"
+  },
+  {
+   "date": "2026-09-14",
+   "docket": "ET 13-115, RM-12025",
+   "kind": "ECFS",
+   "summary": "Comment · SpaceX Launch PN Comment",
+   "url": "https://www.fcc.gov/ecfs/document/26110076656/1",
+   "id": "26110076656"
+  }
+ ],
+ "method": "Every ECFS filing whose filer name is exactly one of the three SpaceX names, from publicapi.fcc.gov/ecfs/filings, de-duplicated by submission id and dated by receipt in U.S. Eastern time. Orders are a short hand-checked list from docs.fcc.gov.",
+ "excludes": "Not counted: satellite and earth-station applications in ICFS/IBFS, ULS licence filings, FCC orders, and filings submitted under other names (law firms, affiliates)."
+}
