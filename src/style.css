@@ -1578,7 +1578,7 @@ a.home-star {
 .fcc-strip { display: flex; gap: 2px; height: 9px; max-width: 360px; border-radius: 5px; overflow: hidden; margin: 2px 0 8px; }
 .fcc-seg { display: block; min-width: 3px; }
 .fcc-buckets { list-style: none; padding: 0; margin: 0 0 6px; }
-.fcc-bucket { margin: 0 0 9px; line-height: 1.35; }
+.fcc-bucket { margin: 0 0 12px; line-height: 1.35; }
 .fcc-bucket-head { display: flex; align-items: center; gap: 7px; }
 .fcc-count { margin-left: auto; font-variant-numeric: tabular-nums; opacity: 0.78; }
 .fcc-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 9px; }
@@ -1587,12 +1587,44 @@ a.home-star {
 .fcc-bucket .fcc-note { margin: 1px 0 0 16px; }
 .fcc-rules { margin-left: 0; }
 .fcc-rules ul { padding-left: 1.1em; margin: 4px 0; }
-.b-d2c { background: #6fd3ff; }
-.b-launch { background: #ff9a5c; }
-.b-intl { background: #b59cff; }
-.b-transfer { background: #ffd36a; }
-.b-ghz12 { background: #5fe0a8; }
-.b-midband { background: #ff7fb8; }
-.b-debris { background: #c9c3a8; }
-.b-unknown { background: rgba(255, 255, 255, 0.28); }
+.b-d2c { --fcc-c: #6fd3ff; }
+.fcc-seg.b-d2c { background: var(--fcc-c); }
+.b-launch { --fcc-c: #ff9a5c; }
+.fcc-seg.b-launch { background: var(--fcc-c); }
+.b-intl { --fcc-c: #b59cff; }
+.fcc-seg.b-intl { background: var(--fcc-c); }
+.b-transfer { --fcc-c: #ffd36a; }
+.fcc-seg.b-transfer { background: var(--fcc-c); }
+.b-ghz12 { --fcc-c: #5fe0a8; }
+.fcc-seg.b-ghz12 { background: var(--fcc-c); }
+.b-midband { --fcc-c: #ff7fb8; }
+.fcc-seg.b-midband { background: var(--fcc-c); }
+.b-debris { --fcc-c: #c9c3a8; }
+.fcc-seg.b-debris { background: var(--fcc-c); }
+.b-unknown { --fcc-c: #6e6e74; }
+.fcc-seg.b-unknown { background: var(--fcc-c); }
 .fcc-updated { font-size: 0.78em; opacity: 0.5; margin-top: 4px; }
+
+/* Group marker: the title's circle, its left half running up through the description (flat face on
+   the centre line, round cap on top) and its right half running down to the last listing row
+   (round cap at the bottom). Pure layout, so it follows open/closed "Newest" lists and resizes. */
+.fcc-bucket { --d: 9px; --mid: 0.7em; position: relative; padding-left: calc(var(--d) + 7px); }
+.fcc-up, .fcc-down { position: relative; }
+.fcc-up { padding-bottom: 3px; }
+.fcc-desc { margin: 0; font-size: 0.86em; line-height: 1.42; opacity: 0.82; }
+.fcc-down .fcc-bucket-head { line-height: calc(2 * var(--mid)); white-space: nowrap; }
+.fcc-down > :last-child, .fcc-down details[open] > ol { margin-bottom: 0; }
+.fcc-down > :last-child > :last-child { margin-bottom: 0; }
+.fcc-down::before {
+  content: ""; position: absolute; left: calc(-1 * (var(--d) + 7px)); top: calc(var(--mid) - var(--d) / 2);
+  width: var(--d); height: var(--d); border-radius: 50%; background: var(--fcc-c);
+}
+.fcc-up::before {
+  content: ""; position: absolute; left: calc(-1 * (var(--d) + 7px)); top: 0; bottom: calc(-1 * var(--mid));
+  width: calc(var(--d) / 2); border-top-left-radius: calc(var(--d) / 2); background: var(--fcc-c);
+}
+.fcc-down::after {
+  content: ""; position: absolute; left: calc(-1 * (var(--d) + 7px) + var(--d) / 2); top: var(--mid); bottom: 0;
+  width: calc(var(--d) / 2); border-bottom-right-radius: calc(var(--d) / 2); background: var(--fcc-c);
+}
+.fcc-bucket details, .fcc-bucket .fcc-note { margin-left: 0; }

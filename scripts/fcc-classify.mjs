@@ -13,13 +13,20 @@
  */
 
 export const BUCKETS = [
-  { id: "d2c", label: "Satellite-to-phone (Direct to Cell / SCS)" },
-  { id: "launch", label: "Launch spectrum" },
-  { id: "intl", label: "International coordination" },
-  { id: "transfer", label: "Third-party transfers" },
-  { id: "ghz12", label: "12 GHz band" },
-  { id: "midband", label: "Mid-band spectrum" },
-  { id: "debris", label: "Orbital debris" },
+  { id: "d2c", label: "Satellite-to-phone (Direct to Cell / SCS)",
+    desc: "Filings about satellites talking straight to ordinary phones. This covers the FCC's Supplemental Coverage from Space (SCS) rules, SpaceX and T-Mobile's Direct to Cell request, Mobile Satellite Service (MSS) bands such as 2 GHz, and phone bands like AWS-3, AWS-4 and PCS. It includes SpaceX's application for its 15,000-satellite direct-to-device constellation (GN 25-340)." },
+  { id: "launch", label: "Launch spectrum",
+    desc: "Filings about the radio spectrum rockets use for telemetry, tracking and video during launch and reentry. Most are in ET 13-115, where the FCC sets rules for commercial space launch spectrum, plus RM-12025 on reliable launch spectrum access. SpaceX files here as the operator of Falcon and Starship." },
+  { id: "intl", label: "International coordination",
+    desc: "Filings about how U.S. satellite policy lines up with other countries. This covers U.S. preparation for the ITU World Radiocommunication Conferences (the WRC-19, WRC-23 and WRC-27 advisory committees) and satellite market-access reciprocity with foreign regulators (GN 26-48)." },
+  { id: "transfer", label: "Third-party transfers",
+    desc: "Filings about licenses changing hands, which needs FCC approval of a transfer of control or an assignment. This includes SpaceX's purchase of EchoStar spectrum licenses (GN 25-302) and SpaceX's filings on other companies' deals, such as Viasat buying Inmarsat (IB 22-153) and Iridium with Rocket Lab (GN 26-257)." },
+  { id: "ghz12", label: "12 GHz band",
+    desc: "Filings about the 12.2-12.7 GHz band, which Starlink uses to send internet down to user dishes. In WT 20-443 the FCC weighed letting terrestrial mobile service, sought by DISH and RS Access, share the band, and SpaceX argued it would interfere with Starlink. RM-11768 is the earlier petition for two-way MVDDS mobile use of the band." },
+  { id: "midband", label: "Mid-band spectrum",
+    desc: "Filings about mid-band spectrum, roughly 3.7 to 24 GHz in this grouping. This includes the FCC's mid-band exploration inquiry (GN 17-183), the C-band and Upper C-band (3.7-4.2 GHz) proceedings, and the 12.7-13.25 GHz band. Many SpaceX 12 GHz filings were also filed in GN 17-183, so they appear under Unknown as conflicts." },
+  { id: "debris", label: "Orbital debris",
+    desc: "Filings about keeping orbit safe: how operators limit debris, avoid collisions and dispose of satellites at the end of their life. Almost all are in IB 18-313, the FCC's 2018 rulemaking on orbital debris mitigation, plus the older IB 02-54." },
   { id: "unknown", label: "Unknown" },
 ];
 
@@ -88,7 +95,7 @@ export function classifyFiling(f) {
 
 /** Bucket counts, Unknown split, conflict pairs and newest items per bucket for the info page. */
 export function clusterFilings(filings, { eastern, docket, title, newestPerBucket = 3 } = {}) {
-  const out = Object.fromEntries(BUCKETS.map((b) => [b.id, { id: b.id, label: b.label, count: 0, dockets: {}, newest: [] }]));
+  const out = Object.fromEntries(BUCKETS.map((b) => [b.id, { id: b.id, label: b.label, desc: b.desc ?? "", count: 0, dockets: {}, newest: [] }]));
   const unknown = { none: 0, conflict: 0, pairs: {} };
   const perFiling = [];
   for (const f of filings) {
@@ -119,7 +126,7 @@ export function clusterFilings(filings, { eastern, docket, title, newestPerBucke
       .sort((a, z) => z[1].n - a[1].n || a[0].localeCompare(z[0]))
       .slice(0, 3)
       .map(([, e]) => ({ docket: e.label, count: e.n }));
-    return { id: b.id, label: b.label, count: b.count, topDockets: top, newest: b.newest };
+    return { id: b.id, label: b.label, ...(b.desc ? { description: b.desc } : {}), count: b.count, topDockets: top, newest: b.newest };
   });
   return {
     buckets,
