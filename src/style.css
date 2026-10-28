@@ -1188,3 +1188,54 @@ a.home-star img {
 .ui-mark.net-btn {
   color: #f4f6fa;
 }
+
+/* No visible scrollbars anywhere (Duo standing rule); content still scrolls. */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Inspect-card tags for newest launches and Direct to Cell birds. */
+.inspect-card .tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.86em;
+  letter-spacing: 0.02em;
+  opacity: 0.92;
+}
+.inspect-card .tag-new {
+  color: #fff4c2;
+  text-shadow: 0 0 8px rgba(255, 244, 194, 0.9);
+  animation: tag-strobe 1.35s steps(1, end) infinite;
+}
+.inspect-card .tag-dtc {
+  color: #ff5edb;
+  text-shadow: 0 0 8px rgba(255, 94, 219, 0.75);
+}
+@keyframes tag-strobe {
+  0%, 100% { opacity: 0.95; }
+  8% { opacity: 0.35; }
+  14% { opacity: 1; }
+}
+/* Newest tile keeps a slow sparkle while the layer is on. */
+.layer[data-layer="newest"][aria-pressed="true"] svg {
+  animation: new-sparkle 1.35s ease-out infinite;
+}
+@keyframes new-sparkle {
+  0% { filter: drop-shadow(0 0 6px currentColor) brightness(1.5); }
+  20% { filter: drop-shadow(0 0 2px currentColor) brightness(1); }
+  100% { filter: drop-shadow(0 0 2px currentColor) brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inspect-card .tag-new,
+  .layer[data-layer="newest"][aria-pressed="true"] svg {
+    animation: none;
+  }
+}

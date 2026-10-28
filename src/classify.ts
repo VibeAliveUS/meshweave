@@ -28,5 +28,26 @@ export function classifyOmm(omm: Omm): SatMeta {
     epochMs: Number.isFinite(epochMs) ? epochMs : Date.now(),
     plane: incBucket * 100 + raanBucket,
     altEpochKm: alt,
+    launch: launchKey(omm.OBJECT_ID),
+    dtc: /\[DTC\]/i.test(omm.OBJECT_NAME),
+    newest: false,
   };
+}
+
+/** "2026-242A" → "2026-242"; empty when the designator is missing. */
+export function launchKey(objectId: string | undefined): string {
+  const m = /^(\d{4})-(\d{3})/.exec((objectId ?? "").trim());
+  return m ? `${m[1]}-${m[2]}` : "";
+}
+
+/** Flag the sats from the `count` most recent launch designators. Returns those keys, newest first. */
+export function markNewest(sats: SatMeta[], count = 3, dates: Record<string, string> = {}): string[] {
+  const keys = [...new Set(sats.map((s) => s.launch).filter(Boolean))].sort().reverse().slice(0, count);
+  const pick = new Set(keys);
+  for (const s of sats) {
+    s.newest = pick.has(s.launch);
+    const d = dates[s.launch];
+    if (d) s.launchDate = d;
+  }
+  return keys;
 }

@@ -62,6 +62,12 @@ const hud = createHud(
   (t) => globe.setSgrScale(t),
 );
 
+if (nativeHandler()) {
+  /* In the app "/" would just reload the globe; the Stargazer mark goes to vibealive.us instead. */
+  const home = hudRoot.querySelector<HTMLAnchorElement>("a.home-star");
+  if (home) home.href = "https://vibealive.us/";
+}
+
 function nativeMessage(payload: Record<string, unknown>): void {
   nativeHandler()?.postMessage(payload);
 }
@@ -179,6 +185,8 @@ function applyNow(): void {
       leo53: sats.filter((s) => s.kind === "leo53").length,
       leo43: sats.filter((s) => s.kind === "leo43").length,
       vleo: sats.filter((s) => s.kind === "vleo").length,
+      newest: sats.filter((s) => s.newest).length,
+      dtc: sats.filter((s) => s.dtc).length,
       polar: sats.filter((s) => s.kind === "polar").length,
       raising: sats.filter((s) => s.kind === "raising").length,
       deorbit: sats.filter((s) => s.kind === "deorbit").length,
@@ -427,7 +435,13 @@ function satCard(i: number, xyz: Float32Array | null, extra = ""): string {
   const r = Math.hypot(x, y, z);
   /* (0,0,0) means SGP4 had no position; don't show it as "0 km alt". */
   const altTxt = r > 1e-6 ? `${Math.max(0, sceneLengthToKm(r) - 6378.137).toFixed(0)} km alt` : "alt —";
-  return `<div class="inspect-card" data-layer="${sat.kind}"><b>${sat.name}</b><br>NORAD ${sat.norad} · ${sat.objectId}<br>${sat.inc.toFixed(2)}° inc · ${altTxt} · ${sat.kind}${extra}</div>`;
+  const tags: string[] = [];
+  if (sat.dtc) tags.push(`<span class="tag tag-dtc">Direct to Cell</span>`);
+  if (sat.newest) tags.push(`<span class="tag tag-new">New · ${sat.launchDate ? `launched ${sat.launchDate}` : "just launched"}</span>`);
+  else if (sat.launchDate) tags.push(`<span class="tag">Launched ${sat.launchDate}</span>`);
+  const tagRow = tags.length ? `<br>${tags.join(" ")}` : "";
+  const layer = sat.newest ? "newest" : sat.dtc ? "dtc" : sat.kind;
+  return `<div class="inspect-card" data-layer="${layer}"><b>${sat.name}</b><br>NORAD ${sat.norad} · ${sat.objectId}<br>${sat.inc.toFixed(2)}° inc · ${altTxt} · ${sat.kind}${tagRow}${extra}</div>`;
 }
 
 function requestTrail(i: number, force = false): void {

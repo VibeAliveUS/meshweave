@@ -33,6 +33,8 @@ const ICONS: Record<LayerId, string> = {
   leo53: satGlyph(badgeText("53")),
   leo43: satGlyph(badgeText("43")),
   vleo: satGlyph(badgeText("V")),
+  newest: satGlyph(`<path d="M13 1.2 14.1 4.3 17.2 5.4 14.1 6.5 13 9.6 11.9 6.5 8.8 5.4 11.9 4.3Z" fill="currentColor" stroke="none"/>${badgeText("NEW")}`),
+  dtc: satGlyph(`<path d="M9.2 4.6a5.4 5.4 0 0 1 7.6 0M10.9 6.4a3 3 0 0 1 4.2 0" stroke-width="1.1"/><rect x="11.3" y="19.6" width="3.4" height="5.6" rx="0.8" stroke-width="1.05"/>`),
   polar: satGlyph(`<ellipse cx="13" cy="13" rx="4.6" ry="10.4" stroke-width="1.1" stroke-dasharray="1.6 1.4"/>`),
   raising: satGlyph(`<path d="M13 3 10.4 7h5.2Z" fill="currentColor" stroke="none"/>`),
   deorbit: satGlyph(`<path d="M13 24.4 10.4 20.4h5.2Z" fill="currentColor" stroke="none"/>`),
@@ -170,6 +172,8 @@ function uiGuideHtml(): string {
     leo53: "Most of the working fleet — what a mid-latitude dish usually sees.",
     leo43: "Flatter paths. More time over the tropics and warmer latitudes.",
     vleo: "Much lower birds (~330–370 km), including Direct-to-Cell. Still usable as serving sat and laser hop.",
+    newest: "Strobes the three most recent Starlink launches so a fresh train stands out. Tap one for its launch date.",
+    dtc: "Direct to Cell birds — cell towers in space for ordinary phones. Pink ripples mark them.",
     raising: "New launches still climbing. Visible, but skipped for serving and laser hops.",
     deorbit: "Coming down (below ~315 km). Shown for completeness; skipped by routing.",
     gateway: "Live ground stations. The modeled dish path exits here into fiber.",
@@ -217,7 +221,7 @@ function uiGuideHtml(): string {
     <h2>Equipment stack</h2>
     <p>
       Tap Equipment to hang a 12 mm icon column on the left, no panel.
-      Polar through Orbital path sit in the upper stack.
+      Newest launches sits on top, then Polar through Orbital path, with Direct to Cell under VLEO.
       Earth, Continents, and Galactic center sit in their own three-tile stack at the bottom.
       Active tiles glow in their color. Inactive tiles dim.
     </p>
@@ -358,7 +362,7 @@ export function createHud(
     <div class="chrome">
       <div class="toolbar">
         <a class="tool home-star" href="/" title="The Stargazer" aria-label="The Stargazer — home">
-          <img src="/assets/stargazer-icon.svg" width="26" height="26" alt="" />
+          <img src="icons/stargazer-icon.svg" width="26" height="26" alt="" />
         </a>
         <button type="button" class="tool ui-btn" id="ui-toggle" aria-expanded="false" aria-controls="ui-sheet" title="Ui — gestures and controls">
           <span class="tool-letters" aria-hidden="true">Ui</span><span class="sr">Ui</span>
@@ -437,6 +441,22 @@ export function createHud(
             Mesh brightness can cover the 53°, 43°, and VLEO shells. The VLEO tile is the
             ~330–370 km band (V3 and Direct-to-Cell). Each live gateway locks to one satellite
             (and each satellite to one gateway) above about 25° elevation. This is not SpaceX routing.
+          </p>
+          <h2>New birds and phones</h2>
+          <p>
+            <b>Newest launches</b> strobes every spacecraft from the three most recent
+            Starlink launches in the catalog, picked by international designator. Launch
+            dates come from the
+            <a href="https://celestrak.org/satcat/" target="_blank" rel="noreferrer">CelesTrak SATCAT</a>;
+            a batch too new for SATCAT reads as just launched.
+          </p>
+          <p>
+            <b>Direct to Cell</b> marks the satellites CelesTrak tags “[DTC]”. They carry a
+            phone-band payload and fly in the low ~340–360 km planes. In the U.S. the FCC lets
+            Gen2 Starlink use the PCS G block for this, 1910–1915 MHz up and 1990–1995 MHz down,
+            leased from T-Mobile
+            (<a href="https://docs.fcc.gov/public/attachments/DA-24-1193A1.pdf" target="_blank" rel="noreferrer">FCC DA 24-1193</a>).
+            The ripple is a style, not a live footprint.
           </p>
           <h2>Error</h2>
           <p>

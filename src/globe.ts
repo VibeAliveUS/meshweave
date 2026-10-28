@@ -102,6 +102,73 @@ const SAT_FRAG = /* glsl */ `
   }
 `;
 
+
+/** Newest launches strobe (kind 1: white double-flash with spikes); Direct to Cell ripple (kind 2). */
+const STROBE_VERT = /* glsl */ `
+  attribute float aKind;
+  attribute float aPhase;
+  uniform float uScale;
+  uniform float uTime;
+  uniform vec3 uNew;
+  uniform vec3 uDtc;
+  varying float vKind;
+  varying float vFlash;
+  varying float vRing;
+  varying vec3 vCol;
+  void main() {
+    vKind = aKind;
+    vec3 col = aKind < 1.5 ? uNew : uDtc;
+    float gain = max(col.r, max(col.g, col.b));
+    if (aKind < 0.5 || gain < 0.012) {
+      gl_PointSize = 0.0;
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      return;
+    }
+    vCol = col;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    float base = uScale / max(0.5, -mv.z);
+    if (aKind < 1.5) {
+      float f = fract(uTime / 1.35 + aPhase);
+      vFlash = 0.28 + exp(-f * 38.0) + 0.75 * exp(-abs(f - 0.13) * 42.0);
+      vRing = 0.0;
+      gl_PointSize = min(72.0, base * (9.0 + 15.0 * vFlash));
+    } else {
+      float f = fract(uTime / 2.4 + aPhase);
+      vRing = f;
+      vFlash = 1.0 - f;
+      gl_PointSize = min(56.0, base * 19.0);
+    }
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const STROBE_FRAG = /* glsl */ `
+  varying float vKind;
+  varying float vFlash;
+  varying float vRing;
+  varying vec3 vCol;
+  void main() {
+    vec2 p = gl_PointCoord * 2.0 - 1.0;
+    float d = length(p);
+    if (d > 1.0) discard;
+    float a;
+    if (vKind < 1.5) {
+      float core = exp(-d * d * 22.0) * 1.4;
+      float halo = exp(-d * 3.2) * 0.42;
+      float spikes = (exp(-abs(p.x) * 34.0) + exp(-abs(p.y) * 34.0)) * (1.0 - d) * 0.9;
+      a = (core + (halo + spikes) * vFlash);
+      vec3 hot = mix(vCol, vec3(1.0), clamp(vFlash * 0.55, 0.0, 0.8));
+      gl_FragColor = vec4(hot, min(1.0, a));
+      return;
+    }
+    float ring = exp(-pow((d - vRing * 0.92) * 13.0, 2.0)) * vFlash;
+    float ring2 = exp(-pow((d - fract(vRing + 0.5) * 0.92) * 13.0, 2.0)) * (1.0 - fract(vRing + 0.5)) * 0.6;
+    float core = exp(-d * d * 40.0) * 0.9;
+    a = ring + ring2 + core;
+    gl_FragColor = vec4(vCol, min(1.0, a));
+  }
+`;
+
 const LENS_B_PH2 = 0.61;
 const LENS_B_PH = 0.70;
 
@@ -306,6 +373,10 @@ export class Globe {
   private earthOn = true;
   private readonly satGeo: THREE.BufferGeometry;
   private readonly satMat: THREE.ShaderMaterial;
+  private readonly strobeGeo: THREE.BufferGeometry;
+  private readonly strobeMat: THREE.ShaderMaterial;
+  private strobeIdx = new Int32Array(0);
+  private strobeKey = "";
   private readonly islGeo: THREE.BufferGeometry;
   private readonly feederGeo: THREE.BufferGeometry;
   private readonly trailGeo: THREE.BufferGeometry;
@@ -570,6 +641,29 @@ export class Globe {
     satPoints.frustumCulled = false;
     this.scene.add(satPoints);
 
+    this.strobeGeo = new THREE.BufferGeometry();
+    this.strobeGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(3), 3));
+    this.strobeGeo.setAttribute("aKind", new THREE.BufferAttribute(new Float32Array(1), 1));
+    this.strobeGeo.setAttribute("aPhase", new THREE.BufferAttribute(new Float32Array(1), 1));
+    this.strobeGeo.setDrawRange(0, 0);
+    this.strobeMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uScale: { value: 1 },
+        uTime: { value: 0 },
+        uNew: { value: new THREE.Vector3(1, 0.96, 0.76) },
+        uDtc: { value: new THREE.Vector3(1, 0.37, 0.86) },
+      },
+      vertexShader: STROBE_VERT,
+      fragmentShader: STROBE_FRAG,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const strobePoints = new THREE.Points(this.strobeGeo, this.strobeMat);
+    strobePoints.frustumCulled = false;
+    strobePoints.renderOrder = 2;
+    this.scene.add(strobePoints);
+
     this.islMat = lineMaterial(new THREE.Color(0xe0b43a), 0.26);
     this.feederMat = lineMaterial(new THREE.Color(0x2ee0c8), 0.82);
     this.pathMat = lineMaterial(new THREE.Color(0xfff1a8), 0.95);
@@ -669,6 +763,7 @@ export class Globe {
 
   private syncSatScale(): void {
     this.satMat.uniforms.uScale.value = this.renderer.getSize(this.size2).y * 0.0011;
+    this.strobeMat.uniforms.uScale.value = this.satMat.uniforms.uScale.value;
   }
 
   /** Full-disk distance for the short viewport edge. */
@@ -775,6 +870,66 @@ export class Globe {
     pos.needsUpdate = true;
     size.needsUpdate = true;
     if (restyle) col.needsUpdate = true;
+    this.updateStrobes(sats, visible, n);
+  }
+
+  /** Strobe layer: newest launches (kind 1) win over Direct to Cell (kind 2) when a bird is both. */
+  private updateStrobes(sats: SatMeta[], visible: Record<LayerId, boolean>, n: number): void {
+    const key = `${n}:${visible.newest ? 1 : 0}:${visible.dtc ? 1 : 0}:${sats[0]?.norad ?? 0}:${sats[n - 1]?.norad ?? 0}`;
+    if (key !== this.strobeKey) {
+      this.strobeKey = key;
+      const idx: number[] = [];
+      const kinds: number[] = [];
+      for (let i = 0; i < n; i++) {
+        const s = sats[i];
+        if (!visible[s.kind]) continue;
+        if (visible.newest && s.newest) {
+          idx.push(i);
+          kinds.push(1);
+        } else if (visible.dtc && s.dtc) {
+          idx.push(i);
+          kinds.push(2);
+        }
+      }
+      this.strobeIdx = Int32Array.from(idx);
+      const m = idx.length;
+      const phase = new Float32Array(Math.max(1, m));
+      for (let j = 0; j < m; j++) {
+        const s = sats[idx[j]];
+        /* Same batch flashes as a ripple down the train; DTC staggers by plane. */
+        phase[j] = kinds[j] === 1 ? ((s.ma0 / 360) * 0.6) % 1 : ((s.plane * 0.618) % 1 + (s.norad % 7) * 0.05) % 1;
+      }
+      const kindAttr = new THREE.BufferAttribute(Float32Array.from(kinds.length ? kinds : [0]), 1);
+      this.strobeGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(Math.max(1, m) * 3), 3));
+      this.strobeGeo.setAttribute("aKind", kindAttr);
+      this.strobeGeo.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
+      this.strobeGeo.setDrawRange(0, m);
+    }
+    const sp = (this.strobeGeo.getAttribute("position") as THREE.BufferAttribute).array as Float32Array;
+    const ids = this.strobeIdx;
+    for (let j = 0; j < ids.length; j++) {
+      const i3 = ids[j] * 3;
+      const x = this.satScene[i3];
+      const y = this.satScene[i3 + 1];
+      const z = this.satScene[i3 + 2];
+      const ok = Math.hypot(x, y, z) > 1.02;
+      sp[j * 3] = ok ? x : 0;
+      sp[j * 3 + 1] = ok ? y : 0;
+      sp[j * 3 + 2] = ok ? z : 0;
+    }
+    (this.strobeGeo.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true;
+  }
+
+  private applyStrobeLook(): void {
+    const set = (id: "newest" | "dtc", u: THREE.Vector3) => {
+      const base = hexToRgb(LAYER_SWATCH[id]);
+      const b = this.bright[id] ?? 1;
+      const o = this.opacity[id] ?? 1;
+      const rgb = applyLook(base, this.hue[id] ?? defaultHueFromHex(LAYER_SWATCH[id]), b);
+      u.set(rgb[0] * o, rgb[1] * o, rgb[2] * o);
+    };
+    set("newest", this.strobeMat.uniforms.uNew.value as THREE.Vector3);
+    set("dtc", this.strobeMat.uniforms.uDtc.value as THREE.Vector3);
   }
 
   private refreshSatStyle(visible: Record<LayerId, boolean>): boolean {
@@ -896,6 +1051,7 @@ export class Globe {
   }
 
   private applyLayerLook(id: LayerId): void {
+    if (id === "newest" || id === "dtc") this.applyStrobeLook();
     if (id === "isl" || id === "feeder") this.applyLinkBright();
     else if (id === "leo53" || id === "leo43" || id === "vleo" || id === "polar" || id === "raising" || id === "deorbit") {
       this.paintIslColors();
@@ -908,6 +1064,7 @@ export class Globe {
 
   setLayerHue(id: LayerId, hue: number): void {
     this.hue[id] = ((hue % 360) + 360) % 360;
+    if (id === "newest" || id === "dtc") this.applyStrobeLook();
     if (id === "isl" || id === "feeder") this.applyLinkBright();
     else if (id === "leo53" || id === "leo43" || id === "vleo" || id === "polar" || id === "raising" || id === "deorbit") {
       this.paintIslColors();
@@ -1019,6 +1176,7 @@ export class Globe {
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
       this.satMat.uniforms.uScale.value = h * 0.0011;
+      this.strobeMat.uniforms.uScale.value = this.satMat.uniforms.uScale.value;
       this.renderer.render(this.scene, this.camera);
       const buf = new Uint8Array(w * h * 4);
       this.renderer.readRenderTargetPixels(rt, 0, 0, w, h, buf);
@@ -1043,6 +1201,7 @@ export class Globe {
       this.camera.aspect = prevAspect;
       this.camera.updateProjectionMatrix();
       this.satMat.uniforms.uScale.value = prevScale;
+      this.strobeMat.uniforms.uScale.value = this.satMat.uniforms.uScale.value;
       if (liveMap) {
         starMat.map = liveMap;
         starMat.needsUpdate = true;
@@ -1538,6 +1697,7 @@ export class Globe {
     this.pathMat.uniforms.uCam.value.copy(cam);
     this.coastMat.uniforms.uCam.value.copy(cam);
     this.pulseGateways(t);
+    this.strobeMat.uniforms.uTime.value = t;
     if (this.dishLook) this.poseHoloBeams(t);
     if (this.galaxyOn) {
       this.galaxyDonut.lookAt(cam);
