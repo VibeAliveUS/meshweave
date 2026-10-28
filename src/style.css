@@ -1359,3 +1359,171 @@ a.home-star {
     animation: none;
   }
 }
+
+/* ==== Look selector (hue / luminosity / opacity), frosted round ====
+   Slim glass rails, a glowing thumb that is the live swatch, a luminosity rail that
+   previews the real glow, factory notches, and a value readout while you drag.
+   The whole 12 mm column stays the touch target. */
+:root {
+  --info-btn: 11.8mm;
+}
+
+.bright-track {
+  width: 3.2mm;
+  border-radius: 1.6mm;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.opacity-slide .bright-track,
+.hue-track {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.hue-track {
+  background: linear-gradient(to top, hsl(0 88% 60%) 0.00%, hsl(30 88% 60%) 8.33%, hsl(60 88% 60%) 16.67%, hsl(90 88% 60%) 25.00%, hsl(120 88% 60%) 33.33%, hsl(150 88% 60%) 41.67%, hsl(180 88% 60%) 50.00%, hsl(210 88% 60%) 58.33%, hsl(240 88% 60%) 66.67%, hsl(270 88% 60%) 75.00%, hsl(300 88% 60%) 83.33%, hsl(330 88% 60%) 91.67%, hsl(360 88% 60%) 100.00%);
+}
+.hue-track,
+.hue-slide .bright-thumb {
+  overflow: visible;
+}
+/* Luminosity rail is the preview: dark, the layer's colour at 100 %, white-hot at the top. */
+.lum-track {
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.6) 0%,
+    color-mix(in srgb, var(--look-base, var(--neon-ui)) 70%, transparent) 44%,
+    var(--look-base, var(--neon-ui)) 70%,
+    #fffaf0 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.lum-track .bright-fill {
+  background: none;
+  box-shadow: 0 0 calc(3px + var(--glow, 0.44) * 16px) color-mix(in srgb, var(--bright) 70%, transparent);
+  opacity: 0.9;
+}
+.opacity-track .bright-fill {
+  background: linear-gradient(to top, transparent, color-mix(in srgb, var(--bright) 70%, transparent));
+  box-shadow: none;
+}
+
+/* Thumb = live swatch: current colour, white rim, halo that grows with luminosity. */
+.bright-thumb {
+  width: 6.2mm;
+  height: 6.2mm;
+  background: radial-gradient(circle at 38% 34%, rgba(255, 255, 255, 0.85), var(--bright, #f4f0ff) 46%, color-mix(in srgb, var(--bright, #f4f0ff) 70%, #000) 100%);
+  box-shadow:
+    0 0 0 1.2px rgba(255, 255, 255, 0.75),
+    0 0 6px var(--bright, #f4f0ff),
+    0 0 16px color-mix(in srgb, var(--bright, #f4f0ff) 45%, transparent);
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+.lum-thumb {
+  box-shadow:
+    0 0 0 1.2px rgba(255, 255, 255, 0.75),
+    0 0 calc(4px + var(--glow, 0.44) * 10px) var(--bright),
+    0 0 calc(8px + var(--glow, 0.44) * 26px) color-mix(in srgb, var(--bright) 55%, transparent);
+}
+.bright-slide.dragging .bright-thumb,
+.bright-slide:focus-visible .bright-thumb {
+  transform: translate(-50%, 50%) scale(1.14);
+}
+.bright-slide:focus-visible {
+  outline: none;
+}
+.sgr-scale .bright-thumb {
+  background: radial-gradient(circle at 38% 34%, #fff, #ffb14a 50%, #7a4a10 100%);
+}
+
+/* Factory notch on each rail. */
+.look-notch {
+  position: absolute;
+  left: -1.3mm;
+  right: -1.3mm;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 3px rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+  transform: translateY(50%);
+}
+.hue-track .look-notch { bottom: calc(var(--factory-hue, 0) * 100%); }
+.lum-track .look-notch { bottom: calc(var(--factory-lum, 0.444) * 100%); }
+.opacity-track .look-notch { bottom: calc(var(--factory-opacity, 1) * 100%); }
+
+/* Value readout floats beside the thumb only while dragging or focused. */
+.look-readout {
+  position: absolute;
+  left: calc(100% + 2.2mm);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font: 600 10px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: #f4f6fa;
+  white-space: nowrap;
+  background: rgba(8, 9, 12, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.16s ease;
+  pointer-events: none;
+}
+.bright-slide.dragging .look-readout,
+.bright-slide:focus-visible .look-readout {
+  opacity: 1;
+}
+
+/* Saved: a soft ring blooms off each thumb. */
+.bright-panel.saved .bright-thumb {
+  animation: look-saved 0.7s ease-out;
+}
+@keyframes look-saved {
+  0% { box-shadow: 0 0 0 1.2px #fff, 0 0 0 0 color-mix(in srgb, var(--bright) 80%, transparent); }
+  100% { box-shadow: 0 0 0 1.2px rgba(255, 255, 255, 0.75), 0 0 0 9px transparent; }
+}
+
+/* Notes header: round frosted buttons, quieter save/reset. */
+.sheet-btn {
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: none;
+  transition: border-color 0.2s ease, filter 0.2s ease, background 0.2s ease;
+}
+.sheet-btn svg {
+  width: 46%;
+  height: 46%;
+}
+.sheet-save,
+.sheet-reset {
+  opacity: 0.72;
+}
+.sheet-save svg,
+.sheet-reset svg {
+  width: 40%;
+  height: 40%;
+}
+.sheet-mark {
+  background: radial-gradient(circle, color-mix(in srgb, var(--look) 22%, transparent), transparent 70%);
+  border-color: color-mix(in srgb, var(--look) 45%, transparent);
+}
+.sheet-save.flash,
+.sheet-reset.flash {
+  opacity: 1;
+  border-color: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bright-thumb,
+  .look-readout,
+  .sheet-btn {
+    transition: none;
+  }
+  .bright-panel.saved .bright-thumb {
+    animation: none;
+  }
+  .bright-slide.dragging .bright-thumb,
+  .bright-slide:focus-visible .bright-thumb {
+    transform: translate(-50%, 50%);
+  }
+}

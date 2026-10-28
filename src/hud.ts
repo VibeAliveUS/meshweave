@@ -242,6 +242,10 @@ function uiGuideHtml(): string {
     <p>
       Tap any stack icon and a window opens on the right. Hue and luminosity sliders float beside the stack,
       hue above luminosity, split at φ. Laser mesh hides the hue slider.
+      Each thumb is a live swatch in the layer's current colour; the luminosity rail previews the glow
+      from dark to white-hot, and its thumb's halo grows as you brighten. A faint tick on each rail marks
+      the factory value. While you drag, a small readout shows the degrees or percent.
+      Arrow keys nudge a focused slider (Shift for bigger steps).
       Galactic center is the exception: four sliders lock to the icon column —
       hue on the top five tiles, then opacity and luminosity on two groups of three,
       scale on Earth / Continents / Galactic center. Pinch zooms along the Earth–Sgr A* line.
@@ -577,6 +581,7 @@ export function createHud(
                 <div
                   class="bright-slide hue-slide"
                   id="hue-slide"
+                  tabindex="0"
                   role="slider"
                   aria-valuemin="0"
                   aria-valuemax="360"
@@ -584,12 +589,14 @@ export function createHud(
                   aria-label="Layer hue"
                 >
                   <div class="bright-track hue-track">
-                    <span class="bright-thumb hue-thumb" id="hue-thumb"></span>
+                    <i class="look-notch" aria-hidden="true"></i>
+                    <span class="bright-thumb hue-thumb" id="hue-thumb"><b class="look-readout" id="hue-readout"></b></span>
                   </div>
                 </div>
                 <div
                   class="bright-slide opacity-slide"
                   id="opacity-slide"
+                  tabindex="0"
                   role="slider"
                   aria-valuemin="0"
                   aria-valuemax="100"
@@ -598,12 +605,14 @@ export function createHud(
                 >
                   <div class="bright-track opacity-track">
                     <i class="bright-fill" id="opacity-fill"></i>
-                    <span class="bright-thumb opacity-thumb" id="opacity-thumb"></span>
+                    <i class="look-notch" aria-hidden="true"></i>
+                    <span class="bright-thumb opacity-thumb" id="opacity-thumb"><b class="look-readout" id="opacity-readout"></b></span>
                   </div>
                 </div>
                 <div
                   class="bright-slide lum-slide"
                   id="lum-slide"
+                  tabindex="0"
                   role="slider"
                   aria-valuemin="0"
                   aria-valuemax="100"
@@ -612,7 +621,8 @@ export function createHud(
                 >
                   <div class="bright-track lum-track">
                     <i class="bright-fill" id="lum-fill"></i>
-                    <span class="bright-thumb lum-thumb" id="lum-thumb"></span>
+                    <i class="look-notch" aria-hidden="true"></i>
+                    <span class="bright-thumb lum-thumb" id="lum-thumb"><b class="look-readout" id="lum-readout"></b></span>
                   </div>
                 </div>
               </div>
@@ -621,6 +631,7 @@ export function createHud(
                   <div
                     class="bright-slide sgr-scale-slide"
                     id="sgr-scale-slide"
+                  tabindex="0"
                     role="slider"
                     aria-valuemin="0"
                     aria-valuemax="100"
@@ -662,6 +673,9 @@ export function createHud(
   const lumSlide = root.querySelector<HTMLElement>("#lum-slide")!;
   const lumFill = root.querySelector<HTMLElement>("#lum-fill")!;
   const lumThumb = root.querySelector<HTMLElement>("#lum-thumb")!;
+  const hueReadout = root.querySelector<HTMLElement>("#hue-readout")!;
+  const lumReadout = root.querySelector<HTMLElement>("#lum-readout")!;
+  const opacityReadout = root.querySelector<HTMLElement>("#opacity-readout")!;
   const sgrScale = root.querySelector<HTMLElement>("#sgr-scale")!;
   const sgrScaleSlide = root.querySelector<HTMLElement>("#sgr-scale-slide")!;
   const sgrScaleFill = root.querySelector<HTMLElement>("#sgr-scale-fill")!;
@@ -714,6 +728,7 @@ export function createHud(
     paintTile(id);
     if (brightId === id) {
       brightPanel.style.setProperty("--bright", css);
+      brightPanel.style.setProperty("--look-base", lookCss(LAYER_SWATCH[id], lookMap[id].hue, 1));
       layerInfo.style.setProperty("--look", css);
       const mark = layerInfo.querySelector<HTMLElement>(".sheet-mark");
       if (mark) mark.style.color = css;
@@ -726,7 +741,10 @@ export function createHud(
   const paintHue = (hue: number) => {
     const t = clampHue(hue) / 360;
     hueThumb.style.bottom = `${t * 100}%`;
-    hueSlide.setAttribute("aria-valuenow", String(Math.round(clampHue(hue))));
+    const deg = Math.round(clampHue(hue));
+    hueSlide.setAttribute("aria-valuenow", String(deg));
+    hueSlide.setAttribute("aria-valuetext", `${deg} degrees`);
+    hueReadout.textContent = `${deg}°`;
   };
 
   const paintLum = (v: number) => {
@@ -734,6 +752,10 @@ export function createHud(
     lumFill.style.height = `${t * 100}%`;
     lumThumb.style.bottom = `${t * 100}%`;
     lumSlide.setAttribute("aria-valuenow", String(Math.round(t * 100)));
+    const pct = Math.round(clampBright(v) * 100);
+    lumSlide.setAttribute("aria-valuetext", `${pct} percent luminosity`);
+    lumSlide.style.setProperty("--glow", t.toFixed(3));
+    lumReadout.textContent = `${pct}%`;
   };
 
   const paintOpacity = (v: number) => {
@@ -741,6 +763,8 @@ export function createHud(
     opacityFill.style.height = `${t * 100}%`;
     opacityThumb.style.bottom = `${t * 100}%`;
     opacitySlide.setAttribute("aria-valuenow", String(Math.round(t * 100)));
+    opacitySlide.setAttribute("aria-valuetext", `${Math.round(t * 100)} percent opacity`);
+    opacityReadout.textContent = `${Math.round(t * 100)}%`;
   };
 
   const paintSgrScale = (t: number) => {
@@ -897,6 +921,14 @@ export function createHud(
     const look = lookMap[id];
     const css = lookCssFor(id);
     brightPanel.style.setProperty("--bright", css);
+    brightPanel.style.setProperty("--look-base", lookCss(LAYER_SWATCH[id], look.hue, 1));
+    {
+      /* Small notch on each track at the factory value, so Reset has a visible target. */
+      const f = factoryLook(id);
+      brightPanel.style.setProperty("--factory-hue", (clampHue(f.hue) / 360).toFixed(4));
+      brightPanel.style.setProperty("--factory-lum", ((clampBright(f.lum) - BRIGHT_MIN) / (BRIGHT_MAX - BRIGHT_MIN)).toFixed(4));
+      brightPanel.style.setProperty("--factory-opacity", clampOpacity(f.opacity).toFixed(4));
+    }
     layerInfo.style.setProperty("--look", css);
     paintHue(look.hue);
     paintOpacity(look.opacity);
@@ -944,7 +976,11 @@ export function createHud(
       paintLook(id);
       const btn = ev.currentTarget as HTMLElement;
       btn.classList.add("flash");
-      window.setTimeout(() => btn.classList.remove("flash"), 520);
+      brightPanel.classList.add("saved");
+      window.setTimeout(() => {
+        btn.classList.remove("flash");
+        brightPanel.classList.remove("saved");
+      }, 720);
     });
     layerInfo.querySelector("#bright-reset")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
@@ -997,11 +1033,23 @@ export function createHud(
   const bindSlide = (
     slide: HTMLElement,
     apply: (id: LayerId, t: number) => void,
+    current: (id: LayerId) => number,
+    commit: (id: LayerId) => void = () => undefined,
   ) => {
     let sliding = false;
+    slide.addEventListener("keydown", (ev) => {
+      if (!brightId) return;
+      const step = ev.shiftKey ? 0.1 : 0.02;
+      const keys: Record<string, number> = { ArrowUp: step, ArrowRight: step, ArrowDown: -step, ArrowLeft: -step };
+      if (!(ev.key in keys)) return;
+      ev.preventDefault();
+      apply(brightId, Math.max(0, Math.min(1, current(brightId) + keys[ev.key])));
+      commit(brightId);
+    });
     const down = (ev: PointerEvent) => {
       if (!brightId) return;
       sliding = true;
+      slide.classList.add("dragging");
       slide.setPointerCapture(ev.pointerId);
       apply(brightId, tFromPointer(slide, ev.clientY));
       ev.preventDefault();
@@ -1016,6 +1064,7 @@ export function createHud(
     const up = (ev: PointerEvent) => {
       if (!sliding) return;
       sliding = false;
+      slide.classList.remove("dragging");
       try {
         slide.releasePointerCapture(ev.pointerId);
       } catch {
@@ -1029,14 +1078,27 @@ export function createHud(
     slide.addEventListener("pointercancel", up);
   };
 
-  bindSlide(hueSlide, (id, t) => setHue(id, t * 360, false));
-  bindSlide(opacitySlide, (id, t) => setOpacity(id, t, false));
-  bindSlide(lumSlide, (id, t) => setLum(id, BRIGHT_MIN + t * (BRIGHT_MAX - BRIGHT_MIN), false));
+  bindSlide(
+    hueSlide,
+    (id, t) => setHue(id, t * 360, false),
+    (id) => clampHue(lookMap[id].hue) / 360,
+  );
+  bindSlide(
+    opacitySlide,
+    (id, t) => setOpacity(id, t, false),
+    (id) => clampOpacity(lookMap[id].opacity),
+  );
+  bindSlide(
+    lumSlide,
+    (id, t) => setLum(id, BRIGHT_MIN + t * (BRIGHT_MAX - BRIGHT_MIN), false),
+    (id) => (clampBright(lookMap[id].lum) - BRIGHT_MIN) / (BRIGHT_MAX - BRIGHT_MIN),
+  );
 
   {
     let sliding = false;
     const down = (ev: PointerEvent) => {
       sliding = true;
+      sgrScaleSlide.classList.add("dragging");
       sgrScaleSlide.setPointerCapture(ev.pointerId);
       const t = tFromPointer(sgrScaleSlide, ev.clientY);
       paintSgrScale(t);
@@ -1055,6 +1117,7 @@ export function createHud(
     const up = (ev: PointerEvent) => {
       if (!sliding) return;
       sliding = false;
+      sgrScaleSlide.classList.remove("dragging");
       try {
         sgrScaleSlide.releasePointerCapture(ev.pointerId);
       } catch {
