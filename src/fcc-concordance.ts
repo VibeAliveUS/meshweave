@@ -2,16 +2,24 @@
  * FCC "concordance": every SpaceX ECFS filing as a small cell (oldest top-left), with squiggly loops
  * between related filings, like a Bible cross-reference arc diagram. Data: public/data/fcc-concordance.json
  * from scripts/fcc-concordance.mjs (pruned loops plus every filing's full connection lists).
- * The loops are drawn once into an offscreen layer and blitted; the layer is rebuilt only when the
- * width or pixel ratio changes. A tap dims the layer and draws just the tapped filing's loops.
+ *
+ * - The loops are drawn once into an offscreen layer and blitted; the layer is rebuilt only when the
+ *   width or pixel ratio changes.
+ * - Cell size follows each filing's strong links (same docket + same group), square-root scale.
+ * - Timeline: play sweeps through the filings in date order (~12 s), drawing only the newly revealed
+ *   loops and cells into two accumulation layers each frame; scrub, pause, jump to today. With
+ *   prefers-reduced-motion it steps a year at a time instead.
+ * - A tap dims the layer and draws just the tapped filing's loops; the readout lists its connections.
  */
 import { publicUrl } from "./public-url";
+import { clearViewDelta, densitySizes, loopsByReveal, nextStop, revealCount, sweepIndex, yearStops } from "./fcc-concordance-math";
 
 type Node = { id: string; date: string; title: string; dockets: string[]; bucket: string };
+type LoopT = [number, number, 0 | 1 | 2];
 type Data = {
   generatedAt: string;
   nodes: Node[];
-  loops: [number, number, 0 | 1 | 2][];
+  loops: LoopT[];
   links: [number[], number[], [number, number][]][];
   reasons: string[];
   counts: { nodes: number; unpruned: { total: number; sameDocket: number; sameGroup: number; loose: number }; pruned: { total: number; sameDocket: number; sameGroup: number; loose: number } };
@@ -40,6 +48,18 @@ const BG = "#050506";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const TOUCH = 22; // 44pt touch target radius
 const SHOW = 6; // connections listed before "Show all"
+const SWEEP_MS = 12000;
+const STEP_MS = 900; // reduced motion: one year per step
+const MIN_CELL = 5;
+const STYLE = [
+  { w: 1.6, a: 0.55 },
+  { w: 1.0, a: 0.4 },
+  { w: 0.6, a: 0.22 },
+];
+const ICON = {
+  play: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor"/></svg>`,
+  pause: `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3.5" width="2.6" height="9" rx="0.8" fill="currentColor"/><rect x="9.4" y="3.5" width="2.6" height="9" rx="0.8" fill="currentColor"/></svg>`,
+};
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const niceDate = (d: string) => {
@@ -47,25 +67,46 @@ const niceDate = (d: string) => {
   return `${MONTHS[Number(m) - 1]} ${Number(day)}, ${y}`;
 };
 const url = (id: string) => `https://www.fcc.gov/ecfs/document/${encodeURIComponent(id)}/1`;
+const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
-type Layout = { w: number; h: number; dpr: number; cols: number; px: number; py: number; cell: number; x0: number; y0: number; top: number; bottom: number };
+type Layout = { w: number; h: number; dpr: number; cols: number; px: number; py: number; cell: number; x0: number; y0: number };
+type YearLabel = { i: number; x: number; y: number; text: string; w: number };
 
 function layoutFor(w: number, n: number, dpr: number): Layout {
   const padX = 6;
   const cols = Math.max(12, Math.floor((w - padX * 2) / 18));
   const px = (w - padX * 2) / cols;
-  const cell = Math.max(8, Math.min(13, px - 5));
+  const cell = Math.max(8, Math.min(13, px - 5)); // the largest cell; density sizes run MIN_CELL..cell
   const py = cell + 15; // room under each row for a year label
   const top = 34; // headroom so loops above the first row stay on the canvas
   const rows = Math.ceil(n / cols);
   const y0 = top + cell / 2;
   const bottom = y0 + (rows - 1) * py + cell / 2 + 15;
-  return { w, h: Math.ceil(bottom + 30), dpr, cols, px, py, cell, x0: padX + px / 2, y0, top, bottom };
+  return { w, h: Math.ceil(bottom + 30), dpr, cols, px, py, cell, x0: padX + px / 2, y0 };
 }
 
 function rng(seed: number): () => number {
   let s = seed >>> 0 || 1;
   return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+}
+
+function sizedCanvas(l: Layout): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const c = document.createElement("canvas");
+  c.width = Math.round(l.w * l.dpr);
+  c.height = Math.round(l.h * l.dpr);
+  const x = c.getContext("2d")!;
+  x.scale(l.dpr, l.dpr);
+  x.lineCap = "round";
+  return [c, x];
+}
+
+/** Nearest scrolling ancestor (the info panel), or the document. */
+function scroller(el: HTMLElement): HTMLElement {
+  for (let e: HTMLElement | null = el.parentElement; e; e = e.parentElement) {
+    const oy = getComputedStyle(e).overflowY;
+    if ((oy === "auto" || oy === "scroll") && e.scrollHeight > e.clientHeight + 2) return e;
+  }
+  return (document.scrollingElement as HTMLElement) ?? document.documentElement;
 }
 
 type Loop = { path: Path2D; len: number };
@@ -78,6 +119,12 @@ export function mountConcordance(host: HTMLElement): void {
       <span class="fcc-conc-key k1"></span> same group, joining each docket thread ·
       <span class="fcc-conc-key k2"></span> loose: a shared secondary docket, band or topic, or the same day. Tap a filing to see all its links.</p>
     <div class="fcc-conc-wrap"><canvas class="fcc-conc-canvas" role="img" aria-label="Loop diagram linking related SpaceX FCC filings"></canvas><div class="fcc-conc-mark" aria-hidden="true"></div></div>
+    <div class="fcc-conc-tl" hidden>
+      <button type="button" class="fcc-conc-play" aria-label="Play timeline">${ICON.play}</button>
+      <input type="range" class="fcc-conc-scrub" min="0" value="0" step="1" aria-label="Timeline: filings shown up to">
+      <span class="fcc-conc-when" aria-live="polite"></span>
+      <button type="button" class="fcc-conc-today">Today</button>
+    </div>
     <p class="fcc-note fcc-conc-counts">Loading…</p>
     <div class="fcc-conc-readout" hidden></div>`;
   const wrap = host.querySelector<HTMLElement>(".fcc-conc-wrap")!;
@@ -85,17 +132,34 @@ export function mountConcordance(host: HTMLElement): void {
   const mark = host.querySelector<HTMLElement>(".fcc-conc-mark")!;
   const countsEl = host.querySelector<HTMLElement>(".fcc-conc-counts")!;
   const readout = host.querySelector<HTMLElement>(".fcc-conc-readout")!;
+  const tlBar = host.querySelector<HTMLElement>(".fcc-conc-tl")!;
+  const playBtn = host.querySelector<HTMLButtonElement>(".fcc-conc-play")!;
+  const scrub = host.querySelector<HTMLInputElement>(".fcc-conc-scrub")!;
+  const when = host.querySelector<HTMLElement>(".fcc-conc-when")!;
+  const todayBtn = host.querySelector<HTMLButtonElement>(".fcc-conc-today")!;
   const ctx = canvas.getContext("2d")!;
 
   let data: Data | null = null;
   let L: Layout | null = null;
   let layer: HTMLCanvasElement | null = null;
   let pos: { x: number; y: number }[] = [];
+  let sizes: number[] = [];
+  let years: YearLabel[] = [];
+  let byReveal: LoopT[] = [];
+  let stops: number[] = [];
   let loopCache = new Map<string, Loop>();
   let sel = -1;
   let progress = 1;
   let anim = 0;
   const expanded = new Set<number>();
+  // timeline: k filings revealed (k === n means the whole static diagram)
+  let k = 0;
+  let playing = false;
+  let playRaf = 0;
+  let stepTimer = 0;
+  let acc: { loops: HTMLCanvasElement; lctx: CanvasRenderingContext2D; cells: HTMLCanvasElement; cctx: CanvasRenderingContext2D; k: number; l: number } | null = null;
+
+  const N = () => data?.nodes.length ?? 0;
 
   function buildPath(a: number, b: number, squiggle: boolean): Loop {
     const A = pos[a], B = pos[b], l = L!;
@@ -146,76 +210,91 @@ export function mountConcordance(host: HTMLElement): void {
   }
 
   function loop(a: number, b: number): Loop {
-    const k = a < b ? `${a}-${b}` : `${b}-${a}`;
-    let v = loopCache.get(k);
-    if (!v) loopCache.set(k, (v = buildPath(Math.min(a, b), Math.max(a, b), true)));
+    const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+    let v = loopCache.get(key);
+    if (!v) loopCache.set(key, (v = buildPath(Math.min(a, b), Math.max(a, b), true)));
     return v;
   }
 
-  function cellRect(c: CanvasRenderingContext2D, i: number, inset = 0) {
-    const { x, y } = pos[i], s = L!.cell - inset * 2;
+  function cellRect(c: CanvasRenderingContext2D, i: number) {
+    const { x, y } = pos[i], s = sizes[i] ?? L!.cell;
     c.beginPath();
     if (c.roundRect) c.roundRect(x - s / 2, y - s / 2, s, s, Math.min(3, s / 4));
     else c.rect(x - s / 2, y - s / 2, s, s);
   }
 
-  function drawYears(c: CanvasRenderingContext2D) {
+  function fillCell(c: CanvasRenderingContext2D, i: number) {
+    c.fillStyle = COLOR[data!.nodes[i].bucket] ?? COLOR.unknown;
+    cellRect(c, i);
+    c.fill();
+  }
+
+  function strokeLoop(c: CanvasRenderingContext2D, [a, b, kind]: LoopT) {
+    const d = data!;
+    const ba = d.nodes[a].bucket, bb = d.nodes[b].bucket;
+    c.lineWidth = STYLE[kind].w;
+    c.globalAlpha = STYLE[kind].a;
+    c.strokeStyle = kind === 2 ? LOOSE : kind === 1 ? COLOR[bb] : ba === bb ? COLOR[bb] : "#9a978f";
+    c.stroke(loop(a, b).path);
+    c.globalAlpha = 1;
+  }
+
+  /** Year labels sit in the row gap under each year's first cell, shifted right when they would collide. */
+  function placeYears(c: CanvasRenderingContext2D) {
     const d = data!, l = L!;
     c.font = "600 8.5px ui-monospace, Menlo, monospace";
-    c.textBaseline = "alphabetic";
-    let lastRow = -1, lastRight = -1e9, prevYear = "";
+    years = [];
+    let lastRow = -1, lastRight = -1e9, prev = "";
     d.nodes.forEach((n, i) => {
       const y = n.date.slice(0, 4);
-      if (y === prevYear) return;
-      prevYear = y;
+      if (y === prev) return;
+      prev = y;
       const row = Math.floor(i / l.cols);
       const text = "’" + y.slice(2);
-      const tw = c.measureText(text).width;
+      const w = c.measureText(text).width;
       let x = pos[i].x - l.cell / 2;
       if (row === lastRow && x < lastRight + 3) x = lastRight + 3;
-      const by = pos[i].y + l.cell / 2 + 10.5;
-      c.fillStyle = "rgba(5,5,6,0.82)";
-      c.fillRect(x - 1.5, by - 8, tw + 3, 10);
-      c.fillStyle = "#a8a397";
-      c.fillText(text, x, by);
-      // tick on the first cell of the year
-      c.fillRect(pos[i].x - l.cell / 2, pos[i].y + l.cell / 2 + 1.5, 1, 2.5);
+      years.push({ i, x, y: pos[i].y + l.cell / 2 + 10.5, text, w });
       lastRow = row;
-      lastRight = x + tw;
+      lastRight = x + w;
     });
   }
 
+  function drawYear(c: CanvasRenderingContext2D, y: YearLabel) {
+    const l = L!;
+    c.font = "600 8.5px ui-monospace, Menlo, monospace";
+    c.textBaseline = "alphabetic";
+    c.fillStyle = "rgba(5,5,6,0.82)";
+    c.fillRect(y.x - 1.5, y.y - 8, y.w + 3, 10);
+    c.fillStyle = "#a8a397";
+    c.fillText(y.text, y.x, y.y);
+    c.fillRect(pos[y.i].x - l.cell / 2, pos[y.i].y + l.cell / 2 + 1.5, 1, 2.5);
+  }
+
   function buildLayer() {
-    const d = data!, l = L!;
-    const lc = document.createElement("canvas");
-    lc.width = Math.round(l.w * l.dpr);
-    lc.height = Math.round(l.h * l.dpr);
-    const c = lc.getContext("2d")!;
-    c.scale(l.dpr, l.dpr);
-    c.lineCap = "round";
-    const style = [
-      { w: 1.6, a: 0.55 },
-      { w: 1.0, a: 0.4 },
-      { w: 0.6, a: 0.22 },
-    ];
-    for (const kind of [2, 1, 0] as const) {
-      c.lineWidth = style[kind].w;
-      c.globalAlpha = style[kind].a;
-      for (const [a, b, k] of d.loops) {
-        if (k !== kind) continue;
-        const ba = d.nodes[a].bucket, bb = d.nodes[b].bucket;
-        c.strokeStyle = kind === 2 ? LOOSE : kind === 1 ? COLOR[bb] : ba === bb ? COLOR[bb] : "#9a978f";
-        c.stroke(loop(a, b).path);
-      }
-    }
-    c.globalAlpha = 1;
-    d.nodes.forEach((n, i) => {
-      c.fillStyle = COLOR[n.bucket] ?? COLOR.unknown;
-      cellRect(c, i);
-      c.fill();
-    });
-    drawYears(c);
+    const d = data!;
+    const [lc, c] = sizedCanvas(L!);
+    placeYears(c);
+    for (const kind of [2, 1, 0] as const) for (const lp of d.loops) if (lp[2] === kind) strokeLoop(c, lp);
+    d.nodes.forEach((_, i) => fillCell(c, i));
+    for (const y of years) drawYear(c, y);
     layer = lc;
+  }
+
+  // ---- timeline accumulation: only the newly revealed loops and cells are drawn each frame ----
+  function resetAcc() {
+    const [loops, lctx] = sizedCanvas(L!);
+    const [cells, cctx] = sizedCanvas(L!);
+    acc = { loops, lctx, cells, cctx, k: 0, l: 0 };
+  }
+
+  function advanceAcc(to: number) {
+    if (!acc || to < acc.k) resetAcc();
+    const a = acc!;
+    const upto = revealCount(byReveal, to);
+    for (; a.l < upto; a.l++) strokeLoop(a.lctx, byReveal[a.l]);
+    for (const y of years) if (y.i >= a.k && y.i < to) drawYear(a.cctx, y);
+    for (; a.k < to; a.k++) fillCell(a.cctx, a.k);
   }
 
   function related(i: number): { kind: number; j: number }[] {
@@ -226,7 +305,9 @@ export function mountConcordance(host: HTMLElement): void {
   function draw() {
     const t0 = performance.now();
     paint();
-    canvas.dataset.drawMs = (performance.now() - t0).toFixed(2);
+    const ms = performance.now() - t0;
+    canvas.dataset.drawMs = ms.toFixed(2); // read by the headless perf check
+    if (playing) canvas.dataset.playMaxMs = Math.max(Number(canvas.dataset.playMaxMs ?? 0), ms).toFixed(2);
   }
 
   function paint() {
@@ -236,6 +317,22 @@ export function mountConcordance(host: HTMLElement): void {
     ctx.globalAlpha = 1;
     ctx.fillStyle = BG;
     ctx.fillRect(0, 0, l.w, l.h);
+    if (k < N()) {
+      advanceAcc(k);
+      ctx.drawImage(acc!.loops, 0, 0, l.w, l.h);
+      ctx.drawImage(acc!.cells, 0, 0, l.w, l.h);
+      if (k > 0) {
+        // the sweep's front: a faint ring on the newest revealed filing
+        const { x, y } = pos[k - 1], s = l.cell + 5;
+        ctx.strokeStyle = "rgba(231,228,220,0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x - s / 2, y - s / 2, s, s, 4);
+        else ctx.rect(x - s / 2, y - s / 2, s, s);
+        ctx.stroke();
+      }
+      return;
+    }
     ctx.drawImage(layer, 0, 0, l.w, l.h);
     if (sel < 0) return;
     ctx.fillStyle = "rgba(5,5,6,0.8)";
@@ -253,19 +350,13 @@ export function mountConcordance(host: HTMLElement): void {
     }
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
-    for (const { j } of rel) {
-      ctx.fillStyle = COLOR[data.nodes[j].bucket] ?? COLOR.unknown;
-      cellRect(ctx, j);
-      ctx.fill();
-    }
-    ctx.fillStyle = own;
-    cellRect(ctx, sel);
-    ctx.fill();
+    for (const { j } of rel) fillCell(ctx, j);
+    fillCell(ctx, sel);
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 2;
-    const { x, y } = pos[sel], s = l.cell + 6;
+    const { x, y } = pos[sel], s = Math.max(sizes[sel], 7) + 6;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x - s / 2, y - s / 2, s, s, 5);
+    if (ctx.roundRect) ctx.roundRect(x - s / 2, y - s / 2, s, s, 4);
     else ctx.rect(x - s / 2, y - s / 2, s, s);
     ctx.stroke();
   }
@@ -277,6 +368,7 @@ export function mountConcordance(host: HTMLElement): void {
     if (w < 120 || (L && L.w === w && L.dpr === dpr)) return;
     L = layoutFor(w, data.nodes.length, dpr);
     pos = data.nodes.map((_, i) => ({ x: L!.x0 + (i % L!.cols) * L!.px, y: L!.y0 + Math.floor(i / L!.cols) * L!.py }));
+    sizes = densitySizes(data.links, MIN_CELL, L.cell).sizes;
     loopCache = new Map();
     canvas.width = Math.round(L.w * dpr);
     canvas.height = Math.round(L.h * dpr);
@@ -284,21 +376,22 @@ export function mountConcordance(host: HTMLElement): void {
     canvas.style.height = `${L.h}px`;
     const t0 = performance.now();
     buildLayer();
-    canvas.dataset.layerMs = (performance.now() - t0).toFixed(1); // read by the headless perf check
+    canvas.dataset.layerMs = (performance.now() - t0).toFixed(1);
+    acc = null;
     draw();
     if (sel >= 0) placeMark(sel);
   }
 
   /** Nearest cell centre within the 44pt target: grid index, then the 3×3 neighbourhood. */
   function hit(x: number, y: number): number {
-    const l = L!, n = data!.nodes.length;
+    const l = L!, n = N();
     const c0 = Math.round((x - l.x0) / l.px), r0 = Math.round((y - l.y0) / l.py);
     let best = -1, bd = TOUCH * TOUCH;
     for (let r = r0 - 1; r <= r0 + 1; r++)
       for (let c = c0 - 1; c <= c0 + 1; c++) {
         if (r < 0 || c < 0 || c >= l.cols) continue;
         const i = r * l.cols + c;
-        if (i >= n) continue;
+        if (i >= n || i >= k) continue;
         const dd = (pos[i].x - x) ** 2 + (pos[i].y - y) ** 2;
         if (dd < bd) { bd = dd; best = i; }
       }
@@ -306,9 +399,30 @@ export function mountConcordance(host: HTMLElement): void {
   }
 
   function placeMark(i: number) {
-    const s = 44;
-    mark.style.left = `${pos[i].x - s / 2}px`;
-    mark.style.top = `${pos[i].y - s / 2}px`;
+    mark.style.left = `${pos[i].x - 22}px`;
+    mark.style.top = `${pos[i].y - 22}px`;
+  }
+
+  /** Scroll so cell i sits in the clear band above the sticky readout (re-measured: the readout may unstick). */
+  function revealCell(i: number, centre: boolean) {
+    placeMark(i);
+    const sc = scroller(host);
+    const isDoc = sc === document.scrollingElement || sc === document.documentElement;
+    let moved = centre;
+    for (let pass = 0; pass < 3; pass++) {
+      const m = mark.getBoundingClientRect();
+      const viewTop = isDoc ? 0 : sc.getBoundingClientRect().top;
+      const viewBottom = isDoc ? window.innerHeight : sc.getBoundingClientRect().bottom;
+      const rr = readout.hidden ? null : readout.getBoundingClientRect();
+      const coverTop = rr && rr.top < viewBottom ? Math.max(viewTop + 60, rr.top) : viewBottom;
+      // once we have scrolled, the readout may have unstuck and moved: recentre in the new clear band
+      const delta = clearViewDelta(m.top + 8, m.bottom - 8, viewTop, coverTop, 12, moved);
+      if (Math.abs(delta) < 4) break;
+      const before = sc.scrollTop;
+      sc.scrollTop += delta;
+      if (sc.scrollTop === before) break;
+      moved = true;
+    }
   }
 
   function item(j: number, note?: string): string {
@@ -347,41 +461,107 @@ export function mountConcordance(host: HTMLElement): void {
       ${section(2, "Loose association · strongest first", lo.map(([j, r]) => ({ j, note: d.reasons[r] })), "No loose associations.")}`;
   }
 
-  function select(i: number, scroll: boolean) {
+  function select(i: number, jump = false) {
     sel = i;
     renderReadout();
-    if (i >= 0) {
-      placeMark(i);
-      if (scroll) mark.scrollIntoView({ block: "center", behavior: "smooth" });
-      cancelAnimationFrame(anim);
-      const t0 = performance.now();
-      const step = (t: number) => {
-        progress = Math.min(1, (t - t0) / 320);
-        draw();
-        if (progress < 1) anim = requestAnimationFrame(step);
-      };
-      progress = 0;
-      anim = requestAnimationFrame(step);
-    } else {
-      progress = 1;
+    cancelAnimationFrame(anim);
+    if (i < 0) { progress = 1; draw(); return; }
+    // a jump from the readout centres the cell above the readout; a tap only scrolls if the readout covers it
+    revealCell(i, jump);
+    if (reducedMotion()) { progress = 1; draw(); return; }
+    const t0 = performance.now();
+    const step = (t: number) => {
+      progress = Math.min(1, (t - t0) / 320);
       draw();
-    }
+      if (progress < 1) anim = requestAnimationFrame(step);
+    };
+    progress = 0;
+    anim = requestAnimationFrame(step);
   }
+
+  // ---- timeline controls ----
+  function syncControls() {
+    const n = N();
+    scrub.max = String(n);
+    scrub.value = String(k);
+    playBtn.innerHTML = playing ? ICON.pause : ICON.play;
+    playBtn.setAttribute("aria-label", playing ? "Pause timeline" : "Play timeline");
+    playBtn.classList.toggle("on", playing);
+    todayBtn.disabled = k >= n && !playing;
+    when.textContent = k >= n ? `All ${n} · to ${niceDate(data!.nodes[n - 1].date)}` : k === 0 ? "Start" : `${k} · ${niceDate(data!.nodes[k - 1].date)}`;
+  }
+
+  function stopPlay() {
+    playing = false;
+    cancelAnimationFrame(playRaf);
+    clearTimeout(stepTimer);
+  }
+
+  function setK(v: number) {
+    k = Math.max(0, Math.min(N(), v));
+    if (k < N() && sel >= 0) { sel = -1; renderReadout(); }
+    draw();
+    syncControls();
+  }
+
+  function play() {
+    if (!data) return;
+    if (k >= N()) setK(0);
+    playing = true;
+    canvas.dataset.playMaxMs = "0";
+    syncControls();
+    if (reducedMotion()) {
+      const tick = () => {
+        setK(nextStop(stops, k));
+        if (k >= N()) { stopPlay(); syncControls(); return; }
+        stepTimer = window.setTimeout(tick, STEP_MS);
+      };
+      stepTimer = window.setTimeout(tick, 0);
+      return;
+    }
+    const from = k, t0 = performance.now();
+    const frame = (t: number) => {
+      if (!playing) return;
+      const next = sweepIndex(from, N(), t - t0, SWEEP_MS * ((N() - from) / N()));
+      if (next !== k) setK(next);
+      if (k >= N()) { stopPlay(); syncControls(); return; }
+      playRaf = requestAnimationFrame(frame);
+    };
+    playRaf = requestAnimationFrame(frame);
+  }
+
+  playBtn.addEventListener("click", () => {
+    if (playing) { stopPlay(); syncControls(); } else play();
+  });
+  scrub.addEventListener("input", () => {
+    stopPlay();
+    setK(Number(scrub.value));
+  });
+  todayBtn.addEventListener("click", () => {
+    stopPlay();
+    setK(N());
+  });
 
   canvas.addEventListener("click", (e) => {
     if (!data || !L) return;
     const r = canvas.getBoundingClientRect();
     const i = hit(((e.clientX - r.left) * L.w) / r.width, ((e.clientY - r.top) * L.h) / r.height);
+    if (k < N()) {
+      // tapping during the timeline pauses it, shows everything and selects the filing
+      if (i < 0) return;
+      stopPlay();
+      setK(N());
+    }
     expanded.clear();
-    select(i === sel ? -1 : i, false);
+    select(i === sel ? -1 : i);
   });
   readout.addEventListener("click", (e) => {
     const t = (e.target as HTMLElement).closest<HTMLElement>("button");
     if (!t) return;
-    if (t.classList.contains("fcc-conc-close")) { expanded.clear(); select(-1, false); return; }
+    if (t.classList.contains("fcc-conc-close")) { expanded.clear(); select(-1); return; }
     if (t.classList.contains("fcc-conc-more")) {
-      const k = Number(t.dataset.k);
-      if (expanded.has(k)) expanded.delete(k); else expanded.add(k);
+      const kk = Number(t.dataset.k);
+      if (expanded.has(kk)) expanded.delete(kk); else expanded.add(kk);
       renderReadout();
       return;
     }
@@ -392,14 +572,22 @@ export function mountConcordance(host: HTMLElement): void {
     .then((r) => (r.ok ? (r.json() as Promise<Data>) : Promise.reject(new Error(String(r.status)))))
     .then((d) => {
       data = d;
+      k = d.nodes.length;
+      byReveal = loopsByReveal(d.loops);
+      stops = yearStops(d.nodes.map((n) => n.date));
       const c = d.counts;
-      countsEl.textContent = `${c.nodes} filings · ${c.pruned.total} loops drawn (${c.pruned.sameDocket} same docket, ${c.pruned.sameGroup} same group, ${c.pruned.loose} loose) out of ${c.unpruned.total.toLocaleString()} links.`;
+      const { maxDegree } = densitySizes(d.links, 0, 1);
+      countsEl.innerHTML = `${c.nodes} filings · ${c.pruned.total} loops drawn (${c.pruned.sameDocket} same docket, ${c.pruned.sameGroup} same group, ${c.pruned.loose} loose) out of ${c.unpruned.total.toLocaleString()} links.
+        <span class="fcc-conc-size">Cell size: <i class="s0"></i><i class="s1"></i><i class="s2"></i> 0 to ${maxDegree} same-docket and same-group links (square-root scale).</span>`;
+      tlBar.hidden = false;
+      syncControls();
       new ResizeObserver(() => relayout()).observe(wrap);
       window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener?.("change", () => relayout());
       relayout();
     })
     .catch(() => {
       host.querySelector(".fcc-conc-wrap")?.remove();
+      tlBar.remove();
       countsEl.textContent = "Concordance data unavailable in this build.";
     });
 }
