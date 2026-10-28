@@ -112,6 +112,51 @@ export function classifyFiling(f) {
   return { bucket: "unknown", reason: matched.length ? "conflict" : "none", matched, rules: hit };
 }
 
+/* "New front" months. A month is flagged when the group files at least FRONT_MIN filings in it AND
+   more than FRONT_RATIO times its mean over the FRONT_WINDOW calendar months immediately before it
+   (months with no filings count as 0; months before the first SpaceX filing count as 0). */
+export const FRONT_MIN = 3;
+export const FRONT_RATIO = 3;
+export const FRONT_WINDOW = 12;
+export const FRONT_RULE = `New front: a month with at least ${FRONT_MIN} filings in the group and more than ${FRONT_RATIO}x the group's mean over the ${FRONT_WINDOW} months before it (months without filings count as 0).`;
+
+/** Every calendar month "YYYY-MM" from first to last inclusive. */
+export function monthRange(first, last) {
+  const out = [];
+  let [y, m] = first.split("-").map(Number);
+  const [ly, lm] = last.split("-").map(Number);
+  while (y < ly || (y === ly && m <= lm)) {
+    out.push(`${y}-${String(m).padStart(2, "0")}`);
+    if (++m > 12) { m = 1; y++; }
+  }
+  return out;
+}
+
+/** Flags for one monthly series (counts aligned with months). Returns [{ month, count, mean }]. */
+export function newFronts(counts, months, { min = FRONT_MIN, ratio = FRONT_RATIO, window = FRONT_WINDOW } = {}) {
+  const out = [];
+  counts.forEach((n, i) => {
+    let sum = 0;
+    for (let j = Math.max(0, i - window); j < i; j++) sum += counts[j];
+    const mean = sum / window;
+    if (n >= min && n > ratio * mean) out.push({ month: months[i], count: n, mean: Math.round(mean * 100) / 100 });
+  });
+  return out;
+}
+
+/** Per-bucket filings per month over the whole span of the data, plus new-front flags. */
+export function monthlyByBucket(perFiling, bucketIds) {
+  if (!perFiling.length) return { first: null, last: null, series: {} };
+  const ms = perFiling.map((f) => f.date.slice(0, 7)).sort();
+  const months = monthRange(ms[0], ms[ms.length - 1]);
+  const idx = Object.fromEntries(months.map((m, i) => [m, i]));
+  const series = {};
+  for (const id of bucketIds) series[id] = new Array(months.length).fill(0);
+  for (const f of perFiling) series[f.bucket][idx[f.date.slice(0, 7)]]++;
+  const fronts = Object.fromEntries(bucketIds.map((id) => [id, newFronts(series[id], months)]));
+  return { first: months[0], last: months[months.length - 1], months, series, fronts };
+}
+
 /** Bucket counts, Unknown split, conflict pairs and newest items per bucket for the info page. */
 export function clusterFilings(filings, { eastern, docket, title, newestPerBucket = 3 } = {}) {
   const out = Object.fromEntries(BUCKETS.map((b) => [b.id, { id: b.id, label: b.label, desc: b.desc ?? "", count: 0, dockets: {}, newest: [] }]));
@@ -139,16 +184,20 @@ export function clusterFilings(filings, { eastern, docket, title, newestPerBucke
     }
     perFiling.push({ id: f.id_submission, date, bucket: c.bucket, ...(c.bucket === "unknown" ? { reason: c.reason } : {}) });
   }
+  const monthly = monthlyByBucket(perFiling, BUCKETS.map((b) => b.id));
   const buckets = BUCKETS.map((x) => {
     const b = out[x.id];
     const top = Object.entries(b.dockets)
       .sort((a, z) => z[1].n - a[1].n || a[0].localeCompare(z[0]))
       .slice(0, 3)
       .map(([, e]) => ({ docket: e.label, count: e.n }));
-    return { id: b.id, label: b.label, ...(b.desc ? { description: b.desc } : {}), count: b.count, topDockets: top, newest: b.newest };
+    return { id: b.id, label: b.label, ...(b.desc ? { description: b.desc } : {}), count: b.count, topDockets: top, newest: b.newest,
+      monthly: monthly.series[b.id] ?? [], fronts: monthly.fronts?.[b.id] ?? [] };
   });
   return {
     buckets,
+    monthRange: { first: monthly.first, last: monthly.last },
+    frontRule: FRONT_RULE,
     unknown,
     rules: RULES.map((r) => ({ bucket: r.bucket, why: r.why })),
     unknownRule:

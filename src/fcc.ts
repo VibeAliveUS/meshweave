@@ -19,9 +19,13 @@ type FccBucket = {
   count: number;
   topDockets: { docket: string; count: number }[];
   newest: { date: string; summary: string; url: string }[];
+  monthly?: number[];
+  fronts?: { month: string; count: number; mean: number }[];
 };
 type FccClusters = {
   buckets: FccBucket[];
+  monthRange?: { first: string | null; last: string | null };
+  frontRule?: string;
   unknown: { none: number; conflict: number; pairs: Record<string, number> };
   rules: { bucket: string; why: string }[];
   unknownRule: string;
@@ -92,6 +96,43 @@ function charts(data: FccData): string {
     </svg>`;
 }
 
+function monthLabel(m: string): string {
+  const [y, mo] = m.split("-");
+  return `${MONTHS[Number(mo) - 1]} ${y}`;
+}
+
+/** Faint filings-per-month line for one group over every month of the data, with new-front marks. */
+function sparkline(b: FccBucket, range: FccClusters["monthRange"]): string {
+  const s = b.monthly ?? [];
+  if (!s.length || !range?.first || !range.last) return "";
+  const W = s.length;
+  const H = 22;
+  const max = Math.max(1, ...s);
+  const y = (n: number) => (H - 1 - (n / max) * (H - 6)).toFixed(2);
+  const pts = s.map((n, i) => `${i + 0.5},${y(n)}`).join(" ");
+  const first = range.first;
+  const index = (m: string) => {
+    const [y0, m0] = first.split("-").map(Number);
+    const [y1, m1] = m.split("-").map(Number);
+    return (y1 - y0) * 12 + (m1 - m0);
+  };
+  const fronts = b.fronts ?? [];
+  const marks = fronts
+    .map((f) => {
+      const x = index(f.month) + 0.5;
+      return `<line class="fcc-front" x1="${x}" x2="${x}" y1="0" y2="3.5"><title>${esc(monthLabel(f.month))}: ${f.count} filings (12-month mean ${f.mean})</title></line>`;
+    })
+    .join("");
+  const label = `${b.label}: filings per month, ${monthLabel(first)} to ${monthLabel(range.last)}, peak ${max}`;
+  const frontText = fronts.length ? `New front${fronts.length > 1 ? "s" : ""}: ${fronts.map((f) => `${monthLabel(f.month)} (${f.count})`).join(", ")}` : "No new-front months";
+  return `<div class="fcc-spark">
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}">
+      <polyline points="${pts}" />${marks}
+    </svg>
+    <div class="fcc-spark-axis"><span>${esc(first.slice(0, 4))}</span><span>${esc(frontText)}</span><span>${esc(range.last.slice(0, 4))}</span></div>
+  </div>`;
+}
+
 /** One proportional strip plus a row per bucket: count, share, busiest dockets, newest three filings. */
 function clusterView(c: FccClusters, total: number): string {
   const label = (id: string) => SHORT[id] ?? id;
@@ -118,6 +159,7 @@ function clusterView(c: FccClusters, total: number): string {
         ${b.description ? `<div class="fcc-up"><p class="fcc-desc">${esc(b.description)}</p></div>` : ""}
         <div class="fcc-down">
           <div class="fcc-bucket-head"><b>${esc(b.label)}</b><span class="fcc-count">${b.count} · ${pct}%</span></div>
+          ${sparkline(b, c.monthRange)}
           ${dockets ? `<div class="fcc-note">Busiest dockets: ${dockets}</div>` : ""}
           ${extra}
           ${newest ? `<details><summary>Newest ${b.newest.length}</summary><ol class="fcc-list">${newest}</ol></details>` : ""}
@@ -132,6 +174,7 @@ function clusterView(c: FccClusters, total: number): string {
     <ul class="fcc-buckets">${rows}</ul>
     <details class="fcc-rules"><summary>How filings are grouped</summary>
       <p class="fcc-note">Each filing is matched on its docket numbers, the FCC's docket descriptions, its document file names, submission type and file number, nothing else. ${esc(c.unknownRule)}</p>
+      ${c.frontRule ? `<p class="fcc-note">Each row's faint line is that group's filings per month since ${esc(monthLabel(c.monthRange?.first ?? ""))}, scaled to its own busiest month; small marks above it are new-front months. ${esc(c.frontRule)}</p>` : ""}
       <ul class="fcc-note">${rules}</ul>
     </details>`;
 }
