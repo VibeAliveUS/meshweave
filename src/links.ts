@@ -58,6 +58,76 @@ export function islNeighborPairs(
   return pairs;
 }
 
+const MAX_CROSS = 0.3;
+const MAX_CROSS2 = MAX_CROSS * MAX_CROSS;
+
+/**
+ * Cross-plane links for the drawing only: each bird reaches the nearest bird of the same shell
+ * in the next plane east (RAAN bucket +1, or +2 when +1 is empty). Routing stays in-plane.
+ */
+export function islCrossPairs(
+  ecef: Float32Array,
+  sats: SatMeta[],
+  kindOn: Record<SkyKind, boolean>,
+): [number, number][] {
+  const n = sats.length;
+  const planes = new Map<string, number[]>();
+  for (let i = 0; i < n; i++) {
+    const sat = sats[i];
+    if (sat.kind === "deorbit" || sat.kind === "raising") continue;
+    if (!kindOn[sat.kind]) continue;
+    if (ecef[i * 3] === 0 && ecef[i * 3 + 1] === 0 && ecef[i * 3 + 2] === 0) continue;
+    const key = `${sat.kind}:${sat.plane}`;
+    const list = planes.get(key);
+    if (list) list.push(i);
+    else planes.set(key, [i]);
+  }
+  const pos = new Float32Array(n * 3);
+  for (const ids of planes.values()) {
+    for (const i of ids) {
+      const [x, y, z] = scenePos(ecef, i);
+      pos[i * 3] = x;
+      pos[i * 3 + 1] = y;
+      pos[i * 3 + 2] = z;
+    }
+  }
+  const pairs: [number, number][] = [];
+  for (const [key, ids] of planes) {
+    const colon = key.indexOf(":");
+    const kind = key.slice(0, colon);
+    const plane = Number(key.slice(colon + 1));
+    const inc = Math.floor(plane / 100);
+    const raan = plane % 100;
+    let next: number[] | undefined;
+    for (const step of [1, 2]) {
+      next = planes.get(`${kind}:${inc * 100 + ((raan + step) % 72)}`);
+      if (next && next.length) break;
+    }
+    if (!next || !next.length) continue;
+    for (const i of ids) {
+      const ax = pos[i * 3];
+      const ay = pos[i * 3 + 1];
+      const az = pos[i * 3 + 2];
+      let best = -1;
+      let bestD = MAX_CROSS2;
+      for (const j of next) {
+        const dx = ax - pos[j * 3];
+        const dy = ay - pos[j * 3 + 1];
+        const dz = az - pos[j * 3 + 2];
+        const d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < bestD && d2 > 1e-6) {
+          bestD = d2;
+          best = j;
+        }
+      }
+      if (best < 0) continue;
+      if (!segmentClearsEarth(ax, ay, az, pos[best * 3], pos[best * 3 + 1], pos[best * 3 + 2], 1.03)) continue;
+      pairs.push([i, best]);
+    }
+  }
+  return pairs;
+}
+
 export type FeederLock = {
   gateway: Gateway;
   sat: number;
@@ -129,10 +199,14 @@ export function buildIsl(
   sats: SatMeta[],
   now: number,
   kindOn: Record<SkyKind, boolean>,
-): { xyz: Float32Array; kind: Uint8Array } {
-  const idx = islNeighborPairs(ecef, sats, now, kindOn);
+): { xyz: Float32Array; kind: Uint8Array; cross: Uint8Array } {
+  const inPlane = islNeighborPairs(ecef, sats, now, kindOn);
+  const across = islCrossPairs(ecef, sats, kindOn);
+  const idx = inPlane.concat(across);
   const xyz = new Float32Array(idx.length * 6);
   const kind = new Uint8Array(idx.length * 2);
+  const cross = new Uint8Array(idx.length);
+  cross.fill(1, inPlane.length);
   let p = 0;
   let v = 0;
   for (const [i, j] of idx) {
@@ -147,7 +221,7 @@ export function buildIsl(
     kind[v++] = KIND_CODE[sats[i].kind];
     kind[v++] = KIND_CODE[sats[j].kind];
   }
-  return { xyz, kind };
+  return { xyz, kind, cross };
 }
 
 export function buildFeeders(

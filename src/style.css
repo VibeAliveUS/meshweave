@@ -1239,3 +1239,123 @@ a.home-star img {
     animation: none;
   }
 }
+
+/* ==== Soft edge glass (round: blend the UI into the screen edges) ====
+   Smaller, quieter marks on a faint frosted disc; the globe, mesh and stars lead.
+   Hit areas stay ~11 mm (above 44 pt) even where the visible mark is smaller. */
+:root {
+  --top-btn: 11.6mm;
+  --glass: rgba(12, 13, 18, 0.26);
+  --glass-line: rgba(255, 255, 255, 0.07);
+  --edge-fade: rgba(2, 2, 4, 0.42);
+}
+
+/* Edge scrims: the top row and bottom line sit in a soft vignette instead of on the stars. */
+#hud::before,
+#hud::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+#hud::before {
+  top: 0;
+  height: calc(env(safe-area-inset-top) + var(--top-btn) + 30px);
+  background: linear-gradient(to bottom, var(--edge-fade), rgba(2, 2, 4, 0.12) 62%, transparent);
+}
+#hud::after {
+  bottom: 0;
+  height: calc(env(safe-area-inset-bottom) + 34px);
+  background: linear-gradient(to top, var(--edge-fade), transparent);
+}
+
+.tool {
+  opacity: 0.6;
+  border-width: 0.3mm;
+  border-color: color-mix(in srgb, currentColor 55%, transparent);
+  background: rgba(255, 255, 255, 0.025);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  filter: drop-shadow(0 0 0.2mm color-mix(in srgb, currentColor 60%, transparent));
+  transition: opacity 0.25s ease, filter 0.25s ease, border-color 0.25s ease;
+}
+.tool svg {
+  width: 52%;
+  height: 52%;
+}
+.tool .tool-letters {
+  transform: scale(0.84);
+}
+.tool.on,
+.tool[aria-expanded="true"] {
+  opacity: 0.95;
+  border-width: 0.3mm;
+  border-color: currentColor;
+  filter: drop-shadow(0 0 0.35mm currentColor) drop-shadow(0 0 1.1mm color-mix(in srgb, currentColor 55%, transparent));
+}
+.tool:active {
+  opacity: 1;
+}
+.tool.net-btn {
+  background: rgba(255, 255, 255, 0.03);
+  border: 0.3mm solid rgba(255, 255, 255, 0.16);
+  opacity: 0.62;
+}
+a.home-star {
+  background: rgba(12, 11, 10, 0.32);
+  box-shadow: 0 0 8px rgba(230, 217, 200, 0.08);
+}
+
+.scint-btn {
+  color: #cfe8ff;
+}
+.scint-btn.on:not(.still) svg {
+  animation: scint-glint 2.4s ease-in-out infinite;
+}
+.scint-btn.still {
+  border-style: dashed;
+}
+@keyframes scint-glint {
+  0%, 100% { filter: brightness(1); transform: rotate(0deg) scale(1); }
+  45% { filter: brightness(1.6); transform: rotate(8deg) scale(1.06); }
+  55% { filter: brightness(1.1); transform: rotate(10deg) scale(1); }
+}
+
+/* Layer chips: lighter frost, dimmer off-state. */
+.dock .layer.tile {
+  box-shadow: inset 0 0 0 1px var(--glass-line);
+}
+.dock .layer.tile[aria-pressed="true"],
+.dock .layer.tile.on {
+  background: color-mix(in srgb, currentColor 11%, var(--glass));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 75%, transparent);
+}
+.dock .layer.tile[aria-pressed="false"]:not(.on) {
+  color: #6c6f77 !important;
+  opacity: 0.7;
+}
+
+/* Notes window and data sheets: more see-through, edges feather into the scene. */
+.copy-pane {
+  background: rgba(8, 9, 12, 0.34) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 28px), transparent);
+}
+.inspect-card {
+  background: rgba(8, 9, 12, 0.34) !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+/* Bottom line: smaller and quieter. */
+.floor {
+  opacity: 0.62;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scint-btn.on svg {
+    animation: none;
+  }
+}

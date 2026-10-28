@@ -70,13 +70,76 @@ const LINE_FRAG = /* glsl */ `
   }
 `;
 
+/**
+ * Laser mesh: per-vertex shell colour, limb fade, light pulses that run along each link,
+ * glints at both ends, and dimmer cross-plane links (aCross = 1).
+ */
+const MESH_VERT = /* glsl */ `
+  attribute vec3 aColor;
+  attribute float aT;
+  attribute float aSeed;
+  attribute float aCross;
+  varying float vAlpha;
+  varying vec3 vCol;
+  varying float vT;
+  varying float vSeed;
+  varying float vCross;
+  uniform vec3 uCam;
+  uniform float uOpacity;
+  void main() {
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vec3 n = normalize(world.xyz);
+    vec3 toCam = normalize(uCam - world.xyz);
+    vAlpha = smoothstep(0.04, 0.45, dot(n, toCam)) * uOpacity;
+    vCol = aColor;
+    vT = aT;
+    vSeed = aSeed;
+    vCross = aCross;
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }
+`;
+
+const MESH_FRAG = /* glsl */ `
+  varying float vAlpha;
+  varying vec3 vCol;
+  varying float vT;
+  varying float vSeed;
+  varying float vCross;
+  uniform vec3 uColor;
+  uniform float uTime;
+  uniform float uFlow;
+  uniform float uScint;
+  void main() {
+    if (vAlpha < 0.004) discard;
+    float dir = vSeed > 0.5 ? 1.0 : -1.0;
+    float head = fract(vSeed * 7.31 + uTime * 0.32 * dir);
+    float d = abs(vT - head);
+    d = min(d, 1.0 - d);
+    float pulse = exp(-pow(d * 11.0, 2.0)) * uFlow;
+    float ends = (exp(-vT * 26.0) + exp(-(1.0 - vT) * 26.0)) * 0.4;
+    float base = mix(1.0, 0.3, vCross);
+    float flick = 1.0;
+    if (uScint > 0.001) flick = 1.0 + uScint * (pow(0.5 + 0.5 * sin(uTime * 9.0 + vSeed * 60.0), 12.0) * 1.4 - 0.15);
+    float a = vAlpha * (base + ends + pulse * 2.6) * flick;
+    vec3 c = mix(vCol * uColor, vec3(1.0, 0.97, 0.9), clamp(pulse * 0.55, 0.0, 0.7));
+    gl_FragColor = vec4(c, min(1.0, a));
+  }
+`;
+
 const SAT_VERT = /* glsl */ `
   attribute float aSize;
   attribute vec3 aColor;
   varying vec3 vColor;
   uniform float uScale;
+  uniform float uScint;
+  uniform float uTime;
   void main() {
     vColor = aColor;
+    if (uScint > 0.001) {
+      float h = fract(sin(dot(position.xyz, vec3(127.1, 311.7, 74.7)) * 1000.0) * 43758.5453);
+      float tw = pow(0.5 + 0.5 * sin(uTime * (2.2 + 6.0 * h) + h * 40.0), 7.0);
+      vColor *= 1.0 + uScint * (tw * 1.7 - 0.22);
+    }
     if (aSize < 0.2) {
       gl_PointSize = 0.0;
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -262,12 +325,23 @@ const LENS_FRAG = /* glsl */ `
     float shadow = 1.0 - smoothstep(B_SH * 0.88, B_SH * 1.01, rho);
     vec3 col = mix(sky, vec3(0.0), shadow);
 
-    float ring = exp(-pow((rho - B_PH) / 0.012, 2.0));
-    float ring2 = exp(-pow((rho - B_PH2) / 0.010, 2.0));
-    float doppler = 0.58 + 0.42 * cos(phi - 0.7 + uTime * 0.05);
+    /* Photon ring: white-hot core fading to the tint, a fainter secondary ring,
+       Doppler-beamed on one side, with two slow hot spots riding the ring. */
+    float ring = exp(-pow((rho - B_PH) / 0.010, 2.0));
+    float ringSoft = exp(-pow((rho - B_PH) / 0.045, 2.0));
+    float ring2 = exp(-pow((rho - B_PH2) / 0.008, 2.0));
+    float beam = 0.5 + 0.5 * cos(phi - 0.7 + uTime * 0.05);
+    float doppler = 0.35 + 0.65 * beam * beam;
+    float spots = pow(0.5 + 0.5 * cos(phi * 2.0 - uTime * 0.6), 18.0);
     vec3 fire = mix(uTint, vec3(1.16, 1.06, 0.92), clamp(gain, 0.0, 1.0));
-    col += fire * (ring * 1.45 + ring2 * 1.2) * doppler * gain;
-    col += fire * 0.08 * exp(-pow((rho - B_SH) / 0.04, 2.0)) * (1.0 - shadow) * gain;
+    vec3 hot = mix(fire, vec3(1.25, 1.2, 1.12), 0.55);
+    col += hot * ring * (1.3 + 0.9 * spots) * doppler * gain;
+    col += fire * ringSoft * 0.32 * doppler * gain;
+    col += fire * ring2 * 0.9 * (0.6 + 0.4 * doppler) * gain;
+    /* Inner glow hugging the shadow edge, and a thin outer corona. */
+    col += fire * 0.12 * exp(-pow((rho - B_SH) / 0.035, 2.0)) * (1.0 - shadow) * gain;
+    float corona = exp(-max(0.0, rho - B_PH) / 0.16) * smoothstep(B_PH, B_PH + 0.02, rho);
+    col += fire * corona * 0.14 * (0.7 + 0.3 * doppler) * gain;
 
     float alpha = edge * mix(0.9, 1.0, max(shadow, max(inLens, ring)));
     alpha *= clamp(gain, 0.0, 1.0);
@@ -288,6 +362,7 @@ const EQUATOR_VERT = /* glsl */ `
 const EQUATOR_FRAG = /* glsl */ `
   uniform vec3 uColor;
   uniform float uOpacity;
+  uniform float uTime;
   varying vec3 vDir;
 
   const float NGP_RA = 3.366033;
@@ -309,12 +384,20 @@ const EQUATOR_FRAG = /* glsl */ `
     float lDeg = (L_NCP - atan(cd * sA, cos(NGP_DEC) * sd - sin(NGP_DEC) * cd * cA)) * DEG;
     lDeg = mod(lDeg + 180.0, 360.0) - 180.0;
 
-    float inner = 1.0 - smoothstep(28.0, 48.0, abs(lDeg));
-    float core = exp(-pow(bDeg / 0.14, 2.0));
-    float glow = exp(-pow(bDeg / 0.475, 2.0)) * 0.22;
-    float a = (core + glow) * inner * uOpacity;
-    if (a < 0.03) discard;
-    gl_FragColor = vec4(uColor, a);
+    /* Brightest at Sgr A* (l = 0), tapering to nothing by |l| ~ 40°. */
+    float al = abs(lDeg);
+    float taper = exp(-pow(al / 22.0, 2.0));
+    float width = mix(0.05, 0.16, taper);
+    float core = exp(-pow(bDeg / width, 2.0)) * taper;
+    float halo = exp(-pow(bDeg / 0.9, 2.0)) * 0.16 * taper;
+    float haze = exp(-pow(bDeg / 2.6, 2.0)) * 0.05 * taper;
+    /* Faint pulses running outward from the centre along the plane. */
+    float wave = 0.5 + 0.5 * sin(al * 0.55 - uTime * 0.9);
+    float shimmer = 0.78 + 0.22 * wave * wave;
+    float a = (core * shimmer + halo + haze) * uOpacity;
+    if (a < 0.008) discard;
+    vec3 c = mix(uColor, vec3(1.0, 0.96, 0.88), core * 0.6);
+    gl_FragColor = vec4(c, min(1.0, a));
   }
 `;
 
@@ -618,6 +701,10 @@ export class Globe {
     this.galaxyDonutMat = overlay.donutMat;
     this.starShell = makeStarShell((tex) => {
       this.galaxyDonutMat.uniforms.uGaia.value = tex;
+      /* Same NASA SVS 4851 map at 8K (same projection, verified pixel-aligned) once the globe is up. */
+      if (this.renderer.capabilities.maxTextureSize >= 8192) {
+        window.setTimeout(() => void this.upgradeSkyTo8k(), 4000);
+      }
     });
     this.scene.add(this.starShell);
     this.starShell.add(this.galaxyGroup);
@@ -630,7 +717,7 @@ export class Globe {
     this.satGeo.setAttribute("aColor", new THREE.BufferAttribute(new Float32Array(3), 3));
     this.satGeo.setAttribute("aSize", new THREE.BufferAttribute(new Float32Array(1), 1));
     this.satMat = new THREE.ShaderMaterial({
-      uniforms: { uScale: { value: 1 } },
+      uniforms: { uScale: { value: 1 }, uScint: { value: 0 }, uTime: { value: 0 } },
       vertexShader: SAT_VERT,
       fragmentShader: SAT_FRAG,
       transparent: true,
@@ -664,7 +751,26 @@ export class Globe {
     strobePoints.renderOrder = 2;
     this.scene.add(strobePoints);
 
-    this.islMat = lineMaterial(new THREE.Color(0xe0b43a), 0.26);
+    this.islMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uCam: { value: new THREE.Vector3() },
+        uColor: { value: new THREE.Color(0xe0b43a) },
+        uOpacity: { value: 0.26 },
+        uTime: { value: 0 },
+        uFlow: { value: 1 },
+        uScint: { value: 0 },
+      },
+      vertexShader: MESH_VERT,
+      fragmentShader: MESH_FRAG,
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      blending: THREE.AdditiveBlending,
+    });
+    this.islMat.defaultAttributeValues.aColor = [1, 1, 1];
+    this.islMat.defaultAttributeValues.aT = 0;
+    this.islMat.defaultAttributeValues.aSeed = 0;
+    this.islMat.defaultAttributeValues.aCross = 0;
     this.feederMat = lineMaterial(new THREE.Color(0x2ee0c8), 0.82);
     this.pathMat = lineMaterial(new THREE.Color(0xfff1a8), 0.95);
     this.islGeo = new THREE.BufferGeometry();
@@ -1029,8 +1135,28 @@ export class Globe {
     showIsl: boolean,
     showFeeder: boolean,
     islKind: Uint8Array = new Uint8Array(0),
+    islCross: Uint8Array = new Uint8Array(0),
   ): void {
     setLinePositions(this.islGeo, isl);
+    {
+      const nv = isl.length / 3;
+      const at = new Float32Array(nv);
+      const seed = new Float32Array(nv);
+      const cross = new Float32Array(nv);
+      for (let v = 0; v + 1 < nv; v += 2) {
+        at[v + 1] = 1;
+        /* Stable per-link seed from its endpoints so pulses don't jump on relink. */
+        const h = Math.abs(Math.sin(isl[v * 3] * 91.7 + isl[v * 3 + 1] * 47.3 + isl[v * 3 + 2] * 13.1) * 43758.5453) % 1;
+        seed[v] = h;
+        seed[v + 1] = h;
+        const c = islCross[v >> 1] ?? 0;
+        cross[v] = c;
+        cross[v + 1] = c;
+      }
+      this.islGeo.setAttribute("aT", new THREE.BufferAttribute(at, 1));
+      this.islGeo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+      this.islGeo.setAttribute("aCross", new THREE.BufferAttribute(cross, 1));
+    }
     setLinePositions(this.feederGeo, feeder);
     this.islKind = islKind;
     this.islGeo.computeBoundingSphere();
@@ -1123,6 +1249,63 @@ export class Globe {
     }
     this.render();
     return this.renderer.domElement.toDataURL("image/jpeg", 0.92);
+  }
+
+  private async upgradeSkyTo8k(): Promise<void> {
+    await this.ensureGaia8k();
+    const tex = this.gaia8k;
+    if (!tex) return;
+    const starMat = this.starShell.material as THREE.MeshBasicMaterial;
+    const old = starMat.map;
+    if (old === tex) return;
+    starMat.map = tex;
+    starMat.needsUpdate = true;
+    this.galaxyDonutMat.uniforms.uGaia.value = tex;
+    old?.dispose();
+  }
+
+  private scint = 0;
+  private reducedMotion = false;
+
+  setReducedMotion(on: boolean): void {
+    this.reducedMotion = on;
+    this.setMeshFlow(on ? 0 : 1);
+    this.setScintillate(on ? 0 : this.scintWanted);
+  }
+
+  private scintWanted = 0;
+
+  /** Scintillate mode: 0 off, 1 full. Stars, satellites, and mesh links flicker. */
+  setScintillate(amount: number): void {
+    if (!this.reducedMotion) this.scintWanted = Math.max(0, Math.min(1, amount));
+    this.scint = this.reducedMotion ? 0 : Math.max(0, Math.min(1, amount));
+    this.satMat.uniforms.uScint.value = this.scint;
+    this.islMat.uniforms.uScint.value = this.scint;
+    STAR_UNIFORMS.uScint.value = this.scint * 0.9;
+  }
+
+  /** Mesh pulses: 1 normal, 0 still (reduce motion). */
+  setMeshFlow(amount: number): void {
+    this.islMat.uniforms.uFlow.value = Math.max(0, Math.min(1, amount));
+  }
+
+  /** Zoom by a distance factor (<1 closer). Works in free orbit and in the Sgr A* lock. */
+  zoomBy(factor: number): void {
+    if (!Number.isFinite(factor) || factor <= 0) return;
+    const { min, max } = this.zoomLimits();
+    if (this.fly) {
+      this.fly = null;
+      this.controls.enabled = true;
+    }
+    if (this.sgrHold) {
+      this.sgrDist = THREE.MathUtils.clamp(this.sgrDist * factor, min, max);
+      this.updateSgrWorld();
+      this.poseSgrLock();
+      return;
+    }
+    const d = THREE.MathUtils.clamp(this.camera.position.length() * factor, min, max);
+    this.camera.position.setLength(d);
+    this.controls.update();
   }
 
   private async ensureGaia8k(): Promise<void> {
@@ -1275,7 +1458,7 @@ export class Globe {
     const feedO = this.opacity.feeder ?? 1;
     const feedRgb = applyLook([0.18, 0.878, 0.784], this.hue.feeder ?? 174, feedB);
     this.islMat.uniforms.uOpacity.value =
-      this.islShown && islB > 0.02 && islO > 0.02 ? Math.min(1, 0.26 * Math.pow(islB, 1.45) * islO) : 0;
+      this.islShown && islB > 0.02 && islO > 0.02 ? Math.min(1, 0.24 * Math.pow(islB, 1.45) * islO) : 0;
     this.feederMat.uniforms.uOpacity.value =
       this.feederShown && feedB > 0.02 && feedO > 0.02 ? Math.min(1, 0.78 * Math.pow(feedB, 1.25) * feedO) : 0;
     this.islMat.uniforms.uColor.value.setRGB(1, 1, 1);
@@ -1444,6 +1627,15 @@ export class Globe {
 
   sgrScaleT(): number {
     return this.sgrScale;
+  }
+
+  /** Debug/verification: Sgr A* world direction, marker world direction, and star-shell matrix at `date`. */
+  skyProbe(date: Date): { sgr: number[]; marker: number[]; shell: number[] } {
+    this.setSun(date);
+    this.updateSgrWorld();
+    this.galaxyDonut.updateMatrixWorld(true);
+    const m = new THREE.Vector3().setFromMatrixPosition(this.galaxyDonut.matrixWorld).normalize();
+    return { sgr: this.sgrWorld.toArray(), marker: m.toArray(), shell: this.starShell.matrixWorld.toArray() };
   }
 
   private updateSgrWorld(): void {
@@ -1697,7 +1889,12 @@ export class Globe {
     this.pathMat.uniforms.uCam.value.copy(cam);
     this.coastMat.uniforms.uCam.value.copy(cam);
     this.pulseGateways(t);
-    this.strobeMat.uniforms.uTime.value = t;
+    /* Reduce Motion freezes the animated effects (strobe, mesh pulses, twinkle, shimmer) on one frame. */
+    const tFx = this.reducedMotion ? 12.5 : t;
+    this.strobeMat.uniforms.uTime.value = tFx;
+    this.islMat.uniforms.uTime.value = tFx;
+    this.satMat.uniforms.uTime.value = tFx;
+    STAR_UNIFORMS.uTime.value = tFx;
     if (this.dishLook) this.poseHoloBeams(t);
     if (this.galaxyOn) {
       this.galaxyDonut.lookAt(cam);
@@ -1705,6 +1902,7 @@ export class Globe {
       this.shellInv.copy(this.starShell.matrixWorld).invert();
       this.galaxyDonutMat.uniforms.uWorldToShell.value.setFromMatrix4(this.shellInv);
       this.galaxyDonutMat.uniforms.uTime.value = t;
+      this.galaxyEquatorMat.uniforms.uTime.value = this.reducedMotion ? 0 : t;
     }
     this.renderer.render(this.scene, this.camera);
   }
@@ -1995,6 +2193,7 @@ function makeGalaxyOverlay(sgrDir: THREE.Vector3): {
     uniforms: {
       uColor: { value: new THREE.Color(0xffb14a) },
       uOpacity: { value: 0.92 },
+      uTime: { value: 0 },
     },
     vertexShader: EQUATOR_VERT,
     fragmentShader: EQUATOR_FRAG,
@@ -2041,6 +2240,9 @@ function makeGalaxyOverlay(sgrDir: THREE.Vector3): {
   return { group, equator, equatorMat, donut, donutMat };
 }
 
+/** Shared by the star shell's twinkle; Globe writes .value each frame. */
+const STAR_UNIFORMS = { uScint: { value: 0 }, uTime: { value: 0 } };
+
 function makeStarShell(onTex?: (tex: THREE.Texture) => void): THREE.Mesh {
   const mat = new THREE.MeshBasicMaterial({
     side: THREE.BackSide,
@@ -2049,6 +2251,27 @@ function makeStarShell(onTex?: (tex: THREE.Texture) => void): THREE.Mesh {
     fog: false,
     color: 0x000000,
   });
+  /* Scintillate: bright texels twinkle on their own clocks. Off (uScint 0) is the plain map. */
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uScint = STAR_UNIFORMS.uScint;
+    shader.uniforms.uTime = STAR_UNIFORMS.uTime;
+    shader.fragmentShader = shader.fragmentShader
+      .replace("void main() {", "uniform float uScint;\nuniform float uTime;\nvoid main() {")
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        #ifdef USE_MAP
+        if (uScint > 0.001) {
+          float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+          vec2 cell = floor(vMapUv * vec2(2048.0, 1024.0));
+          float h = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+          float tw = 0.5 + 0.5 * sin(uTime * (1.6 + 4.5 * h) + h * 6.2831);
+          float star = smoothstep(0.2, 0.55, lum);
+          diffuseColor.rgb *= 1.0 + uScint * star * (tw * tw * 1.1 - 0.4);
+        }
+        #endif`,
+      );
+  };
   new THREE.TextureLoader().load(publicUrl("textures/gaia-starmap.jpg"), (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;

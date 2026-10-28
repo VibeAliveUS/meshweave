@@ -128,7 +128,7 @@ export const LAYER_HINT: Record<LayerId, string> = {
   deorbit: "Low altitude, likely leaving orbit",
   gateway: "Live Ka/E-band gateway earth stations",
   planned: "Filed or reported, not confirmed live",
-  isl: "In-plane necklace inside each shell; luminosity only, not real traffic",
+  isl: "In-plane necklace plus faint cross-plane links inside each shell; a style, not real traffic",
   feeder: "One gateway to one satellite above a 25° mask",
   orbit: "96-minute SGP4 trail of the selected spacecraft",
   earth: "Night globe: hue and luminosity of city lights",

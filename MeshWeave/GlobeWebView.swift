@@ -71,13 +71,14 @@ struct GlobeWebView: UIViewRepresentable {
             webView.isInspectable = true
         }
         context.coordinator.webView = webView
+        context.coordinator.installZoomGestures(on: webView)
         webView.load(URLRequest(url: WebSchemeHandler.rootURL))
         return webView
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, UIGestureRecognizerDelegate {
         let handler = WebSchemeHandler()
         weak var webView: WKWebView?
         private let log = Logger(subsystem: "com.anthonytaves.starlink", category: "web")
@@ -88,6 +89,58 @@ struct GlobeWebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             log.error("provisional fail \(error.localizedDescription, privacy: .public)")
+        }
+
+        private var lastPinch: CGFloat = 1
+
+        /// Trackpad / mouse zoom. Touch pinch is handled in the page (OrbitControls); these only take
+        /// indirect input: trackpad pinch and two-finger or wheel scroll, which the disabled web scroll view drops.
+        func installZoomGestures(on webView: WKWebView) {
+            let pinch = UIPinchGestureRecognizer(target: self, action: #selector(onPinch(_:)))
+            pinch.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.indirectPointer.rawValue)]
+            pinch.cancelsTouchesInView = false
+            pinch.delegate = self
+            webView.addGestureRecognizer(pinch)
+
+            let scroll = UIPanGestureRecognizer(target: self, action: #selector(onScroll(_:)))
+            scroll.allowedScrollTypesMask = .all
+            scroll.allowedTouchTypes = []
+            scroll.cancelsTouchesInView = false
+            scroll.delegate = self
+            webView.addGestureRecognizer(scroll)
+        }
+
+        @objc private func onPinch(_ g: UIPinchGestureRecognizer) {
+            switch g.state {
+            case .began:
+                lastPinch = g.scale
+            case .changed:
+                let s = max(0.01, g.scale)
+                zoom(by: Double(lastPinch / s), at: g.location(in: g.view))
+                lastPinch = s
+            default:
+                lastPinch = 1
+            }
+        }
+
+        @objc private func onScroll(_ g: UIPanGestureRecognizer) {
+            guard g.state == .changed, let view = g.view else { return }
+            let dy = g.translation(in: view).y
+            g.setTranslation(.zero, in: view)
+            zoom(by: exp(Double(-dy) * 0.004), at: g.location(in: view))
+        }
+
+        private func zoom(by factor: Double, at p: CGPoint) {
+            guard factor.isFinite, abs(factor - 1) > 1e-4 else { return }
+            let js = "window.__meshweaveZoom && window.__meshweaveZoom(\(factor), \(Double(p.x)), \(Double(p.y)))"
+            webView?.evaluateJavaScript(js)
+        }
+
+        func gestureRecognizer(
+            _ gestureRecognizer: UIGestureRecognizer,
+            shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
+        ) -> Bool {
+            true
         }
 
         /// Credit, source, privacy, and mail links leave the app for Safari or Mail; the globe never navigates away.
