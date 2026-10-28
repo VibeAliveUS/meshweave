@@ -1,0 +1,35 @@
+{
+ "note": "Polite county property-record lookups for the umbrella data land check (Mo approved 2026-10-28). Only these counties, only the parcels the Page needs, at most once a month. Free public portals only; no sign-ins. scripts/county-lookup.mjs enforces the allowlist and pace; it does not scrape. Look a parcel up by hand on the portal, then paste the page or upload its PDF with scripts/umbrella-intake.mjs (or the Info panel) so the acres land in the review queue with the source attached.",
+ "cadence": "monthly",
+ "rateLimit": { "minIntervalMs": 10000, "maxRequestsPerRun": 12 },
+ "userAgent": "MeshWeave umbrella-intake/1.0 (support@vibealive.us)",
+ "counties": [
+  {
+   "id": "shelby-tn",
+   "county": "Shelby County",
+   "state": "TN",
+   "why": "xAI Colossus sites, Memphis",
+   "office": "Shelby County Assessor of Property",
+   "portal": "https://www.assessor.shelbycountytn.gov/propertySearch",
+   "hosts": ["assessor.shelbycountytn.gov"]
+  },
+  {
+   "id": "cameron-tx",
+   "county": "Cameron County",
+   "state": "TX",
+   "why": "SpaceX Starbase",
+   "office": "Cameron Appraisal District",
+   "portal": "https://cameroncad.org/property-search",
+   "hosts": ["cameroncad.org", "cameron.prodigycad.com"]
+  },
+  {
+   "id": "bastrop-tx",
+   "county": "Bastrop County",
+   "state": "TX",
+   "why": "SpaceX Bastrop site (listed as missing on the umbrella Page's land list)",
+   "office": "Bastrop Central Appraisal District",
+   "portal": "https://esearch.bastropcad.org/",
+   "hosts": ["esearch.bastropcad.org", "bastropcad.org"]
+  }
+ ]
+}
