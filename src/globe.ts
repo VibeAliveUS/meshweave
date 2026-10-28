@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { DishLockRole } from "./dish-locks";
 import { BH_DIST, EARTH_R_KM, ecefKmToScene, gmstRad, holoConeScale, holoRingRadius, HOLO_CONE_BASE, HOLO_CONE_TOP, latLonToScene, LENS_B_SH, lensDiscScale, nadirOrbitCamera } from "./math";
 import { applyLook, defaultHueFromHex, defaultHueFromRgb, hexToRgb } from "./color";
+import { FCC_SHELLS } from "./capacity";
 import { publicUrl } from "./public-url";
 import { LAYER_ORDER, LAYER_SWATCH, SKY_COLOR, type Gateway, type LayerId, type SatMeta, type SkyKind } from "./types";
 
@@ -79,6 +80,7 @@ const MESH_VERT = /* glsl */ `
   attribute float aT;
   attribute float aSeed;
   attribute float aCross;
+  attribute vec3 aOther;
   varying float vAlpha;
   varying vec3 vCol;
   varying float vT;
@@ -90,12 +92,18 @@ const MESH_VERT = /* glsl */ `
     vec4 world = modelMatrix * vec4(position, 1.0);
     vec3 n = normalize(world.xyz);
     vec3 toCam = normalize(uCam - world.xyz);
-    vAlpha = smoothstep(0.04, 0.45, dot(n, toCam)) * uOpacity;
+    float facing = dot(n, toCam);
+    vec3 other = (modelMatrix * vec4(aOther, 1.0)).xyz;
+    float otherFacing = dot(normalize(other), normalize(uCam - other));
+    vAlpha = smoothstep(0.04, 0.45, facing) * uOpacity;
     vCol = aColor;
     vT = aT;
     vSeed = aSeed;
     vCross = aCross;
-    gl_Position = projectionMatrix * viewMatrix * world;
+    /* Both ends past the limb: park both vertices outside the clip volume so the whole segment is
+       dropped before rasterising, instead of shading it and discarding every fragment. */
+    if (facing < 0.04 && otherFacing < 0.04) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+    else gl_Position = projectionMatrix * viewMatrix * world;
   }
 `;
 
@@ -491,6 +499,10 @@ export class Globe {
   private readonly coastMat: THREE.ShaderMaterial;
   private readonly coastLine: THREE.LineSegments;
   private coastOn = true;
+  private shellsOn = true;
+  private readonly shellMat = lineMaterial(new THREE.Color(0x9fb4ff), 0.2);
+  private readonly shellGroup = new THREE.Group();
+  private readonly shellLabelMats: THREE.SpriteMaterial[] = [];
   private readonly atmoMat: THREE.ShaderMaterial;
   private readonly dishGroup = new THREE.Group();
   private readonly dishPanel: THREE.Mesh;
@@ -656,6 +668,7 @@ export class Globe {
     this.coastLine.scale.setScalar(1.004);
     this.scene.add(this.coastLine);
     void this.loadCoastlines(this.coastLine);
+    this.buildFccShells();
 
     this.atmoMat = new THREE.ShaderMaterial({
       uniforms: {
@@ -771,6 +784,7 @@ export class Globe {
     this.islMat.defaultAttributeValues.aT = 0;
     this.islMat.defaultAttributeValues.aSeed = 0;
     this.islMat.defaultAttributeValues.aCross = 0;
+    this.islMat.defaultAttributeValues.aOther = [0, 0, 0];
     this.feederMat = lineMaterial(new THREE.Color(0x2ee0c8), 0.82);
     this.pathMat = lineMaterial(new THREE.Color(0xfff1a8), 0.95);
     this.islGeo = new THREE.BufferGeometry();
@@ -1136,34 +1150,94 @@ export class Globe {
     showFeeder: boolean,
     islKind: Uint8Array = new Uint8Array(0),
     islCross: Uint8Array = new Uint8Array(0),
+    islSeed?: Float32Array,
   ): void {
-    setLinePositions(this.islGeo, isl);
-    {
-      const nv = isl.length / 3;
-      const at = new Float32Array(nv);
-      const seed = new Float32Array(nv);
-      const cross = new Float32Array(nv);
-      for (let v = 0; v + 1 < nv; v += 2) {
-        at[v + 1] = 1;
-        /* Stable per-link seed from its endpoints so pulses don't jump on relink. */
-        const h = Math.abs(Math.sin(isl[v * 3] * 91.7 + isl[v * 3 + 1] * 47.3 + isl[v * 3 + 2] * 13.1) * 43758.5453) % 1;
-        seed[v] = h;
-        seed[v + 1] = h;
-        const c = islCross[v >> 1] ?? 0;
-        cross[v] = c;
-        cross[v + 1] = c;
-      }
-      this.islGeo.setAttribute("aT", new THREE.BufferAttribute(at, 1));
-      this.islGeo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
-      this.islGeo.setAttribute("aCross", new THREE.BufferAttribute(cross, 1));
-    }
+    this.setIsl(isl, showIsl, islKind, islCross, islSeed);
     setLinePositions(this.feederGeo, feeder);
-    this.islKind = islKind;
-    this.islGeo.computeBoundingSphere();
     this.feederGeo.computeBoundingSphere();
-    this.islShown = showIsl;
     this.feederShown = showFeeder;
     this.applyLinkBright();
+  }
+
+  /** Laser mesh only: new topology (vertices, shell codes, hop flags and stable per-link seeds). */
+  setIsl(
+    isl: Float32Array,
+    showIsl: boolean,
+    islKind: Uint8Array = new Uint8Array(0),
+    islCross: Uint8Array = new Uint8Array(0),
+    islSeed?: Float32Array,
+  ): void {
+    const pos = new THREE.BufferAttribute(new Float32Array(isl), 3);
+    pos.setUsage(THREE.DynamicDrawUsage);
+    this.islGeo.setAttribute("position", pos);
+    this.islGeo.setDrawRange(0, isl.length / 3);
+    const nv = isl.length / 3;
+    const at = new Float32Array(nv);
+    const seed = new Float32Array(nv);
+    const cross = new Float32Array(nv);
+    for (let v = 0; v + 1 < nv; v += 2) {
+      at[v + 1] = 1;
+      const link = v >> 1;
+      /* Stable per-link seed so pulses don't jump on relink. */
+      const h = islSeed
+        ? islSeed[link]
+        : Math.abs(Math.sin(isl[v * 3] * 91.7 + isl[v * 3 + 1] * 47.3 + isl[v * 3 + 2] * 13.1) * 43758.5453) % 1;
+      seed[v] = h;
+      seed[v + 1] = h;
+      /* 1 from links.ts = a shell-to-shell hop, drawn a little softer than in-shell lasers. */
+      const c = (islCross[link] ?? 0) ? 0.55 : 0;
+      cross[v] = c;
+      cross[v + 1] = c;
+    }
+    this.islGeo.setAttribute("aT", new THREE.BufferAttribute(at, 1));
+    this.islGeo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+    this.islGeo.setAttribute("aCross", new THREE.BufferAttribute(cross, 1));
+    const other = new THREE.BufferAttribute(new Float32Array(isl.length), 3);
+    other.setUsage(THREE.DynamicDrawUsage);
+    this.islGeo.setAttribute("aOther", other);
+    this.syncIslOther();
+    this.islKind = islKind;
+    this.islShown = showIsl;
+    this.applyLinkBright();
+  }
+
+  /**
+   * Same topology, new end positions, written in place (no new GPU buffers). `fill` writes into the
+   * live position array and returns how many links it wrote; a mismatch means the topology changed
+   * and the caller should send a full setIsl instead.
+   */
+  moveIsl(fill: (pos: Float32Array) => number): boolean {
+    const pos = this.islGeo.getAttribute("position") as THREE.BufferAttribute | undefined;
+    if (!pos) return false;
+    const arr = pos.array as Float32Array;
+    const links = arr.length / 6;
+    if (fill(arr) !== links) return false;
+    pos.needsUpdate = true;
+    this.syncIslOther();
+    return true;
+  }
+
+  /** Lines drawn by the laser mesh right now (vertex pairs uploaded). */
+  islLineCount(): number {
+    const pos = this.islGeo.getAttribute("position");
+    return pos ? pos.count / 2 : 0;
+  }
+
+  private syncIslOther(): void {
+    const pos = this.islGeo.getAttribute("position") as THREE.BufferAttribute | undefined;
+    const other = this.islGeo.getAttribute("aOther") as THREE.BufferAttribute | undefined;
+    if (!pos || !other) return;
+    const p = pos.array as Float32Array;
+    const o = other.array as Float32Array;
+    for (let k = 0; k + 5 < p.length; k += 6) {
+      o[k] = p[k + 3];
+      o[k + 1] = p[k + 4];
+      o[k + 2] = p[k + 5];
+      o[k + 3] = p[k];
+      o[k + 4] = p[k + 1];
+      o[k + 5] = p[k + 2];
+    }
+    other.needsUpdate = true;
   }
 
   setLayerBright(id: LayerId, value: number): void {
@@ -1185,6 +1259,7 @@ export class Globe {
     if (id === "orbit") this.applyTrailBright();
     if (id === "galaxy") this.applyGalaxyLook();
     if (id === "coast") this.applyCoastLook();
+    if (id === "shells") this.applyShellsLook();
     if (id === "earth") this.applyEarthLook();
   }
 
@@ -1198,6 +1273,7 @@ export class Globe {
     if (id === "orbit") this.applyTrailBright();
     if (id === "galaxy") this.applyGalaxyLook();
     if (id === "coast") this.applyCoastLook();
+    if (id === "shells") this.applyShellsLook();
     if (id === "earth") this.applyEarthLook();
   }
 
@@ -1227,6 +1303,58 @@ export class Globe {
       this.coastLine.visible = false;
       this.coastMat.uniforms.uOpacity.value = 0;
     }
+  }
+
+  setShellsLayer(on: boolean): void {
+    if (this.shellsOn === on) return;
+    this.shellsOn = on;
+    this.applyShellsLook();
+  }
+
+  /** One faint sample ring per FCC DA 26-36 shell, at its altitude and tilt, with a small label. */
+  private buildFccShells(): void {
+    const seg = 192;
+    const verts: number[] = [];
+    FCC_SHELLS.forEach((shell, k) => {
+      const inc = (shell.incDeg * Math.PI) / 180;
+      const node = k * 40;
+      const at = (u: number) => {
+        const lat = (Math.asin(Math.sin(inc) * Math.sin(u)) * 180) / Math.PI;
+        const lon = node + (Math.atan2(Math.cos(inc) * Math.sin(u), Math.cos(u)) * 180) / Math.PI;
+        return latLonToScene(lat, lon, shell.altKm);
+      };
+      for (let q = 0; q < seg; q++) {
+        verts.push(...at((q / seg) * Math.PI * 2), ...at(((q + 1) / seg) * Math.PI * 2));
+      }
+      const label = `FCC-authorized · ${shell.altKm} km · ${shell.incDeg}°${shell.note ? ` (${shell.note})` : ""}`;
+      const sprite = textSprite(label);
+      this.shellLabelMats.push(sprite.material);
+      const p = at(Math.PI / 2 + k * 0.35);
+      sprite.position.set(p[0] * 1.012, p[1] * 1.012, p[2] * 1.012);
+      this.shellGroup.add(sprite);
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+    const rings = new THREE.LineSegments(geo, this.shellMat);
+    rings.frustumCulled = false;
+    this.shellGroup.add(rings);
+    this.shellGroup.renderOrder = 1;
+    this.scene.add(this.shellGroup);
+    this.applyShellsLook();
+  }
+
+  private applyShellsLook(): void {
+    const b = this.bright.shells ?? 1;
+    const o = this.opacity.shells ?? 1;
+    const rgb = applyLook([0.62, 0.71, 1.0], this.hue.shells ?? defaultHueFromHex(LAYER_SWATCH.shells), Math.max(0, b));
+    const on = this.shellsOn && b > 0.02 && o > 0.02;
+    this.shellMat.uniforms.uColor.value.setRGB(rgb[0], rgb[1], rgb[2]);
+    this.shellMat.uniforms.uOpacity.value = on ? Math.min(0.6, 0.2 * Math.pow(b, 0.8) * o) : 0;
+    for (const m of this.shellLabelMats) {
+      m.opacity = on ? Math.min(0.85, 0.42 * Math.pow(b, 0.6) * o) : 0;
+      m.color.setRGB(rgb[0], rgb[1], rgb[2]);
+    }
+    this.shellGroup.visible = on;
   }
 
   async captureJpeg(): Promise<string> {
@@ -1888,6 +2016,7 @@ export class Globe {
     this.feederMat.uniforms.uCam.value.copy(cam);
     this.pathMat.uniforms.uCam.value.copy(cam);
     this.coastMat.uniforms.uCam.value.copy(cam);
+    this.shellMat.uniforms.uCam.value.copy(cam);
     this.pulseGateways(t);
     /* Reduce Motion freezes the animated effects (strobe, mesh pulses, twinkle, shimmer) on one frame. */
     const tFx = this.reducedMotion ? 12.5 : t;
@@ -2157,6 +2286,29 @@ function placeRing(
   ring.quaternion.copy(quat);
   ring.scale.set(r, r, r);
   (ring.material as THREE.MeshBasicMaterial).opacity = opacity;
+}
+
+/** Small always-face-camera text label; Earth still occludes it (depth tested). */
+function textSprite(text: string): THREE.Sprite {
+  const scale = 2;
+  const font = 22 * scale;
+  const c = document.createElement("canvas");
+  const g = c.getContext("2d")!;
+  g.font = `500 ${font}px -apple-system, system-ui, sans-serif`;
+  const w = Math.ceil(g.measureText(text).width) + 16 * scale;
+  c.width = w;
+  c.height = font + 14 * scale;
+  g.font = `500 ${font}px -apple-system, system-ui, sans-serif`;
+  g.fillStyle = "#ffffff";
+  g.textBaseline = "middle";
+  g.fillText(text, 8 * scale, c.height / 2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: true, opacity: 0.4 });
+  const sprite = new THREE.Sprite(mat);
+  const h = 0.028;
+  sprite.scale.set((h * c.width) / c.height, h, 1);
+  return sprite;
 }
 
 function setLinePositions(geo: THREE.BufferGeometry, xyz: Float32Array): void {

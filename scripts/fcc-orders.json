@@ -1,0 +1,23 @@
+[
+  {
+    "date": "2026-10-21",
+    "docket": "WT 26-187",
+    "kind": "Order",
+    "summary": "DA 26-1129 · WTB consents to Starlink Spectrum Holdings taking control of three AWS-3 licenses (TLG) for D2D",
+    "url": "https://docs.fcc.gov/public/attachments/DA-26-1129A1.pdf"
+  },
+  {
+    "date": "2026-10-06",
+    "docket": "GN 25-340",
+    "kind": "Order",
+    "summary": "DA 26-1078 · Space Bureau and WTB authorize the SpaceX NGSO MSS system and SCS (SAT-LOA-20250916-00282)",
+    "url": "https://docs.fcc.gov/public/attachments/DA-26-1078A1.pdf"
+  },
+  {
+    "date": "2026-01-09",
+    "docket": "SAT-MOD-20241011-00224",
+    "kind": "Order",
+    "summary": "DA 26-36 · Space Bureau partially grants Gen2 upgrade: 7,500 more satellites and the 340–485 km shells",
+    "url": "https://docs.fcc.gov/public/attachments/DA-26-36A1.pdf"
+  }
+]

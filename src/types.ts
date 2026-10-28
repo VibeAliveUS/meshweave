@@ -9,7 +9,7 @@ export type TrackKind = "orbit";
 /** Highlights drawn on top of the shells: newest launches and Direct to Cell birds. */
 export type HighlightKind = "newest" | "dtc";
 
-export type OverlayKind = "galaxy" | "coast" | "earth";
+export type OverlayKind = "galaxy" | "coast" | "earth" | "shells";
 
 export type LayerId = SkyKind | HighlightKind | GroundKind | LinkKind | TrackKind | OverlayKind;
 
@@ -91,7 +91,7 @@ export const FLEET_LAYERS: LayerId[] = [
   "orbit",
 ];
 
-export const GLOBE_LAYERS: LayerId[] = ["earth", "coast", "galaxy"];
+export const GLOBE_LAYERS: LayerId[] = ["earth", "coast", "shells", "galaxy"];
 
 /** Operational shells the laser-mesh look can paint; a shell’s own look wins once adjusted or saved. */
 export const ISL_SHELLS: LayerId[] = ["leo53", "leo43", "vleo"];
@@ -115,6 +115,7 @@ export const LAYER_LABEL: Record<LayerId, string> = {
   earth: "Earth",
   coast: "Continents",
   galaxy: "Galactic center",
+  shells: "FCC shells",
 };
 
 export const LAYER_HINT: Record<LayerId, string> = {
@@ -128,12 +129,13 @@ export const LAYER_HINT: Record<LayerId, string> = {
   deorbit: "Low altitude, likely leaving orbit",
   gateway: "Live Ka/E-band gateway earth stations",
   planned: "Filed or reported, not confirmed live",
-  isl: "In-plane necklace plus faint cross-plane links inside each shell; a style, not real traffic",
+  isl: "Up to three nearest lasers per bird, ~1 in 100 hopping shells, lit by chance; a style, not real traffic",
   feeder: "One gateway to one satellite above a 25° mask",
   orbit: "96-minute SGP4 trail of the selected spacecraft",
   earth: "Night globe: hue and luminosity of city lights",
   coast: "Glowing continent outlines on the night globe",
   galaxy: "Galactic equator in the Gaia dust lane, plus lensed Sagittarius A*",
+  shells: "Faint rings for the Gen2 shells the FCC authorized in DA 26-36 (Jan 2026)",
 };
 
 export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilities: string; detail: string }> = {
@@ -151,7 +153,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     capabilities:
       "Starlink satellites that carry a phone-band payload as well as broadband. They talk straight to ordinary LTE phones in dead zones (T-Mobile T-Satellite in the U.S.). CelesTrak tags them \"[DTC]\".",
     detail:
-      "They fly in the low ~340–360 km planes at 53° and 43°. In the U.S. the FCC (DA 24-1193, Nov 2024) lets Gen2 Starlink use the PCS G block for this: 1910–1915 MHz phone to space and 1990–1995 MHz space to phone, leased from T-Mobile. Outside the U.S. it may use sub-bands between 1429 and 2690 MHz with each country's approval. The ripple is a style, not a live coverage footprint.",
+      "They fly in the low ~340–360 km planes at 53° and 43°. In the U.S. the FCC (DA 24-1193, Nov 2024) lets Gen2 Starlink use the PCS G block for this: 1910–1915 MHz phone to space and 1990–1995 MHz space to phone, leased from T-Mobile. Outside the U.S. it may use sub-bands between 1429 and 2690 MHz with each country's approval. The ripple is a style, not a live coverage footprint. Power: two 12.8 × 4.1 m wings, 105 m² as filed with the FCC; solar est. 26–31 kW at beginning of life (area × 1361 W/m² × 18–22 % assumed silicon efficiency; SpaceX publishes no figure).",
   },
   polar: {
     name: "Polar / SSO",
@@ -222,7 +224,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     capabilities:
       "Lines between neighboring satellites in the same shell — a necklace look. Brightness only; SpaceX does not publish live laser traffic.",
     detail:
-      "Each working shell is meshed only to itself: nearby in-plane neighbors in laser range, hidden when Earth blocks the line. Raising and deorbit birds stay unlinked. Dragging luminosity paints the 53°, 43°, and VLEO shells plus their links; a shell you then save keeps its own color. This is a connectivity cartoon, not real routing. The dish hologram’s beams are the user link, not these lasers.",
+      "Each working bird links to up to three nearest birds in its own shell; about one in a hundred also reaches the shell above or below. Each link is lit by a slow, stable random roll (shorter, main-shell, higher-capacity links win), so the mesh stays unsaturated. Links Earth blocks are dropped. Raising and deorbit birds stay unlinked. Dragging luminosity paints the 53°, 43°, and VLEO shells plus their links; a shell you then save keeps its own color. This is a connectivity cartoon, not real routing. The dish hologram’s beams are the user link, not these lasers.",
   },
   feeder: {
     name: "Feeder",
@@ -262,6 +264,14 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     detail:
       "Follows the real sky as the globe spins and the clock runs. Leave the tile or turn the layer off to unlock the camera. Scale shrinks the hole from an Earth-occulting default down to about 1/500 of that size (the true shadow is tiny). Opacity and luminosity sit at one-quarter of the hue slider. This is an educational overlay, not a science-grade black-hole render.",
   },
+  shells: {
+    name: "FCC-authorized shells",
+    type: "Reference rings, not satellites",
+    capabilities:
+      "One faint ring per Gen2 shell in FCC Authorization DA 26-36 (Space Bureau, released Jan 9, 2026): 340 km 53°, 345 km 48°, 350 km 38°, 355 km 43°, 360 km 96.9°, 365 km and 475 km at 32° (or 28°), 480 km 53°, 485 km 43°. Credit: Federal Communications Commission.",
+    detail:
+      "The rings show authorized altitude and tilt; each is one sample plane, so its swing around Earth is a picture, not a real node. Satellite dots come from live elements, so birds SpaceX lowers from ~550 km toward the 480 km shells appear lower on their own.",
+  },
 };
 
 export const SKY_COLOR: Record<SkyKind, [number, number, number]> = {
@@ -290,4 +300,5 @@ export const LAYER_SWATCH: Record<LayerId, string> = {
   earth: "#d4b07a",
   coast: "#e7e4dc",
   galaxy: "#ffd36a",
+  shells: "#9fb4ff",
 };

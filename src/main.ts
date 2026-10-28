@@ -4,7 +4,9 @@ import { pollDish, type DishSample } from "./dish";
 import { dishLockSlots, EMPTY_DISH_LOCKS, fillDishLocks, type DishLockState } from "./dish-locks";
 import { Globe, type HoloLock } from "./globe";
 import { createHud } from "./hud";
-import { buildFeeders, buildIsl } from "./links";
+import { buildFeeders, islFromPairs, moveIslEnds, type IslLines } from "./links";
+import { fillFccSection } from "./fcc";
+import { CLASS_CODE, capacityLine, FCC_SHELLS, inferClass } from "./capacity";
 import { azElToScenePoint, dishOrigin, lookSceneDir, rankLookSats } from "./look";
 import { bestSatOver, routeUsers, type UserPin } from "./path";
 import { ecefKmToScene, sceneLengthToKm } from "./math";
@@ -43,6 +45,7 @@ const hud = createHud(
     }
     globe.setGalaxyLayer(visible.galaxy);
     globe.setCoastLayer(visible.coast);
+    globe.setShellsLayer(visible.shells);
     globe.setEarthLayer(visible.earth);
   },
   onDishButton,
@@ -78,6 +81,11 @@ if (nativeHandler()) {
 if (location.search.includes("mwprobe")) {
   const w = window as unknown as { __mwProbe: (ms: number) => unknown; __mwCam: () => number };
   w.__mwProbe = (ms: number) => globe.skyProbe(new Date(ms));
+  (window as unknown as { __mwMesh: () => unknown }).__mwMesh = () => ({
+    lines: globe.islLineCount(),
+    hop: meshIdx.length / 2 - meshHop,
+    workerMs: meshMs,
+  });
   w.__mwCam = () => globe.camera.position.length();
 }
 
@@ -163,6 +171,7 @@ function restoreAllLayers(): void {
   }
   globe.setGalaxyLayer(true);
   globe.setCoastLayer(true);
+  globe.setShellsLayer(true);
   globe.setEarthLayer(true);
   dirtyLinks = true;
 }
@@ -199,6 +208,57 @@ const DISH_ID = 0;
 
 const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
 
+/* Laser-mesh topology is built in its own worker; the main thread only moves line ends. */
+const meshWorker = new Worker(new URL("./mesh-worker.ts", import.meta.url), { type: "module" });
+let meshGen = 0;
+let meshSats: SatMeta[] | null = null;
+let meshIdx: Int32Array<ArrayBufferLike> = new Int32Array(0);
+let meshHop = 0;
+let meshBusySince = 0;
+let meshFresh = false;
+let meshMs = 0;
+let lastIslMove = 0;
+const NO_ISL: IslLines = { xyz: new Float32Array(0), kind: new Uint8Array(0), cross: new Uint8Array(0), seed: new Float32Array(0) };
+
+meshWorker.onmessage = (ev: MessageEvent) => {
+  const d = ev.data as { gen: number; idx: Int32Array; hop: number; ms: number };
+  meshBusySince = 0;
+  if (d.gen !== meshGen) return;
+  meshIdx = d.idx;
+  meshHop = d.hop;
+  meshMs = d.ms;
+  meshFresh = true;
+};
+
+function requestMesh(xyz: Float32Array, now: number): void {
+  if (meshSats !== sats) {
+    meshGen++;
+    meshSats = sats;
+    meshIdx = new Int32Array(0);
+    meshBusySince = 0;
+    meshWorker.postMessage({
+      type: "sats",
+      gen: meshGen,
+      kinds: sats.map((s) => s.kind),
+      cls: new Uint8Array(sats.map((s) => CLASS_CODE[inferClass(s)])),
+    });
+  }
+  if (meshBusySince && now - meshBusySince < 5000) return;
+  meshBusySince = now;
+  meshWorker.postMessage({ type: "build", gen: meshGen, ecef: xyz.slice(), on: skyOn(), now });
+}
+
+function currentIsl(xyz: Float32Array): IslLines {
+  if (!visible.isl || meshSats !== sats || !meshIdx.length) return NO_ISL;
+  return islFromPairs(xyz, sats, meshIdx, meshHop, skyOn());
+}
+
+function newestEpoch(list: SatMeta[]): number {
+  let best = Number.NaN;
+  for (const s of list) if (!(s.epochMs <= best)) best = s.epochMs;
+  return best;
+}
+
 function skyOn(): Record<SkyKind, boolean> {
   return {
     leo53: visible.leo53,
@@ -234,14 +294,16 @@ function applyNow(): void {
     globe.setOrbitLayer(visible.orbit);
     globe.setGalaxyLayer(visible.galaxy);
     globe.setCoastLayer(visible.coast);
+    globe.setShellsLayer(visible.shells);
     globe.setEarthLayer(visible.earth);
-    const isl = visible.isl
-      ? buildIsl(xyz, sats, now, skyOn())
-      : { xyz: new Float32Array(0), kind: new Uint8Array(0), cross: new Uint8Array(0) };
+    if (visible.isl) requestMesh(xyz, now);
+    const isl = currentIsl(xyz);
+    meshFresh = false;
+    lastIslMove = now;
     const feeder = visible.feeder
       ? buildFeeders(xyz, sats, gateways, skyOn(), visible.gateway)
       : new Float32Array(0);
-    globe.setLines(isl.xyz, feeder, visible.isl, visible.feeder, isl.kind, isl.cross);
+    globe.setLines(isl.xyz, feeder, visible.isl, visible.feeder, isl.kind, isl.cross, isl.seed);
     hud.setCounts({
       leo53: sats.filter((s) => s.kind === "leo53").length,
       leo43: sats.filter((s) => s.kind === "leo43").length,
@@ -258,10 +320,21 @@ function applyNow(): void {
       orbit: visible.orbit && (selected >= 0 || (dishOn && dishLock >= 0)) ? 1 : 0,
       earth: visible.earth ? 1 : 0,
       coast: visible.coast ? 1 : 0,
+      shells: visible.shells ? FCC_SHELLS.length : 0,
       galaxy: visible.galaxy ? 1 : 0,
     });
     lastLink = now;
     dirtyLinks = false;
+  } else if (visible.isl && meshFresh) {
+    const isl = currentIsl(xyz);
+    globe.setIsl(isl.xyz, true, isl.kind, isl.cross, isl.seed);
+    hud.setCount("isl", isl.xyz.length / 6);
+    meshFresh = false;
+    lastIslMove = now;
+  } else if (visible.isl && now - lastIslMove > 100) {
+    /* Keep line ends on the birds between topology updates (no 2.5 s snap). */
+    if (!globe.moveIsl((pos) => moveIslEnds(xyz, sats, meshIdx, skyOn(), pos))) meshFresh = true;
+    lastIslMove = now;
   }
   if (dishOn) {
     if (now - lastDishApply > 200) {
@@ -501,8 +574,9 @@ function satCard(i: number, xyz: Float32Array | null, extra = ""): string {
   if (sat.newest) tags.push(`<span class="tag tag-new">New · ${sat.launchDate ? `launched ${sat.launchDate}` : "just launched"}</span>`);
   else if (sat.launchDate) tags.push(`<span class="tag">Launched ${sat.launchDate}</span>`);
   const tagRow = tags.length ? `<br>${tags.join(" ")}` : "";
+  const capRow = `<br><span class="cap-line">${capacityLine(sat)}</span>`;
   const layer = sat.newest ? "newest" : sat.dtc ? "dtc" : sat.kind;
-  return `<div class="inspect-card" data-layer="${layer}"><b>${sat.name}</b><br>NORAD ${sat.norad} · ${sat.objectId}<br>${sat.inc.toFixed(2)}° inc · ${altTxt} · ${sat.kind}${tagRow}${extra}</div>`;
+  return `<div class="inspect-card" data-layer="${layer}"><b>${sat.name}</b><br>NORAD ${sat.norad} · ${sat.objectId}<br>${sat.inc.toFixed(2)}° inc · ${altTxt} · ${sat.kind}${tagRow}${capRow}${extra}</div>`;
 }
 
 function requestTrail(i: number, force = false): void {
@@ -620,7 +694,7 @@ hudRoot.querySelector("#inspect")?.addEventListener("click", (ev) => {
 
 function startWorker(catalog: Catalog): void {
   sats = catalog.sats;
-  hud.setSource(catalog.source, sats.length);
+  hud.setSource(catalog.source, sats.length, newestEpoch(sats));
   hud.setStatus("");
   hud.setLoading("Initializing SGP4");
   worker.postMessage({ type: "init", omm: catalog.omm });
@@ -632,17 +706,20 @@ async function boot(): Promise<void> {
     const [catalog, gw] = await Promise.all([loadCachedCatalog(), loadGateways()]);
     gateways = gw;
     startWorker(catalog);
-    window.setTimeout(() => {
+    /* SpaceX-fitted SupGP is the primary feed: swap it in shortly after first paint, then
+       refresh every two hours (SpaceX republishes about every eight; the app keeps a 2 h cache). */
+    const pullLive = () =>
       void loadLiveCatalog()
         .then((live) => {
           if (live.omm.length < sats.length * 0.9) return;
           sats = live.sats;
-          hud.setSource(live.source, live.sats.length);
+          hud.setSource(live.source, live.sats.length, newestEpoch(live.sats));
           hud.setStatus("");
           worker.postMessage({ type: "init", omm: live.omm });
         })
         .catch(() => undefined);
-    }, 8000);
+    window.setTimeout(pullLive, 3000);
+    window.setInterval(pullLive, 2 * 3600 * 1000);
   } catch {
     try {
       const [catalog, gw] = await Promise.all([loadLiveCatalog(), loadGateways()]);
@@ -682,6 +759,7 @@ document.addEventListener("visibilitychange", () => {
 
 raf = requestAnimationFrame(frame);
 void boot();
+void fillFccSection(hudRoot);
 
 setInterval(() => {
   if (sats.length) worker.postMessage({ type: "tick", t: Date.now() });
