@@ -245,6 +245,7 @@
    {
     "id": "d2c",
     "label": "Satellite-to-phone (Direct to Cell / SCS)",
+    "description": "Filings about satellites talking straight to ordinary phones. This covers the FCC's Supplemental Coverage from Space (SCS) rules, SpaceX and T-Mobile's Direct to Cell request, Mobile Satellite Service (MSS) bands such as 2 GHz, and phone bands like AWS-3, AWS-4 and PCS. It includes SpaceX's application for its 15,000-satellite direct-to-device constellation (GN 25-340).",
     "count": 103,
     "topDockets": [
      {
@@ -281,6 +282,7 @@
    {
     "id": "launch",
     "label": "Launch spectrum",
+    "description": "Filings about the radio spectrum rockets use for telemetry, tracking and video during launch and reentry. Most are in ET 13-115, where the FCC sets rules for commercial space launch spectrum, plus RM-12025 on reliable launch spectrum access. SpaceX files here as the operator of Falcon and Starship.",
     "count": 31,
     "topDockets": [
      {
@@ -317,6 +319,7 @@
    {
     "id": "intl",
     "label": "International coordination",
+    "description": "Filings about how U.S. satellite policy lines up with other countries. This covers U.S. preparation for the ITU World Radiocommunication Conferences (the WRC-19, WRC-23 and WRC-27 advisory committees) and satellite market-access reciprocity with foreign regulators (GN 26-48).",
     "count": 14,
     "topDockets": [
      {
@@ -353,6 +356,7 @@
    {
     "id": "transfer",
     "label": "Third-party transfers",
+    "description": "Filings about licenses changing hands, which needs FCC approval of a transfer of control or an assignment. This includes SpaceX's purchase of EchoStar spectrum licenses (GN 25-302) and SpaceX's filings on other companies' deals, such as Viasat buying Inmarsat (IB 22-153) and Iridium with Rocket Lab (GN 26-257).",
     "count": 14,
     "topDockets": [
      {
@@ -389,6 +393,7 @@
    {
     "id": "ghz12",
     "label": "12 GHz band",
+    "description": "Filings about the 12.2-12.7 GHz band, which Starlink uses to send internet down to user dishes. In WT 20-443 the FCC weighed letting terrestrial mobile service, sought by DISH and RS Access, share the band, and SpaceX argued it would interfere with Starlink. RM-11768 is the earlier petition for two-way MVDDS mobile use of the band.",
     "count": 41,
     "topDockets": [
      {
@@ -425,6 +430,7 @@
    {
     "id": "midband",
     "label": "Mid-band spectrum",
+    "description": "Filings about mid-band spectrum, roughly 3.7 to 24 GHz in this grouping. This includes the FCC's mid-band exploration inquiry (GN 17-183), the C-band and Upper C-band (3.7-4.2 GHz) proceedings, and the 12.7-13.25 GHz band. Many SpaceX 12 GHz filings were also filed in GN 17-183, so they appear under Unknown as conflicts.",
     "count": 24,
     "topDockets": [
      {
@@ -461,6 +467,7 @@
    {
     "id": "debris",
     "label": "Orbital debris",
+    "description": "Filings about keeping orbit safe: how operators limit debris, avoid collisions and dispose of satellites at the end of their life. Almost all are in IB 18-313, the FCC's 2018 rulemaking on orbital debris mitigation, plus the older IB 02-54.",
     "count": 33,
     "topDockets": [
      {

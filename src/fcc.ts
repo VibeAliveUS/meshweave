@@ -15,6 +15,7 @@ type FccData = {
 type FccBucket = {
   id: string;
   label: string;
+  description?: string;
   count: number;
   topDockets: { docket: string; count: number }[];
   newest: { date: string; summary: string; url: string }[];
@@ -114,11 +115,14 @@ function clusterView(c: FccClusters, total: number): string {
                 : ""
             }.</p>`
           : "";
-      return `<li class="fcc-bucket">
-        <div class="fcc-bucket-head"><span class="fcc-dot b-${esc(b.id)}"></span><b>${esc(b.label)}</b><span class="fcc-count">${b.count} · ${pct}%</span></div>
-        ${dockets ? `<div class="fcc-note">Busiest dockets: ${dockets}</div>` : ""}
-        ${extra}
-        ${newest ? `<details><summary>Newest ${b.newest.length}</summary><ol class="fcc-list">${newest}</ol></details>` : ""}
+      return `<li class="fcc-bucket b-${esc(b.id)}">
+        ${b.description ? `<div class="fcc-up"><p class="fcc-desc">${esc(b.description)}</p></div>` : ""}
+        <div class="fcc-down">
+          <div class="fcc-bucket-head"><b>${esc(b.label)}</b><span class="fcc-count">${b.count} · ${pct}%</span></div>
+          ${dockets ? `<div class="fcc-note">Busiest dockets: ${dockets}</div>` : ""}
+          ${extra}
+          ${newest ? `<details><summary>Newest ${b.newest.length}</summary><ol class="fcc-list">${newest}</ol></details>` : ""}
+        </div>
       </li>`;
     })
     .join("");
