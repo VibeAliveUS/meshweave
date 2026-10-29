@@ -2229,7 +2229,8 @@ html.duo-split #hud .copy-pane .layer-info {
     var(--ui-bg, none) center / cover no-repeat,
     #070708;
 }
-#ui-sheet .ui-pick-desc {
+#ui-sheet .ui-pick-desc,
+#ui-sheet .ui-scroll {
   bottom: calc(env(safe-area-inset-bottom) + 16px);
 }
 /* Image credit: small, low-opacity, bottom-left of the Ui page. */
