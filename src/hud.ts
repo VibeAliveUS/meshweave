@@ -1489,6 +1489,14 @@ export function createHud(
   dockIcons.addEventListener("touchend", onDockEnd as EventListener, { passive: true });
   dockIcons.addEventListener("touchcancel", onDockEnd as EventListener, { passive: true });
 
+  const tileCount: Partial<Record<LayerId, number>> = {};
+  const meshLinks: Partial<Record<LayerId, number>> = {};
+  const tileTitle = (btn: HTMLElement, id: LayerId) => {
+    const n = tileCount[id] ?? 0;
+    const links = meshLinks[id];
+    btn.title = `${LAYER_LABEL[id]} · ${n.toLocaleString()}${links != null ? ` · ${links.toLocaleString()} laser links lit` : ""} — ${LAYER_HINT[id]}`;
+  };
+
   return {
     setStatus(text: string) {
       const el = root.querySelector("#status-line");
@@ -1522,9 +1530,18 @@ export function createHud(
       for (const btn of root.querySelectorAll<HTMLElement>(".dock .layer[data-layer]")) {
         const id = btn.dataset.layer as LayerId;
         const n = counts[id] ?? 0;
+        tileCount[id] = n;
         const el = btn.querySelector("[data-count]");
         if (el) el.textContent = n.toLocaleString();
-        btn.title = `${LAYER_LABEL[id]} · ${n.toLocaleString()} — ${LAYER_HINT[id]}`;
+        tileTitle(btn, id);
+      }
+    },
+    /** Lit laser links touching each mesh shell (polar, 53°, 43°, VLEO): shown in that tile's tooltip. */
+    setMeshLinks(links: Partial<Record<LayerId, number>>) {
+      for (const id of Object.keys(links) as LayerId[]) {
+        meshLinks[id] = links[id] ?? 0;
+        const btn = root.querySelector<HTMLElement>(`.dock .layer[data-layer="${id}"]`);
+        if (btn) tileTitle(btn, id);
       }
     },
     setCount(id: LayerId, n: number) {

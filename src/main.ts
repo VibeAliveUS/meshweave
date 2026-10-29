@@ -1,4 +1,5 @@
 import "./style.css";
+import { linksPerKind } from "./mesh-look";
 import { loadCachedCatalog, loadGateways, loadLiveCatalog } from "./catalog";
 import { pollDish, type DishSample } from "./dish";
 import { dishLockSlots, EMPTY_DISH_LOCKS, fillDishLocks, type DishLockState } from "./dish-locks";
@@ -265,6 +266,12 @@ function newestEpoch(list: SatMeta[]): number {
 }
 
 /** The laser mesh shows whenever one of its shells is on (links only join polar, 53°, 43° and VLEO birds). */
+/** Lit links touching each mesh shell, for the shell tiles' tooltips (codes as in links.ts KIND_CODE). */
+function pushMeshLinks(kind: Uint8Array): void {
+  const c = linksPerKind(kind, 6);
+  hud.setMeshLinks({ leo53: c[0], leo43: c[1], polar: c[2], vleo: c[5] });
+}
+
 function meshOn(): boolean {
   return visible.polar || visible.leo53 || visible.leo43 || visible.vleo;
 }
@@ -314,6 +321,7 @@ function applyNow(): void {
       ? buildFeeders(xyz, sats, gateways, skyOn(), visible.gateway)
       : new Float32Array(0);
     globe.setLines(isl.xyz, feeder, meshOn(), visible.feeder, isl.kind, isl.cross, isl.seed);
+    pushMeshLinks(isl.kind);
     hud.setCounts({
       leo53: sats.filter((s) => s.kind === "leo53").length,
       leo43: sats.filter((s) => s.kind === "leo43").length,
@@ -337,6 +345,7 @@ function applyNow(): void {
   } else if (meshOn() && meshFresh) {
     const isl = currentIsl(xyz);
     globe.setIsl(isl.xyz, true, isl.kind, isl.cross, isl.seed);
+    pushMeshLinks(isl.kind);
     meshFresh = false;
     lastIslMove = now;
   } else if (meshOn() && now - lastIslMove > 100) {

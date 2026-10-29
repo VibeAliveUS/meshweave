@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { meshAlpha, pathOpacity } from "./mesh-look";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { DishLockRole } from "./dish-locks";
 import { BH_DIST, EARTH_R_KM, ecefKmToScene, gmstRad, holoConeScale, holoRingRadius, HOLO_CONE_BASE, HOLO_CONE_TOP, latLonToScene, LENS_B_SH, lensDiscScale, nadirOrbitCamera } from "./math";
@@ -81,6 +82,7 @@ const MESH_VERT = /* glsl */ `
   attribute float aSeed;
   attribute float aCross;
   attribute vec3 aOther;
+  attribute float aAlpha;
   varying float vAlpha;
   varying vec3 vCol;
   varying float vT;
@@ -95,7 +97,7 @@ const MESH_VERT = /* glsl */ `
     float facing = dot(n, toCam);
     vec3 other = (modelMatrix * vec4(aOther, 1.0)).xyz;
     float otherFacing = dot(normalize(other), normalize(uCam - other));
-    vAlpha = smoothstep(0.04, 0.45, facing) * uOpacity;
+    vAlpha = smoothstep(0.04, 0.45, facing) * uOpacity * aAlpha;
     vCol = aColor;
     vT = aT;
     vSeed = aSeed;
@@ -452,8 +454,9 @@ function trailMaterial(color: THREE.Color, opacity: number): THREE.ShaderMateria
   });
 }
 
-/** Laser mesh line opacity (was the old mesh slider at its factory luminosity of 1: 0.24 × 1^1.45). */
-const MESH_OPACITY = 0.24;
+
+/** Shells whose birds carry the laser mesh (links.ts MESH_SHELLS). */
+const MESH_KINDS: SkyKind[] = ["polar", "leo53", "leo43", "vleo"];
 
 export class Globe {
   readonly renderer: THREE.WebGLRenderer;
@@ -789,6 +792,7 @@ export class Globe {
     this.islMat.defaultAttributeValues.aSeed = 0;
     this.islMat.defaultAttributeValues.aCross = 0;
     this.islMat.defaultAttributeValues.aOther = [0, 0, 0];
+    this.islMat.defaultAttributeValues.aAlpha = [0.24];
     this.feederMat = lineMaterial(new THREE.Color(0x2ee0c8), 0.82);
     this.pathMat = lineMaterial(new THREE.Color(0xfff1a8), 0.95);
     this.islGeo = new THREE.BufferGeometry();
@@ -1272,6 +1276,7 @@ export class Globe {
     if (id === "feeder") this.applyLinkBright();
     else if (id === "leo53" || id === "leo43" || id === "vleo" || id === "polar" || id === "raising" || id === "deorbit") {
       this.paintIslColors();
+      this.applyPathLook();
     }
     if (id === "orbit") this.applyTrailBright();
     if (id === "galaxy") this.applyGalaxyLook();
@@ -1286,6 +1291,7 @@ export class Globe {
     if (id === "feeder") this.applyLinkBright();
     else if (id === "leo53" || id === "leo43" || id === "vleo" || id === "polar" || id === "raising" || id === "deorbit") {
       this.paintIslColors();
+      this.applyPathLook();
     }
     if (id === "orbit") this.applyTrailBright();
     if (id === "galaxy") this.applyGalaxyLook();
@@ -1601,7 +1607,8 @@ export class Globe {
     const feedB = this.bright.feeder ?? 1;
     const feedO = this.opacity.feeder ?? 1;
     const feedRgb = applyLook([0.18, 0.878, 0.784], this.hue.feeder ?? 174, feedB);
-    this.islMat.uniforms.uOpacity.value = this.islShown ? MESH_OPACITY : 0;
+    /* Per-link brightness lives in aAlpha (each end from its own shell, paintIslColors); this only gates it. */
+    this.islMat.uniforms.uOpacity.value = this.islShown ? 1 : 0;
     this.feederMat.uniforms.uOpacity.value =
       this.feederShown && feedB > 0.02 && feedO > 0.02 ? Math.min(1, 0.78 * Math.pow(feedB, 1.25) * feedO) : 0;
     this.islMat.uniforms.uColor.value.setRGB(1, 1, 1);
@@ -1609,12 +1616,19 @@ export class Globe {
     this.islSegs.visible = this.islShown;
     this.feederSegs.visible = this.feederShown && feedB > 0.02 && feedO > 0.02;
     this.paintIslColors();
-    if (this.pathShown) {
-      const pathRgb = applyLook([1, 0.945, 0.659], 44, 1);
-      this.pathMat.uniforms.uOpacity.value = 0.95;
-      this.pathMat.uniforms.uColor.value.setRGB(pathRgb[0], pathRgb[1], pathRgb[2]);
-      this.pathSegs.visible = true;
-    }
+    this.applyPathLook();
+  }
+
+  /** Gold dish path: same brightness as the mesh, from the mean luminosity and opacity of its four shells
+      (old 0.95 × lum^1.25 × opacity curve); its gold colour is fixed. */
+  private applyPathLook(): void {
+    if (!this.pathShown) return;
+    const pathRgb = applyLook([1, 0.945, 0.659], 44, 1);
+    this.pathMat.uniforms.uOpacity.value = pathOpacity(
+      MESH_KINDS.map((k) => ({ lum: this.bright[k] ?? 1, opacity: this.opacity[k] ?? 1 })),
+    );
+    this.pathMat.uniforms.uColor.value.setRGB(pathRgb[0], pathRgb[1], pathRgb[2]);
+    this.pathSegs.visible = true;
   }
 
   private paintIslColors(): void {
@@ -1627,23 +1641,29 @@ export class Globe {
       col.setUsage(THREE.DynamicDrawUsage);
       this.islGeo.setAttribute("aColor", col);
     }
+    let al = this.islGeo.getAttribute("aAlpha") as THREE.BufferAttribute | null;
+    if (!al || al.count !== n) {
+      al = new THREE.BufferAttribute(new Float32Array(n), 1);
+      al.setUsage(THREE.DynamicDrawUsage);
+      this.islGeo.setAttribute("aAlpha", al);
+    }
     const ca = col.array as Float32Array;
+    const aa = al.array as Float32Array;
     const kinds: SkyKind[] = ["leo53", "leo43", "polar", "raising", "deorbit", "vleo"];
     const islRgb = applyLook([0.878, 0.706, 0.227], 44, 1);
-    const islO = 1;
+    /* Colour from each end's shell hue only; brightness (luminosity, opacity) goes in that end's alpha,
+       0.24 × lum^1.45 × opacity, so the two ends of a cross-shell link each follow their own shell. */
     for (let i = 0; i < n; i++) {
-      const code = this.islKind[i];
-      const kind = kinds[code];
-      const rgb = kind
-        ? applyLook(SKY_COLOR[kind], this.hue[kind] ?? defaultHueFromRgb(SKY_COLOR[kind]), this.bright[kind] ?? 1)
-        : islRgb;
-      const o = kind ? (this.opacity[kind] ?? 1) : islO;
+      const kind = kinds[this.islKind[i]];
+      const rgb = kind ? applyLook(SKY_COLOR[kind], this.hue[kind] ?? defaultHueFromRgb(SKY_COLOR[kind]), 1) : islRgb;
       const i3 = i * 3;
-      ca[i3] = rgb[0] * o;
-      ca[i3 + 1] = rgb[1] * o;
-      ca[i3 + 2] = rgb[2] * o;
+      ca[i3] = rgb[0];
+      ca[i3 + 1] = rgb[1];
+      ca[i3 + 2] = rgb[2];
+      aa[i] = kind ? meshAlpha(this.bright[kind] ?? 1, this.opacity[kind] ?? 1) : meshAlpha(1, 1);
     }
     col.needsUpdate = true;
+    al.needsUpdate = true;
   }
 
   setUsers(pins: { lat: number; lon: number }[]): void {
