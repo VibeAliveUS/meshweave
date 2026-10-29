@@ -2,7 +2,7 @@ import { defaultHueFromHex, lookCss } from "./color";
 import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
 import { tintStarlinkPage } from "./s-tint";
 import { factoryState } from "./factory-reset";
-import { clearConcordanceSelection, concordanceMayHave, ecfsFilingId, focusConcordance, onConcordanceCellTap } from "./fcc-concordance";
+import { clearConcordanceSelection, concordanceMayHave, ecfsFilingId, focusConcordance, mountConcordance, onConcordanceCellTap } from "./fcc-concordance";
 import {
   FLEET_LAYERS,
   GLOBE_LAYERS,
@@ -329,7 +329,8 @@ export function createHud(
       </div>
       <section class="data-sheet" id="starlink-sheet">
         <article class="info-body">
-          <button type="button" class="conc-back" aria-label="Back to the full Starlink page">‹ Starlink</button>
+          <button type="button" class="conc-back" aria-label="Unlock the selected filing">Unlock</button>
+          <div id="fcc-conc" class="fcc-conc" data-notint></div>
           <p class="brand">Starlink</p>
           <h2>Capacity and power</h2>
           <p>
@@ -616,6 +617,9 @@ export function createHud(
   /** Starlink pages (capacity, shells, new birds, FCC filings and concordance): their own top-bar mark. */
   const slSheet = root.querySelector<HTMLElement>("#starlink-sheet")!;
   tintStarlinkPage(slSheet.querySelector<HTMLElement>(".info-body")!);
+  /* Concordance first on the S page: its text, the matrix with playback, then (when a filing is locked)
+     its associations, then the rest of the page in its usual order. Mounted after the tint, as before. */
+  mountConcordance(slSheet.querySelector<HTMLElement>("#fcc-conc")!);
   const slToggle = root.querySelector<HTMLButtonElement>("#starlink-toggle")!;
   const uiSheet = root.querySelector<HTMLElement>("#ui-sheet")!;
   const uiBtn = root.querySelector<HTMLButtonElement>("#ui-toggle")!;
@@ -746,9 +750,8 @@ export function createHud(
     root.classList.toggle("sheet-open", slSheet.classList.contains("open") || uiSheet.classList.contains("open"));
   };
 
-  /* Block focus: tapping a concordance cell (or an FCC filing link) leaves only the concordance matrix
-     at the top of the S page and that filing's associations below it. "‹ Starlink" or the S mark returns
-     to the full page with the selection cleared. */
+  /* Unlock: drops the locked filing (its associations go) so any block can be tapped again.
+     The S mark does the same while a filing is locked. */
   const unfocusFiling = () => {
     if (!slSheet.classList.contains("conc-focus")) return;
     slSheet.classList.remove("conc-focus");
@@ -1253,18 +1256,20 @@ export function createHud(
     });
   };
   wireSheet(slToggle, slSheet);
-  const enterFocus = () => {
+  /* Lock: a block tap (or a filing link) locks that filing; its associations show right under the matrix
+     and Unlock appears top left. The rest of the S page stays below. */
+  const enterFocus = (toTop: boolean) => {
     if (!slSheet.classList.contains("open")) slToggle.click();
     if (slSheet.classList.contains("conc-focus")) return;
     slSheet.classList.add("conc-focus");
-    slSheet.scrollTop = 0;
+    if (toTop) slSheet.scrollTop = 0;
   };
   const focusFiling = (id: string) => {
-    enterFocus();
+    enterFocus(true);
     focusConcordance(id);
   };
   // the primary trigger: a tap on any block of the concordance matrix
-  onConcordanceCellTap(() => enterFocus());
+  onConcordanceCellTap(() => enterFocus(false));
   slSheet.querySelector(".conc-back")?.addEventListener("click", () => {
     unfocusFiling();
     slSheet.scrollTop = 0;

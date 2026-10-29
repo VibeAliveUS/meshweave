@@ -131,7 +131,7 @@ export function concordanceMayHave(id: string): boolean {
   return knownIds == null || knownIds.has(id);
 }
 
-/* Cell (block) tap: the S page listens to switch to the focused view; it can also clear the selection. */
+/* Cell (block) tap: the S page listens to lock the filing (associations below the matrix); Unlock clears it. */
 let cellTapHandler: ((id: string) => void) | null = null;
 let clearImpl: (() => void) | null = null;
 
@@ -157,7 +157,8 @@ export function mountConcordance(host: HTMLElement): void {
     <p class="fcc-note">Every filing as a cell, oldest top-left, coloured by group (Unknown grey). Loops link related filings:
       <span class="fcc-conc-key k0"></span> same docket, chained to the nearest earlier filing ·
       <span class="fcc-conc-key k1"></span> same group, joining each docket thread ·
-      <span class="fcc-conc-key k2"></span> loose: a shared secondary docket, band or topic, or the same day. Tap a filing to see all its links.</p>
+      <span class="fcc-conc-key k2"></span> loose: a shared secondary docket, band or topic, or the same day. Tap a filing to lock it and see all its links below; Unlock (top left) clears it.</p>
+    <p class="fcc-note fcc-conc-counts">Loading…</p>
     <div class="fcc-conc-wrap"><canvas class="fcc-conc-canvas" role="img" aria-label="Loop diagram linking related SpaceX FCC filings"></canvas><div class="fcc-conc-mark" aria-hidden="true"></div></div>
     <div class="fcc-conc-tl" hidden>
       <button type="button" class="fcc-conc-play" aria-label="Play timeline">${ICON.play}</button>
@@ -165,7 +166,6 @@ export function mountConcordance(host: HTMLElement): void {
       <span class="fcc-conc-when" aria-live="polite"></span>
       <button type="button" class="fcc-conc-today">Today</button>
     </div>
-    <p class="fcc-note fcc-conc-counts">Loading…</p>
     <div class="fcc-conc-readout" hidden></div>`;
   const wrap = host.querySelector<HTMLElement>(".fcc-conc-wrap")!;
   const canvas = host.querySelector<HTMLCanvasElement>(".fcc-conc-canvas")!;
@@ -600,6 +600,8 @@ export function mountConcordance(host: HTMLElement): void {
 
   canvas.addEventListener("click", (e) => {
     if (!data || !L) return;
+    // locked (S page focus): block taps do nothing until Unlock
+    if (focused()) return;
     const r = canvas.getBoundingClientRect();
     const i = hit(((e.clientX - r.left) * L.w) / r.width, ((e.clientY - r.top) * L.h) / r.height);
     if (k < N()) {

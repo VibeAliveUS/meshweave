@@ -2070,7 +2070,12 @@ html.web #ui-sheet .ui-guide {
   padding-right: 10px;
 }
 
-/* S page, filing focus: only the concordance matrix (top) and the selected filing's links (below). */
+/* S page: the concordance (text, matrix, playback) comes first. A tapped filing is LOCKED: its
+   associations show right under the matrix, the rest of the page stays below, and Unlock sits
+   top left (sticky) until tapped. */
+#fcc-conc.fcc-conc {
+  margin-top: 0;
+}
 .conc-back {
   display: none;
 }
@@ -2081,9 +2086,10 @@ html.web #ui-sheet .ui-guide {
   z-index: 3;
   min-height: 36px;
   margin: 0 0 4px;
-  padding: 4px 0;
-  border: 0;
-  background: none;
+  padding: 4px 14px;
+  border: 1px solid color-mix(in srgb, var(--neon-eq) 60%, transparent);
+  border-radius: 18px;
+  background: rgba(7, 7, 8, 0.92);
   color: var(--neon-eq);
   font: inherit;
   font-size: 0.95em;
@@ -2092,28 +2098,18 @@ html.web #ui-sheet .ui-guide {
 #starlink-sheet.conc-focus .info-body {
   padding-top: 4px;
 }
-#starlink-sheet.conc-focus .info-body > :not(.conc-back):not(#fcc-box),
-#starlink-sheet.conc-focus #fcc-box > :not(#fcc-conc),
-#starlink-sheet.conc-focus #fcc-conc > :not(.fcc-conc-wrap):not(.fcc-conc-tl):not(.fcc-conc-readout) {
-  display: none !important;
-}
-#starlink-sheet.conc-focus .fcc-conc {
-  margin-top: 0;
-}
-#starlink-sheet.conc-focus .fcc-conc-wrap {
-  margin-top: 0;
-}
 #starlink-sheet.conc-focus .fcc-conc-readout {
   position: static;
   max-height: none;
   overflow: visible;
+  margin-top: 8px;
+  padding-bottom: 8px;
 }
 #starlink-sheet.conc-focus .fcc-conc-close {
   display: none;
 }
-#starlink-sheet.conc-focus .fcc-conc-readout {
-  margin-top: 8px;
-  padding-bottom: 8px;
+#starlink-sheet:not(.conc-focus) .fcc-conc-readout {
+  display: none;
 }
 
 /* S page term tint (src/s-tint.ts): soft pastels by category, S page only. */
