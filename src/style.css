@@ -2219,3 +2219,32 @@ html.duo-split .dock-globe {
 html.duo-split #hud .copy-pane .layer-info {
   padding-left: calc(var(--dock-btn) + 16px + env(safe-area-inset-left));
 }
+
+/* Ui page backdrop: Webb's Chamaeleon I (1200px JPEG), cover and centred, under a uniform dark veil.
+   Veil 0.7 over pure white gives sRGB ~80; #ece8dc body text on that is ~6.6:1, above WCAG AA (4.5:1)
+   even over the brightest part of the image. */
+#ui-sheet {
+  background:
+    linear-gradient(rgba(4, 5, 9, 0.7), rgba(4, 5, 9, 0.7)),
+    var(--ui-bg, none) center / cover no-repeat,
+    #070708;
+}
+#ui-sheet .ui-pick-desc {
+  bottom: calc(env(safe-area-inset-bottom) + 16px);
+}
+/* Image credit: small, low-opacity, bottom-left of the Ui page. */
+#ui-sheet .ui-bg-credit {
+  position: absolute;
+  left: calc(8px + env(safe-area-inset-left));
+  bottom: calc(4px + env(safe-area-inset-bottom));
+  z-index: 3;
+  margin: 0;
+  font-size: 9.5px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: #ece8dc;
+  opacity: 0.45;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}

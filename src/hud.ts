@@ -1,3 +1,4 @@
+import { publicUrl } from "./public-url";
 import { lookCss } from "./color";
 import { factoryLookFor, type LayerLook } from "./factory-look";
 import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
@@ -527,6 +528,7 @@ export function createHud(
           </article>
         </div>
         ${uiPickerHtml()}
+        <p class="ui-bg-credit" aria-label="Background image credit">Image: NASA, ESA, CSA · Chamaeleon I (Webb)</p>
       </section>
       <div class="inspect" id="inspect"></div>
       <div class="tray" id="tray">
@@ -665,6 +667,8 @@ export function createHud(
   mountConcordance(slSheet.querySelector<HTMLElement>("#fcc-conc")!);
   const slToggle = root.querySelector<HTMLButtonElement>("#starlink-toggle")!;
   const uiSheet = root.querySelector<HTMLElement>("#ui-sheet")!;
+  /* Ui page backdrop: Webb Chamaeleon I (NASA, ESA, CSA), resolved against the page like other public files. */
+  uiSheet.style.setProperty("--ui-bg", `url("${publicUrl("textures/ui-chamaeleon-i.jpg")}")`);
   const uiBtn = root.querySelector<HTMLButtonElement>("#ui-toggle")!;
   const captureBtn = root.querySelector<HTMLButtonElement>("#capture-toggle")!;
   const netBtn = root.querySelector<HTMLButtonElement>("#net-toggle")!;
