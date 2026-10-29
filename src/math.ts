@@ -1,8 +1,5 @@
 export const EARTH_R_KM = 6378.137;
 export const MU_KM3_S2 = 398600.4418;
-/** Mean obliquity of the ecliptic (IAU 2006, J2000). */
-export const OBLIQUITY_DEG = 23.439;
-export const OBLIQUITY_RAD = (OBLIQUITY_DEG * Math.PI) / 180;
 
 export function altitudeFromMeanMotion(revPerDay: number): number {
   const period = 86400 / revPerDay;
@@ -120,10 +117,6 @@ export function wrap360(deg: number): number {
   return x < 0 ? x + 360 : x;
 }
 
-export function deltaDeg(a: number, b: number): number {
-  return Math.abs(((a - b + 540) % 360) - 180);
-}
-
 export function julianDate(date: Date): number {
   return date.getTime() / 86400000 + 2440587.5;
 }
@@ -138,27 +131,6 @@ export function gmstRad(date: Date): number {
     6.2e-6 * t * t * t;
   gmst = ((gmst % 86400) + 86400) % 86400;
   return (gmst / 240) * (Math.PI / 180);
-}
-
-export function sunSceneDir(date: Date): [number, number, number] {
-  const jd = julianDate(date);
-  const n = jd - 2451545.0;
-  const L = ((280.46 + 0.9856474 * n) % 360) * (Math.PI / 180);
-  const g = ((357.528 + 0.9856003 * n) % 360) * (Math.PI / 180);
-  const lambda = L + (1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * (Math.PI / 180);
-  const eps = (23.439 - 0.0000004 * n) * (Math.PI / 180);
-  const xEci = Math.cos(lambda);
-  const yEci = Math.cos(eps) * Math.sin(lambda);
-  const zEci = Math.sin(eps) * Math.sin(lambda);
-  const gmst = gmstRad(date);
-  const cos = Math.cos(gmst);
-  const sin = Math.sin(gmst);
-  const x = xEci * cos + yEci * sin;
-  const y = -xEci * sin + yEci * cos;
-  const z = zEci;
-  const [sx, sy, sz] = ecefKmToScene(x, y, z);
-  const len = Math.hypot(sx, sy, sz) || 1;
-  return [sx / len, sy / len, sz / len];
 }
 
 export function segmentClearsEarth(

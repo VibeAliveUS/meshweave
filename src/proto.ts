@@ -23,15 +23,6 @@ export function grpcWebFrame(proto: Uint8Array): Uint8Array {
   return frame;
 }
 
-/** Empty oneof request: `Request { <field>: {} }`. */
-export function encodeEmptyRequest(field: number): Uint8Array {
-  const tag = encodeVarint((field << 3) | 2);
-  const proto = new Uint8Array(tag.length + 1);
-  proto.set(tag, 0);
-  proto[tag.length] = 0;
-  return grpcWebFrame(proto);
-}
-
 export function unwrapGrpc(buf: Uint8Array): Uint8Array {
   if (buf.length < 5) return buf;
   const flags = buf[0];
@@ -249,9 +240,3 @@ export function mergeFixes(parts: DishFix[]): DishFix {
   }
   return out;
 }
-
-export const DISH_RPC = {
-  getStatus: 1004,
-  getLocation: 1017,
-  getDiagnostics: 6000,
-} as const;

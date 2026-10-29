@@ -1,5 +1,4 @@
-import { ecefKmToScene, latLonToScene, LOOK_LOCK_HALF_RAD } from "./math";
-import type { SatMeta, SkyKind } from "./types";
+import { latLonToScene } from "./math";
 
 /** Local east, north, up. Azimuth 0 = north, clockwise; elevation 0 = horizon. */
 export function lookEnu(azDeg: number, elDeg: number): [number, number, number] {
@@ -33,56 +32,6 @@ export function lookSceneDir(lat: number, lon: number, azDeg: number, elDeg: num
 
 import { rankLookSats, type LookMatch } from "./look-rank";
 export { rankLookSats, type LookMatch };
-
-const LOCK_MAX_RAD = LOOK_LOCK_HALF_RAD;
-const HOLD_RAD = (6 * Math.PI) / 180;
-const SWITCH_RAD = (1.8 * Math.PI) / 180;
-
-function satDot(
-  dish: [number, number, number],
-  look: [number, number, number],
-  ecef: Float32Array,
-  i: number,
-): number {
-  const p = ecefKmToScene(ecef[i * 3], ecef[i * 3 + 1], ecef[i * 3 + 2]);
-  if (p[0] === 0 && p[1] === 0 && p[2] === 0) return -1;
-  const rx = p[0] - dish[0];
-  const ry = p[1] - dish[1];
-  const rz = p[2] - dish[2];
-  const rl = Math.hypot(rx, ry, rz) || 1;
-  return (rx * look[0] + ry * look[1] + rz * look[2]) / rl;
-}
-
-export function matchLookSat(
-  dish: [number, number, number],
-  look: [number, number, number],
-  ecef: Float32Array,
-  sats: SatMeta[],
-  kindOn: Record<SkyKind, boolean>,
-  prev = -1,
-): LookMatch | null {
-  const minDot = Math.cos(LOCK_MAX_RAD);
-  let best = -1;
-  let bestDot = minDot;
-  for (let i = 0; i < sats.length; i++) {
-    const sat = sats[i];
-    if (sat.kind === "deorbit" || sat.kind === "raising") continue;
-    if (!kindOn[sat.kind]) continue;
-    const d = satDot(dish, look, ecef, i);
-    if (d > bestDot) {
-      bestDot = d;
-      best = i;
-    }
-  }
-  if (prev >= 0 && prev < sats.length) {
-    const hold = satDot(dish, look, ecef, prev);
-    if (hold > Math.cos(HOLD_RAD) && hold > bestDot - (1 - Math.cos(SWITCH_RAD))) {
-      return { index: prev, angleDeg: (Math.acos(Math.min(1, Math.max(-1, hold))) * 180) / Math.PI };
-    }
-  }
-  if (best < 0) return null;
-  return { index: best, angleDeg: (Math.acos(Math.min(1, Math.max(-1, bestDot))) * 180) / Math.PI };
-}
 
 export function dishOrigin(lat: number, lon: number, altKm = 0.008): [number, number, number] {
   return latLonToScene(lat, lon, altKm);

@@ -1819,30 +1819,6 @@ export class Globe {
     this.startFly(this.sgrWorld.clone().multiplyScalar(-this.sgrDist));
   }
 
-  /** t=0 far (Earth smallest), t=1 near. Stays on the Earth–Sgr A* line. */
-  setSgrZoom(t: number): void {
-    if (!this.galaxyOn) {
-      this.clearSgrHold();
-      return;
-    }
-    const { min, max } = this.zoomLimits();
-    const u = Math.max(0, Math.min(1, t));
-    this.sgrDist = max + u * (min - max);
-    this.sgrHold = true;
-    this.nadirHold = true;
-    this.controls.enableZoom = true;
-    this.fly = null;
-    this.controls.enabled = true;
-    this.updateSgrWorld();
-    this.poseSgrLock();
-  }
-
-  sgrZoomT(): number {
-    const { min, max } = this.zoomLimits();
-    if (max <= min) return 0;
-    return Math.max(0, Math.min(1, (max - this.sgrDist) / (max - min)));
-  }
-
   /** t=0 ~1/500 of default (approximate actual), t=1 Earth-occulting size. */
   setSgrScale(t: number): void {
     this.sgrScale = Math.max(0, Math.min(1, t));
@@ -1901,36 +1877,6 @@ export class Globe {
       role: l.role,
       strength: l.strength,
     }));
-  }
-
-  pickEarth(cssX: number, cssY: number): { lat: number; lon: number } | null {
-    const rect = this.renderer.domElement.getBoundingClientRect();
-    const ndc = new THREE.Vector2(
-      ((cssX - rect.left) / rect.width) * 2 - 1,
-      -((cssY - rect.top) / rect.height) * 2 + 1,
-    );
-    const ray = new THREE.Raycaster();
-    ray.setFromCamera(ndc, this.camera);
-    const o = ray.ray.origin;
-    const d = ray.ray.direction;
-    const a = d.dot(d);
-    const b = 2 * o.dot(d);
-    const c = o.dot(o) - 1;
-    const disc = b * b - 4 * a * c;
-    if (disc < 0) return null;
-    const s = Math.sqrt(disc);
-    let t = (-b - s) / (2 * a);
-    if (t < 0) t = (-b + s) / (2 * a);
-    if (t < 0) return null;
-    const x = o.x + d.x * t;
-    const y = o.y + d.y * t;
-    const z = o.z + d.z * t;
-    const ex = x;
-    const ey = -z;
-    const ez = y;
-    const lat = (Math.atan2(ez, Math.hypot(ex, ey)) * 180) / Math.PI;
-    const lon = (Math.atan2(ey, ex) * 180) / Math.PI;
-    return { lat, lon };
   }
 
   setTrail(ecefKm: Float32Array | null): void {

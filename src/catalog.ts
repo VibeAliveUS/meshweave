@@ -59,22 +59,8 @@ export async function loadLiveCatalog(): Promise<Catalog> {
   throw lastError instanceof Error ? lastError : new Error("live catalog failed");
 }
 
-export async function loadCatalog(): Promise<Catalog> {
-  try {
-    return await loadCachedCatalog();
-  } catch {
-    return loadLiveCatalog();
-  }
-}
-
 export async function loadGateways(): Promise<Gateway[]> {
   const raw = await fetchJson(publicUrl("data/gateways.json"), 10000);
   if (!Array.isArray(raw)) return [];
   return raw.filter((g) => g && typeof g.lat === "number" && typeof g.lon === "number") as Gateway[];
-}
-
-export function sourceLabel(source: CatalogSource): string {
-  if (source === "supgp") return "CelesTrak Supplemental GP (SpaceX ephemeris fit)";
-  if (source === "gp") return "CelesTrak GP / TLE";
-  return "Cached snapshot shipped with the app";
 }
