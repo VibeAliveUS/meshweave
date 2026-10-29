@@ -2109,6 +2109,41 @@ html.web #ui-sheet .ui-guide {
 #ui-sheet .ui-pick-desc {
   font-size: 18px;
 }
+/* Icon grid under the Ui stack note: 16 marks, centred, 4 columns (8 on wide panes). fitUiDesc() sets
+   --ui-ic and one gap --ui-g used between icons, at the sides and above (from the text). The mark for
+   the picked stack button glows. */
+#ui-sheet .ui-grid {
+  --ui-ic: 40px;
+  --ui-g: 24px;
+  --ui-cols: 4;
+  display: grid;
+  grid-template-columns: repeat(var(--ui-cols), var(--ui-ic));
+  grid-auto-rows: var(--ui-ic);
+  gap: var(--ui-g);
+  width: calc(var(--ui-cols) * var(--ui-ic) + (var(--ui-cols) - 1) * var(--ui-g));
+  margin: var(--ui-g) auto 0;
+  padding: 0;
+}
+#ui-sheet .ui-grid-ic {
+  display: grid;
+  place-items: center;
+  width: var(--ui-ic);
+  height: var(--ui-ic);
+  border-radius: 50%;
+  opacity: 0.62;
+  filter: brightness(0.9);
+  transition: opacity 0.25s, filter 0.25s;
+}
+#ui-sheet .ui-grid-ic svg {
+  width: 78%;
+  height: 78%;
+  overflow: visible;
+}
+#ui-sheet .ui-grid-ic.lit {
+  opacity: 1;
+  filter: brightness(1.45) drop-shadow(0 0 2px currentColor) drop-shadow(0 0 6px currentColor);
+  box-shadow: inset 0 0 0 1.5px currentColor, 0 0 10px -2px currentColor;
+}
 #ui-sheet .ui-pick-desc p {
   font-size: 1em;
   line-height: 1.25;

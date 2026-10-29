@@ -162,6 +162,53 @@ const UI_PICK_DESC: Record<LayerId, string> = {
     "The Milky Way band along the galactic equator in the Gaia star map, with Sagittarius A*, the supermassive black hole at the centre of our galaxy, drawn as a lensed ring that Earth can pass in front of. It follows the real sky as the globe spins and the clock runs. This is an educational overlay, not a science-grade black-hole render.",
 };
 
+/** Ui page note grid: one small mark per stack item, drawn in the layer's own colour (currentColor). */
+const GRID_SVG = (body: string, extra = "") =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${body}</svg>`;
+const DOT = (x: number, y: number, r = 1.9, o = 1) =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"${o < 1 ? ` opacity="${o}"` : ""}/>`;
+const DISH_MARK = `<path d="M5.2 13.2a7 7 0 0 0 9.9 0Z" fill="currentColor" fill-opacity="0.22"/><path d="M10.15 15.2v4.6M6.6 19.8h7.1"/><path d="M14.4 8.6a3.6 3.6 0 0 1 2.4 2.4M15.6 5.6a6.6 6.6 0 0 1 4.4 4.4"/>`;
+const UI_GRID_ICONS: Record<LayerId, string> = {
+  /* A fresh train: a tight row of dots, fading as it spreads. */
+  newest: GRID_SVG(DOT(4.6, 15.6, 1.7) + DOT(8.9, 13.5, 1.7, 0.85) + DOT(13.2, 11.4, 1.7, 0.7) + DOT(17.5, 9.3, 1.7, 0.55) + `<path d="M19.6 3.2 20.3 5.1 22.2 5.8 20.3 6.5 19.6 8.4 18.9 6.5 17 5.8 18.9 5.1Z" fill="currentColor" stroke="none"/>`),
+  /* Near-polar plane: a tall thin orbit with two satellites on it. */
+  polar: GRID_SVG(`<ellipse cx="12" cy="12" rx="4.4" ry="10" stroke-width="1" opacity="0.6"/>` + DOT(12, 2.2) + DOT(16.2, 15.4)),
+  /* 53° shell: three satellites on a steep line, joined by laser links. */
+  leo53: GRID_SVG(`<path d="M4.4 19.4 12 12l7.6-7.4" stroke-width="1.1" opacity="0.75"/>` + DOT(4.4, 19.4) + DOT(12, 12) + DOT(19.6, 4.6)),
+  /* 43° shell: the same, on a flatter line. */
+  leo43: GRID_SVG(`<path d="M3.4 16.6 12 12l8.6-4.6" stroke-width="1.1" opacity="0.75"/>` + DOT(3.4, 16.6) + DOT(12, 12) + DOT(20.6, 7.4)),
+  /* VLEO: two linked satellites skimming just above the Earth's limb. */
+  vleo: GRID_SVG(`<path d="M2.6 21.4a16 16 0 0 1 18.8 0" stroke-width="1" opacity="0.5"/><path d="M5.6 14.8h12.8" stroke-width="1.1" opacity="0.75"/>` + DOT(5.6, 14.8) + DOT(18.4, 14.8)),
+  /* Direct to Cell: a satellite with the cell ripple under it. */
+  dtc: GRID_SVG(DOT(12, 6.4, 2.2) + `<path d="M7.6 13.2a6.2 6.2 0 0 0 8.8 0M5 16.6a10 10 0 0 0 14 0" stroke-width="1.2"/><path d="M3 20a13.6 13.6 0 0 0 18 0" stroke-width="1" opacity="0.5"/>`),
+  /* Raising: a satellite climbing, its earlier positions fading below it. */
+  raising: GRID_SVG(DOT(12, 20.4, 1.2, 0.35) + DOT(12, 15.6, 1.5, 0.6) + DOT(12, 10.2, 2) + `<path d="M8.6 6.2 12 2.8l3.4 3.4" stroke-width="1.3"/>`),
+  /* Deorbit: a satellite falling, fading as it goes. */
+  deorbit: GRID_SVG(DOT(12, 3.6, 2) + DOT(12, 9, 1.5, 0.6) + DOT(12, 13.8, 1.2, 0.35) + `<path d="M8.6 17.8 12 21.2l3.4-3.4" stroke-width="1.3"/><path d="M3 22.4h18" stroke-width="1" opacity="0.5"/>`),
+  /* Gateway: a ground dish on its stand, beaming up and right. */
+  gateway: GRID_SVG(DISH_MARK),
+  /* Planned gateway: the same dish, dashed and dimmer. */
+  planned: GRID_SVG(DISH_MARK, ` stroke-dasharray="2 1.6" opacity="0.55"`),
+  /* Feeder: an uplink line from a ground point to one satellite overhead. */
+  feeder: GRID_SVG(`<path d="M12 18.6V6.4" stroke-width="1.4"/><path d="M5.4 20.6h13.2" stroke-width="1.1" opacity="0.6"/>` + DOT(12, 4.2, 2.2) + DOT(12, 18.8, 1.4)),
+  /* Orbital path: an open arc around Earth, ending at the satellite. */
+  orbit: GRID_SVG(`<path d="M4.4 17.6A9.2 9.2 0 1 1 19.8 16" stroke-width="1.3"/>` + DOT(19.8, 16, 2) + `<circle cx="12" cy="12" r="3.4" stroke-width="0.9" opacity="0.45"/>`),
+  /* Earth: a dark globe with a thin atmosphere rim and a few city lights. */
+  earth: GRID_SVG(`<circle cx="12" cy="12" r="8.6" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="12" r="10.2" stroke-width="0.8" opacity="0.45"/>` + DOT(9, 9.4, 0.9) + DOT(13.6, 8.2, 0.8) + DOT(10.8, 14.2, 0.9) + DOT(15.6, 13.4, 0.8) + DOT(14.2, 16.6, 0.7)),
+  /* Continents: a globe outline with coastline strokes. */
+  coast: GRID_SVG(`<circle cx="12" cy="12" r="9.4" stroke-width="0.9" opacity="0.45"/><path d="M6.4 8.2c1.6-1.4 3.6-.6 4.4.8.6 1.2-.4 2.6.6 3.6 1 1 .2 2.8-1 3.2M13.6 5.4c1.4.4 2.2 1.6 3.6 1.4 1.2-.2 2 1 1.6 2.2M14.6 12.4c1.2-.6 2.8 0 3.2 1.4.4 1.4-.8 2.8-2.2 3.4" stroke-width="1.2"/>`),
+  /* FCC shells: concentric tilted reference rings. */
+  shells: GRID_SVG(`<ellipse cx="12" cy="12" rx="10.4" ry="4.2" transform="rotate(-18 12 12)" stroke-width="1"/><ellipse cx="12" cy="12" rx="7.4" ry="3" transform="rotate(-18 12 12)" stroke-width="1" opacity="0.7"/><ellipse cx="12" cy="12" rx="4.4" ry="1.8" transform="rotate(-18 12 12)" stroke-width="1" opacity="0.5"/>`),
+  /* Galactic center: Sagittarius A*, a black shadow inside a bright lensed ring. */
+  galaxy: GRID_SVG(`<circle cx="12" cy="12" r="7.6" stroke-width="2.2"/><circle cx="12" cy="12" r="5.6" fill="#000" stroke="none"/><circle cx="12" cy="12" r="10.4" stroke-width="0.8" opacity="0.4"/><path d="M1.6 12h3M19.4 12h3" stroke-width="0.8" opacity="0.5"/>`),
+};
+
+function uiGridHtml(lit: LayerId): string {
+  return `<div class="ui-grid" aria-hidden="true">${[...FLEET_LAYERS, ...GLOBE_LAYERS]
+    .map((id) => `<span class="ui-grid-ic${id === lit ? " lit" : ""}" data-grid="${id}" style="color:${LAYER_SWATCH[id]}">${UI_GRID_ICONS[id]}</span>`)
+    .join("")}</div>`;
+}
+
 function uiPickerHtml(): string {
   const btn = (id: LayerId) =>
     `<button type="button" class="ui-pick" data-pick="${id}" aria-label="${LAYER_LABEL[id]}" style="color:${LAYER_SWATCH[id]}">${ICONS[id]}</button>`;
@@ -1317,18 +1364,42 @@ export function createHud(
   const uiStack = root.querySelector<HTMLElement>("#ui-stack")!;
   const uiDesc = root.querySelector<HTMLElement>("#ui-pick-desc")!;
   let uiPicked: LayerId | null = null;
-  /** Notes use one fixed size (18px, the stack note size). Only if a note would overflow its box does it
-      step down, 0.5px at a time, just far enough to fit. No fit-to-fill growth. */
+  /** Notes use one fixed size (18px, the stack note size). The icon grid below takes 4 columns (8 when the
+      pane is wide enough for 8 with at least 24px gaps), with one gap between icons, at both sides and
+      above. If note plus grid would overflow, the grid gives way first (smaller icons, then tighter
+      gaps); only then does the text step down. */
   const UI_DESC_FS = 18;
+  const UI_GRID_IC = 40;
   const fitUiDesc = () => {
     if (!uiPicked || !uiDesc.clientHeight) return;
+    const grid = uiDesc.querySelector<HTMLElement>(".ui-grid");
+    const ds = getComputedStyle(uiDesc);
+    const w = uiDesc.clientWidth - parseFloat(ds.paddingLeft) - parseFloat(ds.paddingRight);
     let fs = UI_DESC_FS;
-    uiDesc.style.fontSize = `${fs}px`;
-    while (fs > 12 && (uiDesc.scrollHeight > uiDesc.clientHeight + 1 || uiDesc.scrollWidth > uiDesc.clientWidth + 1)) {
-      fs -= 0.5;
+    let ic = UI_GRID_IC;
+    let gmax = 999;
+    let g = 0;
+    const apply = () => {
+      const cols = w >= 8 * ic + 9 * 24 ? 8 : 4;
+      g = Math.max(0, Math.min((w - cols * ic) / (cols + 1), gmax));
       uiDesc.style.fontSize = `${fs}px`;
+      if (grid) {
+        grid.style.setProperty("--ui-ic", `${ic}px`);
+        grid.style.setProperty("--ui-g", `${g.toFixed(2)}px`);
+        grid.style.setProperty("--ui-cols", String(cols));
+      }
+    };
+    const over = () => uiDesc.scrollHeight > uiDesc.clientHeight + 1 || uiDesc.scrollWidth > uiDesc.clientWidth + 1;
+    apply();
+    while (over()) {
+      if (ic > 24) ic -= 2;
+      else if (gmax > 6) gmax = Math.max(6, Math.min(gmax, g) - 2);
+      else if (fs > 12) fs -= 0.5;
+      else break;
+      apply();
     }
     uiDesc.dataset.fs = String(fs);
+    uiDesc.dataset.ic = String(ic);
   };
   const pickUi = (id: LayerId | null) => {
     uiPicked = id;
@@ -1348,7 +1419,8 @@ export function createHud(
       return;
     }
     uiDesc.style.setProperty("--look", LAYER_SWATCH[id]);
-    uiDesc.innerHTML = `<h2>${LAYER_LABEL[id]}</h2><p>${UI_PICK_DESC[id]}</p>`;
+    uiDesc.innerHTML = `<h2>${LAYER_LABEL[id]}</h2><p>${UI_PICK_DESC[id]}</p>${uiGridHtml(id)}`;
+    fitUiDesc();
     requestAnimationFrame(fitUiDesc);
   };
   uiStack.addEventListener("click", (ev) => {
