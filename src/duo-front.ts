@@ -15,7 +15,10 @@ export function isDuoFrontScreen(w: number, h: number): boolean {
 
 export function watchDuoFrontScreen(hudRoot: HTMLElement, chrome: HTMLElement): void {
   const apply = () => {
-    const front = isDuoFrontScreen(window.innerWidth, window.innerHeight);
+    const front = isDuoFrontScreen(
+      document.documentElement.clientWidth || window.innerWidth,
+      document.documentElement.clientHeight || window.innerHeight,
+    );
     document.documentElement.classList.toggle("duo-front", front);
     if (front) {
       if (chrome.isConnected) chrome.remove();
@@ -26,4 +29,6 @@ export function watchDuoFrontScreen(hudRoot: HTMLElement, chrome: HTMLElement): 
   apply();
   window.addEventListener("resize", apply);
   window.visualViewport?.addEventListener("resize", apply);
+  window.addEventListener("orientationchange", () => window.setTimeout(apply, 350));
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(apply).observe(document.documentElement);
 }

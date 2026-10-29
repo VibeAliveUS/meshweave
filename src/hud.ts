@@ -1,9 +1,8 @@
 import { defaultHueFromHex, lookCss } from "./color";
-import { CLASS_SPECS, solarKw } from "./capacity";
+import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
 import {
   FLEET_LAYERS,
   GLOBE_LAYERS,
-  LAYER_HINT,
   LAYER_INFO,
   LAYER_LABEL,
   LAYER_ORDER,
@@ -131,12 +130,60 @@ function uiMark(cls: string, inner: string): string {
   return `<span class="ui-mark ${cls}" aria-hidden="true">${inner}</span>`;
 }
 
-function uiTile(id: LayerId): string {
-  return `<span class="ui-tile" style="color:${LAYER_SWATCH[id]}" aria-hidden="true">${ICONS[id]}</span>`;
-}
-
 function uiItem(mark: string, title: string, body: string): string {
   return `<div class="ui-item">${mark}<p><b>${title}.</b> ${body}</p></div>`;
+}
+
+/** Ui page reference picker: one description per stack icon (facts from this app's data and
+    well-established public Starlink practice). */
+const UI_PICK_DESC: Record<LayerId, string> = {
+  newest:
+    "Strobes every spacecraft from the three most recent Starlink launches in the loaded catalog, picked by international designator. A fresh batch is released low as a tight train, then spreads out along its plane as each satellite climbs to its working shell. Recent batches have gone to 53°, 70°, sun-synchronous and a new ~30° plane.",
+  polar:
+    "Starlink planes near 70° inclination and sun-synchronous orbits, which cross close to the poles. They cover the far north and south that the 53° and 43° shells never reach, which is what high-latitude dishes, ships and aircraft rely on. Same user beams, gateway links and laser links as the rest of the fleet.",
+  leo53:
+    "The original and largest Starlink shell family, at 53° and 53.2° inclination, drawn here as the thick ~450–570 km band. A dish in the U.S. or Europe is usually served by one of these. Each satellite beams to user dishes, relays over laser links to its neighbours, and lands traffic at a ground gateway when one is in view.",
+  leo43:
+    "Gen2 Starlink satellites on flatter ~43° paths around ~550 km. A lower inclination keeps them over the tropics and warmer mid-latitudes for more of each orbit, adding capacity where people live. Same radios and laser links as the 53° fleet.",
+  vleo:
+    "Working satellites flying very low, about 315–400 km at 43° and 53°, including Direct to Cell. Flying lower shortens the signal path and tightens the beam on the ground, and thicker air there pulls any satellite that fails down out of orbit far sooner. Public catalogs don’t label generation, so this layer is chosen by altitude.",
+  dtc:
+    "Starlink satellites that carry a phone-band payload as well as broadband, acting as cell towers in space for ordinary LTE phones in dead zones. In the U.S. the partner is T-Mobile (T-Satellite) on PCS G-block spectrum approved by the FCC in DA 24-1193; service began with text messaging. CelesTrak tags these satellites [DTC]. They fly in the low ~340–360 km planes at 53° and 43°; the pink ripple is a style, not a coverage map.",
+  raising:
+    "New satellites still climbing. Starlink deploys each batch below its working shell and the satellites raise their own orbits with on-board electric (Hall-effect) thrusters, a climb that takes weeks to months. A low release also means a satellite that fails a checkout falls back to Earth quickly. Shown, but skipped as serving satellites and laser hops.",
+  deorbit:
+    "Objects below ~315 km, coming down. At the end of a satellite’s life SpaceX lowers it with its own thrusters so the atmosphere takes it; Starlink satellites are designed to burn up completely on re-entry. Failed satellites at these heights decay on their own. Shown for completeness and left out of routing.",
+  gateway:
+    "Live ground stations: large Ka- and E-band dishes that hand satellite traffic into fiber and the internet, from public FCC and community lists. In this app the gold dish path exits through one of these. Laser links let traffic cross oceans and remote areas between gateways. Live load is not public.",
+  planned:
+    "Gateway sites that are filed, reported or under construction, not confirmed live. Drawn dimmer for siting context and never used as the dish path’s exit.",
+  isl:
+    "Starlink satellites carry optical (laser) inter-satellite links that relay traffic through space without touching the ground. This layer is a model, not live traffic: each working satellite links to up to three nearest neighbours in its shell, about one in a hundred reaches the shell above or below, and links Earth would block are dropped. Raising and deorbit satellites stay unlinked.",
+  feeder:
+    "A modeled gateway uplink: each live gateway locks to one satellite overhead, preferring the highest one above a 25° elevation mask. It shows where traffic plausibly lands on Earth, not a live map of any session.",
+  orbit:
+    "About 96 minutes of the selected or dish-locked satellite’s path, roughly one trip around Earth. Built from public SGP4 elements; Earth turns underneath during that time, so the trail does not close on itself.",
+  earth:
+    "The night Earth with city lights and its atmosphere. Turning it off leaves satellites and coastlines hanging in empty sky.",
+  coast: "Glowing outlines of the continents on the night globe: map-style coastlines, not political borders.",
+  shells:
+    "Soft rings, one per Gen2 shell the FCC authorized in DA 26-36 (Space Bureau, January 2026), each drawn at its altitude and tilt. Reference only, not satellites. The bands: " +
+    FCC_SHELLS.map((b) => `${b.altKm} km at ${b.incDeg}°${b.note ? ` (${b.note})` : ""}`).join("; ") +
+    ".",
+  galaxy:
+    "The Milky Way band along the galactic equator in the Gaia star map, with Sagittarius A*, the supermassive black hole at the centre of our galaxy, drawn as a lensed ring. The ring is a teaching render scaled so Earth can cover it; the real shadow is far too small to see.",
+};
+
+function uiPickerHtml(): string {
+  const btn = (id: LayerId) =>
+    `<button type="button" class="ui-pick" data-pick="${id}" aria-label="${LAYER_LABEL[id]}" style="color:${LAYER_SWATCH[id]}">${ICONS[id]}</button>`;
+  return `
+    <nav class="ui-stack" id="ui-stack" aria-label="Equipment stack reference">
+      <div class="ui-stack-fleet">${FLEET_LAYERS.map(btn).join("")}</div>
+      <div class="ui-stack-globe">${GLOBE_LAYERS.map(btn).join("")}</div>
+    </nav>
+    <article class="ui-pick-desc" id="ui-pick-desc" aria-live="polite"></article>
+  `;
 }
 
 function uiGuideHtml(): string {
@@ -159,7 +206,7 @@ function uiGuideHtml(): string {
     uiItem(
       uiMark("net-btn", SAT_ICON),
       "Equipment",
-      "Opens the layer stack on the left. Tap again to put it away.",
+      "Its layer stack now lives on this Ui page, fixed to the right edge.",
     ),
     uiItem(
       uiMark("scint-btn", SCINT_ICON),
@@ -172,30 +219,6 @@ function uiGuideHtml(): string {
       "Saves an 8K render of the globe to Photos, sampling the NASA SVS 4851 Gaia map. That is the only export.",
     ),
   ].join("");
-
-  const stackBlurb: Record<LayerId, string> = {
-    polar: "Near-polar paths. Cover far north and south the mid-latitude shells miss.",
-    leo53: "Most of the working fleet — what a mid-latitude dish usually sees.",
-    leo43: "Flatter paths. More time over the tropics and warmer latitudes.",
-    vleo: "Much lower birds (~330–370 km), including Direct-to-Cell. Still usable as serving sat and laser hop.",
-    newest: "Strobes the three most recent Starlink launches so a fresh train stands out. Tap one for its launch date.",
-    dtc: "Direct to Cell birds — cell towers in space for ordinary phones. Pink ripples mark them.",
-    raising: "New launches still climbing. Visible, but skipped for serving and laser hops.",
-    deorbit: "Coming down (below ~315 km). Shown for completeness; skipped by routing.",
-    gateway: "Live ground stations. The modeled dish path exits here into fiber.",
-    planned: "Filed or reported sites, not confirmed live. Dimmer; never a path exit.",
-    isl: "Up to three nearest-neighbour lasers per bird inside its shell, about one bird in a hundred hopping to the shell above or below, each link lit by chance. Light pulses run along them. Not live SpaceX traffic.",
-    feeder: "One live gateway to one satellite overhead. A modeled landing point, not live traffic.",
-    orbit: "~96 minutes of path for the selected or dish-locked bird — about one trip around Earth.",
-    earth: "Night Earth and city lights. Off hides the globe and atmosphere.",
-    coast: "Glowing continent outlines. A map, not country borders.",
-    shells: "Soft glowing rings for the FCC-authorized Gen2 shells (DA 26-36, Jan 2026). Reference only, not satellites.",
-    galaxy:
-      "Milky Way band plus a lensed Sagittarius A*. Tap to fly onto the Earth–black-hole line; leave the tile or turn the layer off to unlock.",
-  };
-  const stack = [...FLEET_LAYERS, ...GLOBE_LAYERS]
-    .map((id) => uiItem(uiTile(id), LAYER_LABEL[id], stackBlurb[id]))
-    .join("");
 
   return `
     <p class="brand">Ui</p>
@@ -227,45 +250,9 @@ function uiGuideHtml(): string {
     </p>
     <h2>Equipment stack</h2>
     <p>
-      Tap Equipment to hang a 12 mm icon column on the right, no panel.
-      Newest launches sits on top, then Polar through Orbital path, with Direct to Cell under VLEO.
-      Earth, Continents, and Galactic center sit in their own three-tile stack at the bottom.
-      Active tiles glow in their color. Inactive tiles dim.
-    </p>
-    ${stack}
-    <h2>Notes window</h2>
-    <p>
-      Tap any stack icon and a window opens just left of the stack. Hue and luminosity sliders float beside the stack,
-      hue above luminosity, split at φ. Laser mesh hides the hue slider.
-      Each thumb is a live swatch in the layer's current colour; the luminosity rail previews the glow
-      from dark to white-hot, and its thumb's halo grows as you brighten. A faint tick on each rail marks
-      the factory value. While you drag, a small readout shows the degrees or percent.
-      Arrow keys nudge a focused slider (Shift for bigger steps).
-      Galactic center is the exception: four sliders lock to the icon column —
-      hue on the top five tiles, then opacity and luminosity on two groups of three,
-      scale on Earth / Continents / Galactic center. Pinch zooms along the Earth–Sgr A* line.
-      Scale top is the default Earth-sized hole; bottom is about 1/500 of that.
-      The window docks on the left, full height: a name, a type line, and a descriptor.
-      Its buttons sit apart in the layer button holding area, just right of the window, under the top row.
-    </p>
-    <div class="sheet-head ui-six" aria-hidden="true">
-      <span class="sheet-btn hold-split sheet-mark" style="color:${LAYER_SWATCH.polar}">${ICONS.polar}</span>
-      <span class="sheet-btn sheet-save">${SAVE_ICON}</span>
-      <span class="sheet-btn sheet-reset">${RESET_ICON}</span>
-    </div>
-    <p>
-      Layer mark, the same icon you tapped, is split down the middle: right half turns the layer on,
-      left half turns it off. A long press on either half opens its info card instead.
-      The disc, on its own, saves this layer’s look on this phone, not to Photos.
-      The curved arrow, on its own, resets factory hue and luminosity.
-    </p>
-    <p>
-      In the window: the layer name, what kind of object it is, then the longer descriptor
-      (capabilities and how this globe draws it).
-    </p>
-    <p>
-      Tap the same stack icon again to close the notes and sliders without putting the tray away.
-      Sliding the Equipment stack up closes notes, sliders, and the whole tray. Tapping Equipment again does the same.
+      The equipment stack lives on this page only, fixed to the right edge.
+      Tap an icon to read what that layer is; the tapped icon pulses and stays lit.
+      It is a reference picker: tapping turns nothing on or off. Tap the lit icon again to return to this guide.
     </p>
     <h2>Globe</h2>
     <p>
@@ -604,17 +591,16 @@ export function createHud(
         </article>
       </section>
       <section class="data-sheet" id="ui-sheet">
-        <article class="info-body ui-guide">
-          ${uiGuideHtml()}
-        </article>
+        <div class="ui-scroll" id="ui-scroll">
+          <article class="info-body ui-guide">
+            ${uiGuideHtml()}
+          </article>
+        </div>
+        ${uiPickerHtml()}
       </section>
       <div class="inspect" id="inspect"></div>
       <div class="tray" id="tray">
         <div class="dock" id="dock">
-          <div class="dock-icons">
-            <div class="dock-tiles" id="dock-tiles"></div>
-            <div class="dock-globe" id="dock-globe"></div>
-          </div>
           <div class="dock-sliders" id="dock-sliders">
             <div class="bright-panel" id="bright-panel">
               <div class="bright-fleet">
@@ -703,8 +689,6 @@ export function createHud(
     <div class="load" id="load"><div class="bar"><i></i></div><div id="load-text">Fetching catalog</div></div>
   `;
 
-  const tiles = root.querySelector<HTMLElement>("#dock-tiles")!;
-  const globeTiles = root.querySelector<HTMLElement>("#dock-globe")!;
   const dock = root.querySelector<HTMLElement>("#dock")!;
   const brightPanel = root.querySelector<HTMLElement>("#bright-panel")!;
   const hueSlide = root.querySelector<HTMLElement>("#hue-slide")!;
@@ -726,6 +710,9 @@ export function createHud(
   let clockText = "";
   const lookMap = loadLook();
   let brightId: LayerId | null = null;
+  /** Which layers are on (the stack tiles used to hold this in aria-pressed). */
+  const layerOn = Object.fromEntries(LAYER_ORDER.map((id) => [id, true])) as Record<LayerId, boolean>;
+  const anyLayerOn = () => LAYER_ORDER.some((id) => layerOn[id]);
   const tray = root.querySelector<HTMLElement>("#tray")!;
   const copyPane = root.querySelector<HTMLElement>("#copy-pane")!;
   const layerInfo = root.querySelector<HTMLElement>("#layer-info")!;
@@ -752,9 +739,11 @@ export function createHud(
     if (floor.height) chromeEl.style.setProperty("--pane-bottom", `${Math.round(c.bottom - floor.top + 6)}px`);
   };
   window.addEventListener("resize", placeCopyPane);
+  window.addEventListener("orientationchange", () => window.setTimeout(placeCopyPane, 350));
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => placeCopyPane()).observe(chromeEl);
 
-  /* Long press on either half of a split held button opens that button's info card; that press then
-     fires no on/off. A plain tap on each half is unchanged (right on, left off). */
+  /* Long press on any HUD control that has tooltip text (its title) shows that existing text in a
+     small card, and that press fires no tap action. */
   const holdCard = root.querySelector<HTMLElement>("#hold-card")!;
   const LONG_PRESS_MS = 500;
   let pressTimer = 0;
@@ -762,42 +751,57 @@ export function createHud(
   let pressAt = { x: 0, y: 0 };
   const hideHoldCard = () => {
     holdCard.classList.remove("open");
-    holdCard.innerHTML = "";
+    holdCard.textContent = "";
   };
-  const showHoldCard = (btn: HTMLElement) => {
-    holdCard.innerHTML = btn.dataset.card ?? "";
-    holdCard.style.setProperty("--look", btn.style.color || "var(--gold)");
-    const hold = layerHold.getBoundingClientRect();
-    const c = chromeEl.getBoundingClientRect();
-    holdCard.style.left = `${Math.round(hold.left - c.left)}px`;
-    holdCard.style.top = `${Math.round(hold.bottom - c.top + 6)}px`;
+  const showHoldCard = (el: HTMLElement) => {
+    holdCard.textContent = el.getAttribute("title") ?? "";
+    holdCard.style.setProperty("--look", getComputedStyle(el).color || "var(--gold)");
     holdCard.classList.add("open");
+    const r = el.getBoundingClientRect();
+    const c = chromeEl.getBoundingClientRect();
+    const card = holdCard.getBoundingClientRect();
+    const pad = 8;
+    let left: number;
+    let top: number;
+    if (r.top < c.top + 120) {
+      left = r.left + r.width / 2 - card.width / 2;
+      top = r.bottom + 6;
+    } else {
+      left = r.left + r.width / 2 > window.innerWidth / 2 ? r.left - card.width - 8 : r.right + 8;
+      top = r.top + r.height / 2 - card.height / 2;
+    }
+    left = Math.max(c.left + pad, Math.min(left, c.right - card.width - pad));
+    top = Math.max(c.top + pad, Math.min(top, c.bottom - card.height - pad));
+    holdCard.style.left = `${Math.round(left - c.left)}px`;
+    holdCard.style.top = `${Math.round(top - c.top)}px`;
   };
   const cancelPress = () => {
     window.clearTimeout(pressTimer);
     pressTimer = 0;
   };
-  layerHold.addEventListener("pointerdown", (ev) => {
+  chromeEl.addEventListener("pointerdown", (ev) => {
     hideHoldCard();
     longFired = false;
-    const btn = (ev.target as Element).closest<HTMLElement>(".hold-split");
-    if (!btn || !(ev.target as Element).closest(".half")) return;
-    pressAt = { x: ev.clientX, y: ev.clientY };
     cancelPress();
+    const el = (ev.target as Element).closest<HTMLElement>("button[title], a[title], .hold-split[title]");
+    if (!el || !chromeEl.contains(el) || !el.getAttribute("title")) return;
+    pressAt = { x: ev.clientX, y: ev.clientY };
     pressTimer = window.setTimeout(() => {
       pressTimer = 0;
       longFired = true;
-      showHoldCard(btn);
+      showHoldCard(el);
     }, LONG_PRESS_MS);
   });
-  layerHold.addEventListener("pointermove", (ev) => {
+  chromeEl.addEventListener("pointermove", (ev) => {
     if (pressTimer && Math.hypot(ev.clientX - pressAt.x, ev.clientY - pressAt.y) > 10) cancelPress();
   });
-  layerHold.addEventListener("pointerup", cancelPress);
-  layerHold.addEventListener("pointercancel", cancelPress);
-  layerHold.addEventListener("contextmenu", (ev) => ev.preventDefault());
-  /* Capture phase: swallow the click that ends a long press before the half's on/off handler sees it. */
-  layerHold.addEventListener(
+  chromeEl.addEventListener("pointerup", cancelPress);
+  chromeEl.addEventListener("pointercancel", cancelPress);
+  chromeEl.addEventListener("contextmenu", (ev) => {
+    if ((ev.target as Element).closest("button, a, .hold-split")) ev.preventDefault();
+  });
+  /* Capture phase: swallow the click that ends a long press before any tap handler sees it. */
+  chromeEl.addEventListener(
     "click",
     (ev) => {
       if (!longFired) return;
@@ -808,7 +812,7 @@ export function createHud(
     true,
   );
   document.addEventListener("pointerdown", (ev) => {
-    if (!layerHold.contains(ev.target as Node)) hideHoldCard();
+    if (!chromeEl.contains(ev.target as Node)) hideHoldCard();
   });
 
   const syncCopyPane = () => {
@@ -838,15 +842,8 @@ export function createHud(
 
   const lookCssFor = (id: LayerId) => lookCss(LAYER_SWATCH[id], lookMap[id].hue, lookMap[id].lum);
 
-  const paintTile = (id: LayerId) => {
-    const btn = root.querySelector<HTMLElement>(`.layer[data-layer="${id}"]`);
-    if (!btn) return;
-    btn.style.color = lookCssFor(id);
-  };
-
   const paintLook = (id: LayerId) => {
     const css = lookCssFor(id);
-    paintTile(id);
     if (brightId === id) {
       brightPanel.style.setProperty("--bright", css);
       brightPanel.style.setProperty("--look-base", lookCss(LAYER_SWATCH[id], lookMap[id].hue, 1));
@@ -967,7 +964,6 @@ export function createHud(
     dock.classList.remove("expanded");
     showSgrScale(false);
     brightId = null;
-    for (const b of root.querySelectorAll(".layer[data-layer]")) b.classList.remove("picked");
     syncCopyPane();
   };
 
@@ -1017,9 +1013,6 @@ export function createHud(
     closeAbout();
     closeUi();
     openTray();
-    for (const b of root.querySelectorAll<HTMLElement>(".layer[data-layer]")) {
-      b.classList.toggle("picked", b.dataset.layer === id);
-    }
     layerInfo.dataset.layer = id;
     layerInfo.classList.add("open");
     brightId = id;
@@ -1030,9 +1023,6 @@ export function createHud(
     if (id === "galaxy") {
       paintSgrScale(1);
       onSgrScale(1);
-      root.querySelector<HTMLElement>('.layer[data-layer="galaxy"]')?.closest(".chip")?.scrollIntoView({
-        block: "nearest",
-      });
     } else {
       onReleaseGalaxy();
     }
@@ -1052,24 +1042,16 @@ export function createHud(
     paintHue(look.hue);
     paintOpacity(look.opacity);
     paintLum(look.lum);
-    const pressed = root.querySelector(`.layer[data-layer="${id}"]`)?.getAttribute("aria-pressed") === "true";
+    const pressed = layerOn[id];
     /* Split held buttons: right half = on, left half = off. Save and Reset stay whole, each on its own. */
-    const split = (cls: string, icon: string, offLabel: string, onLabel: string, style = "", card = "") => `
-        <div class="sheet-btn hold-split ${cls}"${style} data-card="${card}">
+    const split = (cls: string, icon: string, title: string, offLabel: string, onLabel: string, style = "") => `
+        <div class="sheet-btn hold-split ${cls}"${style} title="${title}">
           ${icon}
-          <button type="button" class="half half-off" title="${offLabel}" aria-label="${offLabel}"></button>
-          <button type="button" class="half half-on" title="${onLabel}" aria-label="${onLabel}"></button>
+          <button type="button" class="half half-off" aria-label="${offLabel}"></button>
+          <button type="button" class="half half-on" aria-label="${onLabel}"></button>
         </div>`;
     layerHold.innerHTML =
-      split(
-        "sheet-mark",
-        ICONS[id],
-        `${LAYER_LABEL[id]} off`,
-        `${LAYER_LABEL[id]} on`,
-        ` style="color:${css}"`,
-        `<b>${row.name}</b><span class="sheet-type">${row.type}</span><span>Right half turns it on. Left half turns it off.</span>`
-          .replace(/"/g, "&quot;"),
-      ) +
+      split("sheet-mark", ICONS[id], LAYER_LABEL[id], `${LAYER_LABEL[id]} off`, `${LAYER_LABEL[id]} on`, ` style="color:${css}"`) +
       `<button type="button" class="sheet-btn sheet-save hold-solo" id="bright-save" title="Save">${SAVE_ICON}<span class="sr">Save</span></button>` +
       `<button type="button" class="sheet-btn sheet-reset hold-solo" id="bright-reset" title="Reset">${RESET_ICON}<span class="sr">Reset</span></button>`;
     layerInfo.innerHTML = `<section class="sheet">
@@ -1077,6 +1059,13 @@ export function createHud(
       <p class="sheet-type">${row.type}</p>
       <p class="sheet-detail">${row.capabilities}</p>
       <p class="sheet-detail">${row.detail}</p>
+      ${
+        id === "shells"
+          ? `<ul class="fcc-list fcc-bands">${FCC_SHELLS.map(
+              (b) => `<li>FCC-authorized · ${b.altKm} km · ${b.incDeg}°${b.note ? ` (${b.note})` : ""}</li>`,
+            ).join("")}</ul>`
+          : ""
+      }
     </section>`;
     syncPower(pressed);
     const flash = (el: Element | null | undefined, ms: number) => {
@@ -1124,30 +1113,6 @@ export function createHud(
     });
     syncCopyPane();
   };
-
-  const mountTile = (host: HTMLElement, id: LayerId) => {
-    const chip = document.createElement("div");
-    chip.className = "chip";
-    chip.innerHTML = `
-      <button type="button" class="layer tile" data-layer="${id}" aria-pressed="true" aria-label="${LAYER_LABEL[id]}" title="${LAYER_HINT[id]}" style="color:${LAYER_SWATCH[id]}">
-        ${ICONS[id]}<span class="sr" data-count>0</span>
-      </button>
-    `;
-    host.appendChild(chip);
-    chip.querySelector(".layer")?.addEventListener("click", () => {
-      if (layerInfo.classList.contains("open") && layerInfo.dataset.layer === id) {
-        closeLayerSheet();
-        return;
-      }
-      if (id === "galaxy") {
-        onVisible(id, true);
-        onFrameGalaxy();
-      }
-      showLayerCopy(id);
-    });
-  };
-  for (const id of FLEET_LAYERS) mountTile(tiles, id);
-  for (const id of GLOBE_LAYERS) mountTile(globeTiles, id);
 
   const tFromPointer = (slide: HTMLElement, clientY: number) => {
     const r = slide.querySelector(".bright-track")!.getBoundingClientRect();
@@ -1260,21 +1225,16 @@ export function createHud(
     onBright(id, lookMap[id].lum);
     onHue(id, lookMap[id].hue);
     onOpacity(id, lookMap[id].opacity);
-    paintTile(id);
   }
 
   const syncNet = () => {
-    const anyOn = [...root.querySelectorAll<HTMLElement>(".layer[data-layer]")].some(
-      (b) => b.getAttribute("aria-pressed") === "true",
-    );
+    const anyOn = anyLayerOn();
     netBtn.classList.toggle("on", anyOn);
     netBtn.setAttribute("aria-pressed", String(anyOn));
   };
 
   netBtn.addEventListener("click", () => {
-    const anyOn = [...root.querySelectorAll<HTMLElement>(".layer[data-layer]")].some(
-      (b) => b.getAttribute("aria-pressed") === "true",
-    );
+    const anyOn = anyLayerOn();
     if (!anyOn) onRestoreAll();
     if (tray.classList.contains("open")) closeTray();
     else {
@@ -1356,6 +1316,55 @@ export function createHud(
     onCapture();
   });
 
+  /* Ui page picker: shows a layer's description; toggles nothing. */
+  const uiStack = root.querySelector<HTMLElement>("#ui-stack")!;
+  const uiDesc = root.querySelector<HTMLElement>("#ui-pick-desc")!;
+  let uiPicked: LayerId | null = null;
+  /** Largest font that lets the description fit its box. */
+  const fitUiDesc = () => {
+    if (!uiPicked || !uiDesc.clientHeight) return;
+    let lo = 14;
+    let hi = 72;
+    while (hi - lo > 0.5) {
+      const mid = (lo + hi) / 2;
+      uiDesc.style.fontSize = `${mid}px`;
+      if (uiDesc.scrollHeight <= uiDesc.clientHeight + 1 && uiDesc.scrollWidth <= uiDesc.clientWidth + 1) lo = mid;
+      else hi = mid;
+    }
+    uiDesc.style.fontSize = `${Math.floor(lo)}px`;
+  };
+  const pickUi = (id: LayerId | null) => {
+    uiPicked = id;
+    for (const b of uiStack.querySelectorAll<HTMLElement>(".ui-pick")) {
+      const on = b.dataset.pick === id;
+      b.classList.toggle("selected", on);
+      b.setAttribute("aria-pressed", String(on));
+      if (on) {
+        b.classList.remove("pulse");
+        void b.offsetWidth;
+        b.classList.add("pulse");
+      }
+    }
+    uiSheet.classList.toggle("picked", id != null);
+    if (!id) {
+      uiDesc.innerHTML = "";
+      return;
+    }
+    uiDesc.style.setProperty("--look", LAYER_SWATCH[id]);
+    uiDesc.innerHTML = `<h2>${LAYER_LABEL[id]}</h2><p>${UI_PICK_DESC[id]}</p>`;
+    requestAnimationFrame(fitUiDesc);
+  };
+  uiStack.addEventListener("click", (ev) => {
+    const b = (ev.target as Element).closest<HTMLElement>(".ui-pick");
+    if (!b) return;
+    ev.stopPropagation();
+    const id = b.dataset.pick as LayerId;
+    pickUi(uiPicked === id ? null : id);
+  });
+  window.addEventListener("resize", () => requestAnimationFrame(fitUiDesc));
+  window.addEventListener("orientationchange", () => window.setTimeout(fitUiDesc, 350));
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => fitUiDesc()).observe(uiDesc);
+
   uiBtn.addEventListener("click", () => {
     const open = !uiSheet.classList.contains("open");
     if (open) {
@@ -1371,56 +1380,9 @@ export function createHud(
     closeUi();
   });
 
-  let swipeY = 0;
-  let swipeX = 0;
-  let swiping = false;
-  let dragging = false;
-  const onDockStart = (ev: TouchEvent) => {
-    if (ev.touches.length !== 1 || tray.classList.contains("dismissing")) return;
-    swiping = true;
-    dragging = false;
-    swipeX = ev.touches[0].clientX;
-    swipeY = ev.touches[0].clientY;
-    tray.style.transition = "none";
-  };
-  const onDockMove = (ev: TouchEvent) => {
-    if (!swiping || ev.touches.length !== 1) return;
-    if (tiles.scrollTop > 1) return;
-    const dx = ev.touches[0].clientX - swipeX;
-    const dy = ev.touches[0].clientY - swipeY;
-    if (!dragging) {
-      if (dy > -10) return;
-      if (Math.abs(dy) <= Math.abs(dx) * 1.15) return;
-      dragging = true;
-    }
-    const y = Math.min(0, dy);
-    tray.style.transform = `translateY(${y}px)`;
-    tray.style.opacity = String(Math.max(0.2, 1 + y / 260));
-  };
-  const onDockEnd = (ev: TouchEvent) => {
-    if (!swiping) return;
-    swiping = false;
-    const t = ev.changedTouches[0];
-    const dx = t.clientX - swipeX;
-    const dy = t.clientY - swipeY;
-    const flicked = dy < -56 && Math.abs(dy) > Math.abs(dx) * 1.15;
-    if (dragging || flicked) {
-      if (flicked || dy < -48) closeTray();
-      else {
-        tray.style.transition = "transform 0.22s ease-out, opacity 0.22s ease-out";
-        tray.style.transform = "";
-        tray.style.opacity = "";
-      }
-    }
-    dragging = false;
-  };
-  const dockIcons = root.querySelector<HTMLElement>(".dock-icons")!;
-  dockIcons.addEventListener("touchstart", onDockStart as EventListener, { passive: true });
-  dockIcons.addEventListener("touchmove", onDockMove as EventListener, { passive: true });
-  dockIcons.addEventListener("touchend", onDockEnd as EventListener, { passive: true });
-  dockIcons.addEventListener("touchcancel", onDockEnd as EventListener, { passive: true });
-
   return {
+    /** Opens a layer's notes window. Nothing in the UI calls it since the globe-view stack was deleted. */
+    showLayerNotes: showLayerCopy,
     setStatus(text: string) {
       const el = root.querySelector("#status-line");
       if (el) el.textContent = text;
@@ -1449,27 +1411,13 @@ export function createHud(
         if (label) label.textContent = text;
       }
     },
-    setCounts(counts: Record<LayerId, number>) {
-      for (const btn of root.querySelectorAll<HTMLElement>(".layer[data-layer]")) {
-        const id = btn.dataset.layer as LayerId;
-        const n = counts[id] ?? 0;
-        const el = btn.querySelector("[data-count]");
-        if (el) el.textContent = n.toLocaleString();
-        btn.title = `${LAYER_LABEL[id]} · ${n.toLocaleString()} — ${LAYER_HINT[id]}`;
-      }
-    },
-    setCount(id: LayerId, n: number) {
-      const btn = root.querySelector<HTMLElement>(`.layer[data-layer="${id}"]`);
-      const el = btn?.querySelector("[data-count]");
-      if (el) el.textContent = n.toLocaleString();
-    },
+    /* Counts lived on the globe-view stack tiles, which are gone; kept as no-ops for main.ts. */
+    setCounts(_counts: Record<LayerId, number>) {},
+    setCount(_id: LayerId, _n: number) {},
     setPressed(id: LayerId, on: boolean) {
-      const btn = root.querySelector(`.layer[data-layer="${id}"]`);
-      btn?.setAttribute("aria-pressed", String(on));
+      layerOn[id] = on;
       if (brightId === id) syncPower(on);
-      const anyOn = [...root.querySelectorAll<HTMLElement>(".layer[data-layer]")].some(
-        (b) => b.getAttribute("aria-pressed") === "true",
-      );
+      const anyOn = anyLayerOn();
       const net = root.querySelector("#net-toggle");
       net?.classList.toggle("on", anyOn);
       net?.setAttribute("aria-pressed", String(anyOn));

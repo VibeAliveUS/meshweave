@@ -504,7 +504,6 @@ export class Globe {
   /* Soft glow: two faint copies just inside and outside each ring. */
   private readonly shellHaloMat = lineMaterial(new THREE.Color(0x9fb4ff), 0.16);
   private readonly shellGroup = new THREE.Group();
-  private readonly shellLabelMats: THREE.SpriteMaterial[] = [];
   private readonly atmoMat: THREE.ShaderMaterial;
   private readonly dishGroup = new THREE.Group();
   private readonly dishPanel: THREE.Mesh;
@@ -870,12 +869,26 @@ export class Globe {
     for (let i = 0; i < 400; i++) this.gwPhase[i] = Math.random() * Math.PI * 2;
 
     window.addEventListener("resize", () => this.resize());
+    /* WKWebView can fire resize on a 90° turn while innerWidth/innerHeight still hold the old
+       orientation, so the camera aspect and drawing buffer kept the portrait shape and the landscape
+       Earth stretched to an oval. Follow the canvas's real laid-out size instead, re-checked when the
+       turn settles. A 180° flip keeps the same size, which is why that case already looked right. */
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => this.resize()).observe(canvas);
+    window.addEventListener("orientationchange", () => {
+      requestAnimationFrame(() => this.resize());
+      window.setTimeout(() => this.resize(), 350);
+    });
     this.syncSatScale();
   }
 
+  /** Laid-out canvas size in CSS px (falls back to the window before first layout). */
+  private viewSize(): { w: number; h: number } {
+    const c = this.renderer.domElement;
+    return { w: c.clientWidth || window.innerWidth, h: c.clientHeight || window.innerHeight };
+  }
+
   resize(): void {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const { w, h } = this.viewSize();
     this.camera.aspect = w / h || 1;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
@@ -925,8 +938,7 @@ export class Globe {
     if (this.tracking === on) return;
     this.tracking = on;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, on ? 1.25 : 2));
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const { w, h } = this.viewSize();
     this.renderer.setSize(w, h, false);
     this.syncSatScale();
   }
@@ -1313,7 +1325,7 @@ export class Globe {
     this.applyShellsLook();
   }
 
-  /** One faint sample ring per FCC DA 26-36 shell, at its altitude and tilt, with a small label. */
+  /** One faint sample ring per FCC DA 26-36 shell, at its altitude and tilt (names live in the notes window). */
   private buildFccShells(): void {
     const seg = 192;
     const verts: number[] = [];
@@ -1328,12 +1340,6 @@ export class Globe {
       for (let q = 0; q < seg; q++) {
         verts.push(...at((q / seg) * Math.PI * 2), ...at(((q + 1) / seg) * Math.PI * 2));
       }
-      const label = `FCC-authorized · ${shell.altKm} km · ${shell.incDeg}°${shell.note ? ` (${shell.note})` : ""}`;
-      const sprite = textSprite(label);
-      this.shellLabelMats.push(sprite.material);
-      const p = at(Math.PI / 2 + k * 0.35);
-      sprite.position.set(p[0] * 1.012, p[1] * 1.012, p[2] * 1.012);
-      this.shellGroup.add(sprite);
     });
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
@@ -1361,10 +1367,6 @@ export class Globe {
     /* Clearly visible but under the mesh: a thin core plus a soft halo, both limb-faded. */
     this.shellMat.uniforms.uOpacity.value = on ? Math.min(0.9, 0.5 * Math.pow(b, 0.8) * o) : 0;
     this.shellHaloMat.uniforms.uOpacity.value = on ? Math.min(0.35, 0.16 * Math.pow(b, 0.8) * o) : 0;
-    for (const m of this.shellLabelMats) {
-      m.opacity = on ? Math.min(0.95, 0.62 * Math.pow(b, 0.6) * o) : 0;
-      m.color.setRGB(rgb[0], rgb[1], rgb[2]);
-    }
     this.shellGroup.visible = on;
   }
 
@@ -2298,29 +2300,6 @@ function placeRing(
   ring.quaternion.copy(quat);
   ring.scale.set(r, r, r);
   (ring.material as THREE.MeshBasicMaterial).opacity = opacity;
-}
-
-/** Small always-face-camera text label; Earth still occludes it (depth tested). */
-function textSprite(text: string): THREE.Sprite {
-  const scale = 2;
-  const font = 22 * scale;
-  const c = document.createElement("canvas");
-  const g = c.getContext("2d")!;
-  g.font = `500 ${font}px -apple-system, system-ui, sans-serif`;
-  const w = Math.ceil(g.measureText(text).width) + 16 * scale;
-  c.width = w;
-  c.height = font + 14 * scale;
-  g.font = `500 ${font}px -apple-system, system-ui, sans-serif`;
-  g.fillStyle = "#ffffff";
-  g.textBaseline = "middle";
-  g.fillText(text, 8 * scale, c.height / 2);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: true, opacity: 0.4 });
-  const sprite = new THREE.Sprite(mat);
-  const h = 0.031;
-  sprite.scale.set((h * c.width) / c.height, h, 1);
-  return sprite;
 }
 
 function setLinePositions(geo: THREE.BufferGeometry, xyz: Float32Array): void {

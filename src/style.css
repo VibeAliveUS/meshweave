@@ -121,8 +121,10 @@ canvas#globe {
 }
 
 .dock {
-  display: grid;
-  grid-template-columns: var(--dock-btn);
+  /* The icon column is gone from the globe view (it lives on the Ui page); only the slider column remains. */
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
   gap: 0;
   align-self: stretch;
   align-items: stretch;
@@ -130,73 +132,16 @@ canvas#globe {
   padding: 0;
   background: none;
   border: none;
-  width: var(--dock-btn);
+  width: auto;
   flex: 0 0 auto;
   overflow: visible;
   touch-action: none;
-  transition: width 0.28s ease;
-}
-
-.dock.expanded,
-.dock:has(.bright-panel.open) {
-  grid-template-columns: var(--dock-btn) var(--dock-btn);
-  width: calc(2 * var(--dock-btn));
-}
-
-/* Mirrored for the right edge: icons hug the edge, sliders sit just inboard of them. */
-.dock.expanded .dock-icons,
-.dock:has(.bright-panel.open) .dock-icons {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-.dock.expanded .dock-sliders,
-.dock:has(.bright-panel.open) .dock-sliders {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.dock-icons {
-  grid-column: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  min-height: 0;
-  min-width: 0;
-  height: 100%;
-  padding: 0;
-  background: none;
-  border: none;
-  overflow: visible;
-}
-
-.dock-tiles {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  gap: 0;
-  min-height: 0;
-  min-width: 0;
-  flex: 10 1 0;
-  overflow: hidden;
-  touch-action: none;
-}
-
-.dock-globe {
-  flex: 3 1 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  gap: 0;
-  min-width: 0;
-  padding-top: 8px;
-  border-top: none;
 }
 
 .dock-sliders {
   display: none;
-  grid-column: 2;
+  flex: 0 0 var(--dock-btn);
+  width: var(--dock-btn);
   flex-direction: column;
   min-height: 0;
   height: 100%;
@@ -656,15 +601,6 @@ html.web .data-sheet .info-body {
   display: flex;
 }
 
-.hold-card b {
-  color: var(--look);
-  font-weight: 650;
-}
-
-.hold-card .sheet-type {
-  margin: 0;
-  font-size: 10px;
-}
 
 #hud.sheet-open .hold-card {
   display: none;
@@ -1810,3 +1746,149 @@ a.home-star {
 .fcc-conc-size i.s0 { width: 5px; height: 5px; vertical-align: 1px; }
 .fcc-conc-size i.s1 { width: 8px; height: 8px; }
 .fcc-conc-size i.s2 { width: 12px; height: 12px; vertical-align: -2px; margin-right: 5px; }
+
+/* Long press shows a control's tooltip; keep iOS from starting a callout or text selection instead. */
+#hud button,
+#hud a,
+#hud .hold-split {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Notes window overlays the globe cleanly: denser glass so text never mixes into the Earth behind it. */
+.copy-pane {
+  background: rgba(8, 9, 12, 0.78) !important;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.copy-pane .layer-info {
+  padding-right: 12px;
+}
+
+/* Ui page: the equipment stack as a reference picker, fixed to the right edge; the picked icon's
+   description fills the page to its left. */
+#ui-sheet {
+  --pick-btn: min(var(--dock-btn), calc((100% - 16px) / 18));
+  overflow: hidden;
+}
+
+#ui-sheet .ui-scroll {
+  position: absolute;
+  inset: 0 calc(var(--dock-btn) + 16px + env(safe-area-inset-right)) 0 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+#ui-sheet.picked .ui-scroll {
+  display: none;
+}
+
+.ui-stack {
+  position: absolute;
+  top: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  right: calc(8px + env(safe-area-inset-right));
+  width: var(--dock-btn);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  z-index: 2;
+}
+
+.ui-stack-fleet {
+  flex: 13 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+
+.ui-stack-globe {
+  flex: 4 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding-top: 8px;
+}
+
+.ui-pick {
+  appearance: none;
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: var(--dock-btn);
+  aspect-ratio: 1;
+  width: auto;
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--glass-line);
+  opacity: 0.72;
+  filter: brightness(0.9);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.ui-pick svg {
+  width: 66%;
+  height: 66%;
+}
+
+.ui-pick.selected {
+  opacity: 1;
+  filter: brightness(1.45) drop-shadow(0 0 0.6mm currentColor);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.ui-pick.pulse {
+  animation: ui-pick-pulse 0.5s ease-out;
+}
+
+@keyframes ui-pick-pulse {
+  0% { filter: brightness(1) drop-shadow(0 0 0 currentColor); }
+  40% { filter: brightness(2.2) drop-shadow(0 0 1.6mm currentColor); }
+  100% { filter: brightness(1.45) drop-shadow(0 0 0.6mm currentColor); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-pick.pulse {
+    animation: none;
+  }
+}
+
+.ui-pick-desc {
+  --look: var(--gold);
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: env(safe-area-inset-bottom);
+  left: env(safe-area-inset-left);
+  right: calc(var(--dock-btn) + 16px + env(safe-area-inset-right));
+  box-sizing: border-box;
+  padding: 12px 16px 12px 20px;
+  overflow: hidden;
+  line-height: 1.35;
+  color: #ece8dc;
+}
+
+#ui-sheet.picked .ui-pick-desc {
+  display: block;
+}
+
+.ui-pick-desc h2 {
+  margin: 0 0 0.4em;
+  font-size: 1.25em;
+  font-weight: 650;
+  color: var(--look);
+}
+
+.ui-pick-desc p {
+  margin: 0;
+}
