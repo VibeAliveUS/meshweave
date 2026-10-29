@@ -1,4 +1,5 @@
-import { defaultHueFromHex, lookCss } from "./color";
+import { lookCss } from "./color";
+import { factoryLookFor, type LayerLook } from "./factory-look";
 import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
 import { tintStarlinkPage } from "./s-tint";
 import { factoryState } from "./factory-reset";
@@ -232,14 +233,11 @@ export type HudState = {
   counts: Record<LayerId, number>;
 };
 
-const DEFAULT_BRIGHT = 1;
-const DEFAULT_OPACITY = 1;
 const BRIGHT_MIN = 0;
 const BRIGHT_MAX = 2.25;
 const LOOK_STORE = "meshweave.layerLook.v1";
 const LOOK_STORE_LEGACY = ["globalweave.layerLook.v1", "orbitweave.layerLook.v1"];
 
-type LayerLook = { lum: number; hue: number; opacity: number };
 
 function clampBright(v: number): number {
   return Math.max(BRIGHT_MIN, Math.min(BRIGHT_MAX, v));
@@ -254,7 +252,7 @@ function clampOpacity(v: number): number {
 }
 
 function factoryLook(id: LayerId): LayerLook {
-  return { lum: DEFAULT_BRIGHT, hue: defaultHueFromHex(LAYER_SWATCH[id]), opacity: DEFAULT_OPACITY };
+  return factoryLookFor(id);
 }
 
 function loadLook(): Record<LayerId, LayerLook> {
