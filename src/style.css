@@ -2033,14 +2033,20 @@ a.home-star {
   background: none;
   pointer-events: none;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.6);
-  /* One text size for everything in the left notes. Baseline from a headless fit at 402×874 (iPhone 18 Pro):
-     the largest size at which every layer's note fits the pane (no word split, no overflow).
-     The FCC shells list, the longest note, would fill the full height at about 22px, but at that size
-     single words (e.g. "Sun-synchronous", "Operational") no longer fit the column width. */
-  --copy-fs: 17.5px;
-  font-size: var(--copy-fs);
+  /* Stack output: the note shown when an equipment stack button is tapped (#layer-info in the left
+     copy pane; not the S or Ui pages). One size for all of it. Baseline from a headless Chrome fit at
+     402×874 (iPhone 18 Pro, SF font, safe areas removed): the largest size at which every layer's note
+     fits the pane height with no word split or overflow (Polar / SSO limits it at about 18.5px; the
+     longest note, FCC shells, would allow 22px). Words never break mid-word. */
+  --stack-fs: 18px;
+  font-size: var(--stack-fs);
   line-height: 1.25;
   text-align: left;
+  letter-spacing: normal;
+  word-spacing: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
 }
 #hud .copy-pane .layer-info .sheet {
   margin: 0;
@@ -2050,8 +2056,9 @@ a.home-star {
   box-shadow: none;
 }
 #hud .copy-pane .layer-info :is(h2, p, .sheet-detail, ul, li, a, b, span) {
-  font-size: var(--copy-fs);
+  font-size: var(--stack-fs);
   line-height: 1.25;
+  letter-spacing: normal;
   margin: 0;
   padding: 0;
   text-align: left;
@@ -2060,7 +2067,7 @@ a.home-star {
   list-style: none;
   margin: 0;
   padding: 0;
-  font: var(--copy-fs) / 1.25 var(--mono);
+  font: var(--stack-fs) / 1.25 var(--mono);
   color: #ece8dc;
 }
 
