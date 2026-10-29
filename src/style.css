@@ -877,6 +877,14 @@ html.web .data-sheet .info-body {
   overflow: visible;
 }
 
+.about-btn {
+  color: var(--neon-info);
+}
+
+.starlink-btn {
+  color: var(--neon-eq);
+}
+
 .ui-btn {
   width: var(--top-btn);
   height: var(--top-btn);

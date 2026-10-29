@@ -1,5 +1,5 @@
 import { defaultHueFromHex, lookCss } from "./color";
-import { FCC_SHELLS } from "./capacity";
+import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
 import {
   FLEET_LAYERS,
   GLOBE_LAYERS,
@@ -179,7 +179,7 @@ function uiPickerHtml(): string {
   `;
 }
 
-/** Credits, privacy and data-source attribution, shown on the Ui page. */
+/** Credits, privacy and data-source attribution: shown in the Information sheet and on the Ui page. */
 const CREDITS_HTML = `
           <h2>Credits</h2>
           <p>
@@ -354,6 +354,12 @@ export function createHud(
         <button type="button" class="tool ui-btn" id="ui-toggle" aria-expanded="false" aria-controls="ui-sheet" title="Ui — gestures and controls">
           <span class="tool-letters" aria-hidden="true">Ui</span><span class="sr">Ui</span>
         </button>
+        <button type="button" class="tool about-btn" id="info-toggle" aria-expanded="false" aria-controls="data-sheet" title="Information">
+          <span class="tool-letters" aria-hidden="true">i</span><span class="sr">Information</span>
+        </button>
+        <button type="button" class="tool starlink-btn" id="starlink-toggle" aria-expanded="false" aria-controls="starlink-sheet" title="Starlink — capacity, shells and FCC filings">
+          <span class="tool-letters" aria-hidden="true">S</span><span class="sr">Starlink</span>
+        </button>
         <button type="button" class="tool dish-btn" id="dish-toggle" aria-pressed="false" title="Location — this dish">
           ${DISH_ICON}<span class="sr">Location</span>
         </button>
@@ -367,9 +373,8 @@ export function createHud(
           ${CAPTURE_ICON}<span class="sr">Capture</span>
         </button>
       </div>
-      <section class="data-sheet" id="ui-sheet">
-        <div class="ui-scroll" id="ui-scroll">
-          <article class="info-body ui-guide">
+      <section class="data-sheet" id="data-sheet">
+        <article class="info-body">
           <p class="brand">MeshWeave</p>
           <p>
             Live positions of every published Starlink spacecraft on a black Earth,
@@ -427,16 +432,95 @@ export function createHud(
             modeled look at the highest bird. Real dish boresight stays in the App Store
             build on Starlink Wi-Fi.
           </p>
+          <h2>Gold lines</h2>
+          <p>
+            Starlink does not publish live per-user traffic. The laser mesh links each working
+            bird to its nearest neighbours in the same shell, shortest first, with at most three
+            lasers per bird (Starlink V2 Minis carry about that many). About every hundredth bird
+            also reaches the nearest bird in the shell just above or below it. Each candidate link
+            is then lit or left idle by chance — likelier when it is short, in a main shell and
+            between higher-capacity classes — and each link keeps its roll for about 45 seconds
+            before it may re-roll, so the web looks organic instead of saturated. Links Earth blocks
+            are dropped, and links fully behind the globe are not drawn. The light pulses are a
+            style, not packets, and the modeled dish path still routes in-plane only. Raising and
+            deorbit birds are not linked. Each live gateway locks to one satellite (and each
+            satellite to one gateway) above about 25° elevation. This is not SpaceX routing.
+          </p>
           <h2>Error</h2>
           <p>
             SGP4 is an approximation. Maneuvers, drag, and stale elements show up as
             kilometers of error — typically about a degree at shell altitude. Tap a
             spacecraft for name, NORAD id, and current altitude.
           </p>
+          ${CREDITS_HTML}
+        </article>
+      </section>
+      <section class="data-sheet" id="starlink-sheet">
+        <article class="info-body">
+          <p class="brand">Starlink</p>
+          <h2>Capacity and power</h2>
+          <p>
+            SpaceX figures, not measured here: a V2 Mini serves about 96 Gbps of downlink, and a
+            V3 is designed for more than 1 Tbps (1,024 Gbps; a design target, V3 is not in
+            service). Its laser links run 100 Gbps sustained and up to 200 Gbps peak, and about
+            9,000 lasers across the fleet carried more than 42 PB a day (SpaceX, 2024). The class
+            on a tap card is inferred from launch date — v1.5 from September 2021, V2 Mini from
+            27 February 2023 — and labelled as inferred; some 2023 launches still carried v1.5.
+          </p>
+          <table class="spec-table">
+            <tr><th>Class</th><th>Solar array</th><th>Solar power (est.)</th><th>Comms</th></tr>
+            ${CLASS_SPECS.map((c) => {
+              const kw = c.areaM2 == null ? "not published" : `est. ${solarKw(c.areaM2).map((v) => v.toFixed(0)).join("–")} kW`;
+              return `<tr><td>${c.name}</td><td>${c.arrays}${c.areaM2 != null ? ` · ${c.areaM2} m²` : ""}<br><small>${c.areaNote}</small></td><td>${kw}</td><td>${c.comms}</td></tr>`;
+            }).join("")}
+          </table>
+          <p>
+            <b>How the power is estimated.</b> SpaceX does not publish solar output for any
+            Starlink class, so every power figure is labelled est.: array area × 1,361 W/m²
+            (sunlight above the atmosphere, panel facing the Sun, beginning of life) × 18–22 %.
+            That efficiency is assumed for the silicon cells Starlink reportedly uses instead of
+            triple-junction GaAs (about 30 %, which would give roughly a third more). Packing,
+            wiring, heat, ageing and SpaceX’s deliberate off-pointing near the terminator all
+            lower real output, and each orbit spends about a third in Earth’s shadow. Array
+            sizes are SpaceX’s own dimensions in its FCC filings (also quoted by Mallama 2023)
+            and, for v1.0, SpaceX via Jonathan McDowell (2020).
+          </p>
+          <h2>Authorized shells</h2>
+          <p>
+            The soft glowing rings are the Gen2 shells in FCC Authorization and Order
+            <a href="https://docs.fcc.gov/public/attachments/DA-26-36A1.pdf" target="_blank" rel="noreferrer">DA 26-36</a>
+            (Space Bureau, released January 9, 2026): 340 km at 53°, 345 km at 48°, 350 km at 38°,
+            355 km at 43°, 360 km at 96.9°, 365 km and 475 km at 32° (or 28°), 480 km at 53°, and
+            485 km at 43°. Credit: Federal Communications Commission. Each ring is one sample
+            plane, not a satellite.
+          </p>
+          <h2>New birds and phones</h2>
+          <p>
+            <b>Newest launches</b> strobes every spacecraft from the three most recent
+            Starlink launches in the catalog, picked by international designator. Launch
+            dates come from the
+            <a href="https://celestrak.org/satcat/" target="_blank" rel="noreferrer">CelesTrak SATCAT</a>;
+            a batch too new for SATCAT reads as just launched.
+          </p>
+          <p>
+            <b>Direct to Cell</b> marks the satellites CelesTrak tags “[DTC]”. They carry a
+            phone-band payload and fly in the low ~340–360 km planes. In the U.S. the FCC lets
+            Gen2 Starlink use the PCS G block for this, 1910–1915 MHz up and 1990–1995 MHz down,
+            leased from T-Mobile
+            (<a href="https://docs.fcc.gov/public/attachments/DA-24-1193A1.pdf" target="_blank" rel="noreferrer">FCC DA 24-1193</a>).
+            The ripple is a style, not a live footprint.
+          </p>
+          <h2>Starlink at the FCC</h2>
+          <div id="fcc-box" class="fcc-box">Loading FCC filings…</div>
           ${__PRIVATE_INTAKE__ ? `<details class="intake">
             <summary>Umbrella data intake</summary>
             <div id="umbrella-intake-box" class="intake-box"></div>
           </details>` : ""}
+        </article>
+      </section>
+      <section class="data-sheet" id="ui-sheet">
+        <div class="ui-scroll" id="ui-scroll">
+          <article class="info-body ui-guide">
             ${CREDITS_HTML}
           </article>
         </div>
@@ -571,7 +655,12 @@ export function createHud(
   const chromeEl = root.querySelector<HTMLElement>(".chrome")!;
   const toolbarEl = root.querySelector<HTMLElement>(".toolbar")!;
   const floorEl = root.querySelector<HTMLElement>("#floor")!;
+  const sheet = root.querySelector<HTMLElement>("#data-sheet")!;
+  /** Starlink pages (capacity, shells, new birds, FCC filings and concordance): their own top-bar mark. */
+  const slSheet = root.querySelector<HTMLElement>("#starlink-sheet")!;
+  const slToggle = root.querySelector<HTMLButtonElement>("#starlink-toggle")!;
   const uiSheet = root.querySelector<HTMLElement>("#ui-sheet")!;
+  const toggle = root.querySelector<HTMLButtonElement>("#info-toggle")!;
   const uiBtn = root.querySelector<HTMLButtonElement>("#ui-toggle")!;
   const captureBtn = root.querySelector<HTMLButtonElement>("#capture-toggle")!;
   const netBtn = root.querySelector<HTMLButtonElement>("#net-toggle")!;
@@ -690,7 +779,17 @@ export function createHud(
   };
 
   const syncSheets = () => {
-    root.classList.toggle("sheet-open", uiSheet.classList.contains("open"));
+    root.classList.toggle("sheet-open", sheet.classList.contains("open") || slSheet.classList.contains("open") || uiSheet.classList.contains("open"));
+  };
+
+  const closeAbout = () => {
+    sheet.classList.remove("open");
+    toggle.classList.remove("on");
+    toggle.setAttribute("aria-expanded", "false");
+    slSheet.classList.remove("open");
+    slToggle.classList.remove("on");
+    slToggle.setAttribute("aria-expanded", "false");
+    syncSheets();
   };
 
   const closeUi = () => {
@@ -878,6 +977,7 @@ export function createHud(
 
   const showLayerCopy = (id: LayerId) => {
     const row = LAYER_INFO[id];
+    closeAbout();
     closeUi();
     openTray();
     for (const b of root.querySelectorAll<HTMLElement>(".dock .layer[data-layer]")) {
@@ -1131,6 +1231,7 @@ export function createHud(
     if (!anyOn) onRestoreAll();
     if (tray.classList.contains("open")) closeTray();
     else {
+      closeAbout();
       closeUi();
       closeLayerSheet();
       openTray();
@@ -1139,9 +1240,27 @@ export function createHud(
   });
 
   root.querySelector("#dish-toggle")?.addEventListener("click", () => {
+    closeAbout();
     closeUi();
     onDish();
   });
+
+  const wireSheet = (btn: HTMLButtonElement, page: HTMLElement) => {
+    btn.addEventListener("click", () => {
+      const open = !page.classList.contains("open");
+      closeAbout();
+      if (!open) return;
+      closeUi();
+      closeLayerSheet();
+      if (tray.classList.contains("open")) hideTray();
+      page.classList.add("open");
+      root.classList.add("sheet-open");
+      btn.classList.add("on");
+      btn.setAttribute("aria-expanded", "true");
+    });
+  };
+  wireSheet(toggle, sheet);
+  wireSheet(slToggle, slSheet);
 
   {
     const SCINT_STORE = "meshweave.scintillate.v1";
@@ -1183,6 +1302,7 @@ export function createHud(
   }
 
   root.querySelector("#capture-toggle")?.addEventListener("click", () => {
+    closeAbout();
     closeUi();
     if (tray.classList.contains("open")) hideTray();
     const cap = root.querySelector("#capture-toggle");
@@ -1244,6 +1364,7 @@ export function createHud(
     const open = !uiSheet.classList.contains("open");
     if (open) {
       pickUi(null);
+      closeAbout();
       closeLayerSheet();
       if (tray.classList.contains("open")) hideTray();
       uiSheet.classList.add("open");
