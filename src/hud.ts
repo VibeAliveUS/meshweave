@@ -246,19 +246,18 @@ function uiGuideHtml(): string {
       scale on Earth / Continents / Galactic center. Pinch zooms along the Earth–Sgr A* line.
       Scale top is the default Earth-sized hole; bottom is about 1/500 of that.
       The window docks on the left, full height: a name, a type line, and a descriptor.
-      Its three buttons sit apart in the layer button holding area, just right of the window, under the top row.
-      Each button is split down the middle: the right half is on, the left half is off.
+      Its buttons sit apart in the layer button holding area, just right of the window, under the top row.
     </p>
     <div class="sheet-head ui-six" aria-hidden="true">
       <span class="sheet-btn hold-split sheet-mark" style="color:${LAYER_SWATCH.polar}">${ICONS.polar}</span>
-      <span class="sheet-btn hold-split sheet-save">${SAVE_ICON}</span>
-      <span class="sheet-btn hold-split sheet-reset">${RESET_ICON}</span>
+      <span class="sheet-btn sheet-save">${SAVE_ICON}</span>
+      <span class="sheet-btn sheet-reset">${RESET_ICON}</span>
     </div>
     <p>
-      Layer mark, the same icon you tapped: right half turns the layer on, left half turns it off.
-      Disc: right half saves this layer’s look on this phone (not to Photos); left half drops unsaved
-      changes and goes back to the look last saved.
-      Curved arrow: right half resets factory hue and luminosity; left half undoes that reset.
+      Layer mark, the same icon you tapped, is split down the middle: right half turns the layer on,
+      left half turns it off. A long press on either half opens its info card instead.
+      The disc, on its own, saves this layer’s look on this phone, not to Photos.
+      The curved arrow, on its own, resets factory hue and luminosity.
     </p>
     <p>
       In the window: the layer name, what kind of object it is, then the longer descriptor
@@ -694,6 +693,7 @@ export function createHud(
         <aside class="layer-info" id="layer-info"></aside>
       </aside>
       <div class="layer-hold" id="layer-hold" role="group" aria-label="Layer button holding area"></div>
+      <div class="hold-card" id="hold-card" role="tooltip"></div>
       <div class="floor" id="floor">
         <span class="floor-source" id="source-line">CelesTrak</span>
         <span class="floor-clock" id="clock"></span>
@@ -726,8 +726,6 @@ export function createHud(
   let clockText = "";
   const lookMap = loadLook();
   let brightId: LayerId | null = null;
-  /** Look each layer had just before its last factory reset, so the reset's left half can undo it. */
-  const beforeReset = new Map<LayerId, LayerLook>();
   const tray = root.querySelector<HTMLElement>("#tray")!;
   const copyPane = root.querySelector<HTMLElement>("#copy-pane")!;
   const layerInfo = root.querySelector<HTMLElement>("#layer-info")!;
@@ -754,6 +752,64 @@ export function createHud(
     if (floor.height) chromeEl.style.setProperty("--pane-bottom", `${Math.round(c.bottom - floor.top + 6)}px`);
   };
   window.addEventListener("resize", placeCopyPane);
+
+  /* Long press on either half of a split held button opens that button's info card; that press then
+     fires no on/off. A plain tap on each half is unchanged (right on, left off). */
+  const holdCard = root.querySelector<HTMLElement>("#hold-card")!;
+  const LONG_PRESS_MS = 500;
+  let pressTimer = 0;
+  let longFired = false;
+  let pressAt = { x: 0, y: 0 };
+  const hideHoldCard = () => {
+    holdCard.classList.remove("open");
+    holdCard.innerHTML = "";
+  };
+  const showHoldCard = (btn: HTMLElement) => {
+    holdCard.innerHTML = btn.dataset.card ?? "";
+    holdCard.style.setProperty("--look", btn.style.color || "var(--gold)");
+    const hold = layerHold.getBoundingClientRect();
+    const c = chromeEl.getBoundingClientRect();
+    holdCard.style.left = `${Math.round(hold.left - c.left)}px`;
+    holdCard.style.top = `${Math.round(hold.bottom - c.top + 6)}px`;
+    holdCard.classList.add("open");
+  };
+  const cancelPress = () => {
+    window.clearTimeout(pressTimer);
+    pressTimer = 0;
+  };
+  layerHold.addEventListener("pointerdown", (ev) => {
+    hideHoldCard();
+    longFired = false;
+    const btn = (ev.target as Element).closest<HTMLElement>(".hold-split");
+    if (!btn || !(ev.target as Element).closest(".half")) return;
+    pressAt = { x: ev.clientX, y: ev.clientY };
+    cancelPress();
+    pressTimer = window.setTimeout(() => {
+      pressTimer = 0;
+      longFired = true;
+      showHoldCard(btn);
+    }, LONG_PRESS_MS);
+  });
+  layerHold.addEventListener("pointermove", (ev) => {
+    if (pressTimer && Math.hypot(ev.clientX - pressAt.x, ev.clientY - pressAt.y) > 10) cancelPress();
+  });
+  layerHold.addEventListener("pointerup", cancelPress);
+  layerHold.addEventListener("pointercancel", cancelPress);
+  layerHold.addEventListener("contextmenu", (ev) => ev.preventDefault());
+  /* Capture phase: swallow the click that ends a long press before the half's on/off handler sees it. */
+  layerHold.addEventListener(
+    "click",
+    (ev) => {
+      if (!longFired) return;
+      longFired = false;
+      ev.stopPropagation();
+      ev.preventDefault();
+    },
+    true,
+  );
+  document.addEventListener("pointerdown", (ev) => {
+    if (!layerHold.contains(ev.target as Node)) hideHoldCard();
+  });
 
   const syncCopyPane = () => {
     const open = layerInfo.classList.contains("open");
@@ -905,6 +961,7 @@ export function createHud(
     layerInfo.innerHTML = "";
     layerInfo.dataset.layer = "";
     layerHold.innerHTML = "";
+    hideHoldCard();
     brightPanel.classList.remove("open");
     brightPanel.classList.remove("hue-off");
     dock.classList.remove("expanded");
@@ -996,17 +1053,25 @@ export function createHud(
     paintOpacity(look.opacity);
     paintLum(look.lum);
     const pressed = root.querySelector(`.layer[data-layer="${id}"]`)?.getAttribute("aria-pressed") === "true";
-    /* Each held button is split: right half = on, left half = off. */
-    const split = (cls: string, icon: string, offLabel: string, onLabel: string, style = "") => `
-        <div class="sheet-btn hold-split ${cls}"${style}>
+    /* Split held buttons: right half = on, left half = off. Save and Reset stay whole, each on its own. */
+    const split = (cls: string, icon: string, offLabel: string, onLabel: string, style = "", card = "") => `
+        <div class="sheet-btn hold-split ${cls}"${style} data-card="${card}">
           ${icon}
           <button type="button" class="half half-off" title="${offLabel}" aria-label="${offLabel}"></button>
           <button type="button" class="half half-on" title="${onLabel}" aria-label="${onLabel}"></button>
         </div>`;
     layerHold.innerHTML =
-      split("sheet-mark", ICONS[id], `${LAYER_LABEL[id]} off`, `${LAYER_LABEL[id]} on`, ` style="color:${css}"`) +
-      split("sheet-save", SAVE_ICON, "Back to saved look", "Save look") +
-      split("sheet-reset", RESET_ICON, "Undo reset", "Reset to factory");
+      split(
+        "sheet-mark",
+        ICONS[id],
+        `${LAYER_LABEL[id]} off`,
+        `${LAYER_LABEL[id]} on`,
+        ` style="color:${css}"`,
+        `<b>${row.name}</b><span class="sheet-type">${row.type}</span><span>Right half turns it on. Left half turns it off.</span>`
+          .replace(/"/g, "&quot;"),
+      ) +
+      `<button type="button" class="sheet-btn sheet-save hold-solo" id="bright-save" title="Save">${SAVE_ICON}<span class="sr">Save</span></button>` +
+      `<button type="button" class="sheet-btn sheet-reset hold-solo" id="bright-reset" title="Reset">${RESET_ICON}<span class="sr">Reset</span></button>`;
     layerInfo.innerHTML = `<section class="sheet">
       <h2>${row.name}</h2>
       <p class="sheet-type">${row.type}</p>
@@ -1015,16 +1080,9 @@ export function createHud(
     </section>`;
     syncPower(pressed);
     const flash = (el: Element | null | undefined, ms: number) => {
-      const btn = el?.closest(".hold-split");
-      if (!btn) return;
-      btn.classList.add("flash");
-      window.setTimeout(() => btn.classList.remove("flash"), ms);
-    };
-    const applyLook = (to: LayerLook, persist: boolean) => {
-      if (isIslShell(id)) lookMap[id].own = to.own;
-      setHue(id, to.hue, false, isIslShell(id));
-      setOpacity(id, to.opacity, false, isIslShell(id));
-      setLum(id, to.lum, persist, isIslShell(id));
+      if (!el) return;
+      el.classList.add("flash");
+      window.setTimeout(() => el.classList.remove("flash"), ms);
     };
     layerHold.querySelector(".sheet-mark .half-on")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
@@ -1042,7 +1100,7 @@ export function createHud(
         onReleaseGalaxy();
       }
     });
-    layerHold.querySelector(".sheet-save .half-on")?.addEventListener("click", (ev) => {
+    layerHold.querySelector("#bright-save")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
       if (isIslShell(id)) lookMap[id].own = true;
       persistLook(lookMap);
@@ -1051,15 +1109,8 @@ export function createHud(
       brightPanel.classList.add("saved");
       window.setTimeout(() => brightPanel.classList.remove("saved"), 720);
     });
-    /* Save off: drop unsaved slider changes on this layer, back to the look last saved on this phone. */
-    layerHold.querySelector(".sheet-save .half-off")?.addEventListener("click", (ev) => {
+    layerHold.querySelector("#bright-reset")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      applyLook(loadLook()[id], false);
-      flash(ev.currentTarget as Element, 520);
-    });
-    layerHold.querySelector(".sheet-reset .half-on")?.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      beforeReset.set(id, { ...lookMap[id] });
       if (isIslShell(id)) lookMap[id].own = false;
       const fresh = factoryLook(id);
       setHue(id, fresh.hue, false, isIslShell(id));
@@ -1069,15 +1120,6 @@ export function createHud(
         paintSgrScale(1);
         onSgrScale(1);
       }
-      flash(ev.currentTarget as Element, 520);
-    });
-    /* Reset off: undo the last reset on this layer, back to the values it had just before. */
-    layerHold.querySelector(".sheet-reset .half-off")?.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      const prev = beforeReset.get(id);
-      if (!prev) return;
-      beforeReset.delete(id);
-      applyLook(prev, true);
       flash(ev.currentTarget as Element, 520);
     });
     syncCopyPane();

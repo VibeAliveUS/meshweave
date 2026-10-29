@@ -566,7 +566,8 @@ html.web .data-sheet .info-body {
 }
 
 /* Layer button holding area: the notes window's buttons, parked under the top row just right of the
-   window until their final place is chosen. Each is split: left half off, right half on. */
+   window until their final place is chosen. The layer mark is split (left half off, right half on);
+   Save and Reset are whole, each set apart on its own. */
 .layer-hold {
   --hold-btn: calc(var(--info-btn) + 1.2mm);
   display: none;
@@ -575,7 +576,7 @@ html.web .data-sheet .info-body {
   left: calc(var(--pane-w, 26vw) + 8px);
   z-index: 31;
   flex-direction: row;
-  gap: 6px;
+  gap: 16px;
   pointer-events: auto;
 }
 
@@ -621,6 +622,52 @@ html.web .data-sheet .info-body {
 
 .hold-split.sheet-mark.is-off::before {
   background: color-mix(in srgb, var(--neon-ruby) 28%, transparent);
+}
+
+.hold-split,
+.hold-split .half {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Info card from a long press on a split held button, just under the holding area. */
+.hold-card {
+  --look: var(--gold);
+  display: none;
+  position: absolute;
+  z-index: 32;
+  max-width: min(260px, 60vw);
+  padding: 8px 10px;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #ece8dc;
+  background: rgba(8, 9, 12, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  pointer-events: none;
+}
+
+.hold-card.open {
+  display: flex;
+}
+
+.hold-card b {
+  color: var(--look);
+  font-weight: 650;
+}
+
+.hold-card .sheet-type {
+  margin: 0;
+  font-size: 10px;
+}
+
+#hud.sheet-open .hold-card {
+  display: none;
 }
 
 .hold-split .half {
@@ -1085,11 +1132,15 @@ html.web .data-sheet .info-body {
 }
 
 .inspect {
+  /* Satellite card sits in the bottom part of the screen, just above the floor line. It is still hidden
+     while the Equipment tray (and so the left notes window) is open, so it never overlaps the window. */
   display: none;
   pointer-events: none;
-  flex: 0 0 auto;
-  align-self: stretch;
-  margin: 8px calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));
+  position: absolute;
+  left: calc(8px + env(safe-area-inset-left));
+  right: calc(8px + env(safe-area-inset-right));
+  bottom: 26px;
+  margin: 0;
   min-width: 0;
   font-family: var(--mono);
   font-size: 11px;
