@@ -1,3 +1,4 @@
+import ImageIO
 import os
 import SwiftUI
 import UIKit
@@ -86,6 +87,15 @@ struct GlobeWebView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, UIGestureRecognizerDelegate {
         let handler = WebSchemeHandler()
         weak var webView: WKWebView?
+
+        override init() {
+            super.init()
+            handler.onCapture = { [weak self] data, q in
+                let rect: [String: Any]? = (q["rw"] ?? 0) > 0
+                    ? ["x": q["rx"] ?? 0, "y": q["ry"] ?? 0, "w": q["rw"] ?? 0, "h": q["rh"] ?? 0] : nil
+                self?.shareCapture(data: data, rect: rect, globe: CGPoint(x: q["gx"] ?? 0.5, y: q["gy"] ?? 0.5))
+            }
+        }
         var posture = "single"
 
         func setPosture(_ p: String) {
@@ -221,30 +231,41 @@ struct GlobeWebView: UIViewRepresentable {
             guard let payload = body as? [String: Any], let type = payload["type"] as? String else { return }
             switch type {
             case "capture":
-                shareCapture(dataUrl: payload["dataUrl"] as? String, rect: payload["rect"] as? [String: Any])
+                if let dataUrl = payload["dataUrl"] as? String, let data = Self.imageData(from: dataUrl) {
+                    shareCapture(
+                        data: data, rect: payload["rect"] as? [String: Any],
+                        globe: CGPoint(x: payload["gx"] as? Double ?? 0.5, y: payload["gy"] as? Double ?? 0.5)
+                    )
+                } else {
+                    notifyWeb("failed")
+                }
             default:
                 break
             }
         }
 
-        /// Capture: the page hands over the rendered JPEG; it is written to a real .jpg file and offered in
-        /// the system share sheet (Messages, Mail, AirDrop, Save to Files, Save Image to Photos, ...).
+        /// Capture: the page hands over the JPEG bytes (a POST to /__capture, or a data URL from an older page).
+        /// They are written as-is to a real .jpg file (no decode, no re-encode; canvas JPEGs carry no EXIF,
+        /// so the image is upright, .up) and the system share sheet opens at once: Messages, Mail, AirDrop,
+        /// Save to Files, Save Image. Its extra "Watch Face Photo" action makes a portrait crop centred on
+        /// the globe, so Create Watch Face gets an upright portrait picture.
         /// `rect` is the Capture button in page points, the popover anchor on iPad / Duo-sized layouts.
-        private func shareCapture(dataUrl: String?, rect: [String: Any]?) {
-            guard let dataUrl, let data = Self.imageData(from: dataUrl), UIImage(data: data) != nil else {
-                notifyWeb("failed")
-                return
-            }
-            let stamp = Self.fileStamp.string(from: Date())
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("MeshWeave \(stamp).jpg")
+        private func shareCapture(data: Data, rect: [String: Any]?, globe: CGPoint) {
+            let t0 = CACurrentMediaTime()
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent("MeshWeave \(Self.fileStamp.string(from: Date())).jpg")
             do {
                 try data.write(to: url, options: .atomic)
             } catch {
                 log.error("capture file \(error.localizedDescription, privacy: .public)")
-                notifyWeb("failed")
+                DispatchQueue.main.async { self.notifyWeb("failed") }
                 return
             }
-            DispatchQueue.main.async { self.presentShare(url, rect: rect) }
+            let wrote = CACurrentMediaTime() - t0
+            DispatchQueue.main.async {
+                self.presentShare([url], rect: rect, watch: (url, globe))
+                self.log.info("capture native: \(data.count) bytes, file \(Int(wrote * 1000)) ms, sheet presented \(Int((CACurrentMediaTime() - t0) * 1000)) ms")
+            }
         }
 
         private static let fileStamp: DateFormatter = {
@@ -254,11 +275,12 @@ struct GlobeWebView: UIViewRepresentable {
             return f
         }()
 
-        private func presentShare(_ file: URL, rect: [String: Any]?) {
+        private func presentShare(_ files: [URL], rect: [String: Any]?, watch: (URL, CGPoint)?) {
             guard let host = hostController(), let webView else { return }
             var top = host
             while let shown = top.presentedViewController, !shown.isBeingDismissed { top = shown }
-            let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+            let watchActivity = watch.map { _ in WatchFacePhotoActivity() }
+            let sheet = UIActivityViewController(activityItems: files, applicationActivities: watchActivity.map { [$0] })
             if let pop = sheet.popoverPresentationController {
                 /* iPad / Duo: a share sheet must be anchored or it crashes; anchor it on the Capture button. */
                 pop.sourceView = webView
@@ -272,8 +294,23 @@ struct GlobeWebView: UIViewRepresentable {
                 }
             }
             sheet.completionWithItemsHandler = { [weak self] type, completed, _, error in
-                try? FileManager.default.removeItem(at: file)
                 guard let self else { return }
+                if type == WatchFacePhotoActivity.kind, completed, let (full, centre) = watch {
+                    /* Portrait crop for a watch face, then a second sheet with only that picture. */
+                    DispatchQueue.global(qos: .userInitiated).async {
+                        let crop = Self.watchCrop(of: full, centre: centre)
+                        try? FileManager.default.removeItem(at: full)
+                        DispatchQueue.main.async {
+                            if let crop {
+                                self.presentShare([crop], rect: rect, watch: nil)
+                            } else {
+                                self.notifyWeb("failed")
+                            }
+                        }
+                    }
+                    return
+                }
+                for f in files { try? FileManager.default.removeItem(at: f) }
                 if let error {
                     self.log.error("share \(error.localizedDescription, privacy: .public)")
                     UINotificationFeedbackGenerator().notificationOccurred(.error)
@@ -286,6 +323,44 @@ struct GlobeWebView: UIViewRepresentable {
                 }
             }
             top.present(sheet, animated: true)
+        }
+
+        /// Upright portrait crop at the Apple Watch screen shape (410 × 502, the largest watch), centred on
+        /// the globe, at 3× that size. Drawn fresh, so its orientation is .up whatever the capture was.
+        private static func watchCrop(of file: URL, centre: CGPoint) -> URL? {
+            guard let src = CGImageSourceCreateWithURL(file as CFURL, nil),
+                  let image = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return nil }
+            let W = CGFloat(image.width), H = CGFloat(image.height)
+            let rect = watchCropRect(width: W, height: H, centre: centre)
+            guard let cut = image.cropping(to: rect) else { return nil }
+            let out = CGSize(width: 1230, height: 1506)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            format.opaque = true
+            let jpeg = UIGraphicsImageRenderer(size: out, format: format).jpegData(withCompressionQuality: 0.92) { _ in
+                UIImage(cgImage: cut, scale: 1, orientation: .up).draw(in: CGRect(origin: .zero, size: out))
+            }
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent("MeshWeave watch face \(fileStamp.string(from: Date())).jpg")
+            do {
+                try jpeg.write(to: url, options: .atomic)
+                return url
+            } catch {
+                return nil
+            }
+        }
+
+        /// The largest 410:502 rectangle inside the image, centred on the globe and kept inside the image.
+        static func watchCropRect(width W: CGFloat, height H: CGFloat, centre: CGPoint) -> CGRect {
+            let ratio: CGFloat = 410.0 / 502.0
+            var cw = W, ch = W / ratio
+            if ch > H {
+                ch = H
+                cw = H * ratio
+            }
+            let x = min(max(0, centre.x * W - cw / 2), W - cw)
+            let y = min(max(0, centre.y * H - ch / 2), H - ch)
+            return CGRect(x: x.rounded(), y: y.rounded(), width: cw.rounded(), height: ch.rounded())
         }
 
         private func notifyWeb(_ detail: String) {
@@ -315,4 +390,16 @@ struct GlobeWebView: UIViewRepresentable {
             return Data(base64Encoded: parts[1])
         }
     }
+}
+
+/// Share-sheet action: hand the capture on as an upright portrait picture for a Photos watch face.
+/// (Apps cannot create a watch face themselves; Create Watch Face on the picture makes a Photos face.)
+final class WatchFacePhotoActivity: UIActivity {
+    static let kind = UIActivity.ActivityType("com.anthonytaves.starlink.watchFacePhoto")
+    override class var activityCategory: UIActivity.Category { .action }
+    override var activityType: UIActivity.ActivityType? { Self.kind }
+    override var activityTitle: String? { "Watch Face Photo" }
+    override var activityImage: UIImage? { UIImage(systemName: "applewatch") }
+    override func canPerform(withActivityItems activityItems: [Any]) -> Bool { true }
+    override func perform() { activityDidFinish(true) }
 }

@@ -143,18 +143,46 @@ function nativeMessage(payload: Record<string, unknown>): void {
 
 function captureGlobe(): void {
   hud.setStatus("Rendering 8K…");
-  void globe.captureJpeg().then((dataUrl) => {
+  void globe.captureJpeg().then(async (shot) => {
+    const r = document.querySelector("#capture-toggle")?.getBoundingClientRect();
+    const rect = r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
+    const ms = (o: Record<string, number>) => Object.entries(o).map(([k, v]) => `${k} ${Math.round(v)}`).join(", ");
     if (nativeHandler()) {
-      /* Native shell writes it to a .jpg file and opens the system share sheet, anchored on Capture. */
-      const r = document.querySelector("#capture-toggle")?.getBoundingClientRect();
+      /* Native shell: hand over the JPEG bytes as a POST to the app's own scheme (no base64); it
+         writes the .jpg file and opens the share sheet at once. Older shells fall back to a data URL. */
+      const t = performance.now();
+      const q = new URLSearchParams({
+        gx: shot.gx.toFixed(4), gy: shot.gy.toFixed(4), w: String(shot.w), h: String(shot.h),
+        rx: String(rect?.x ?? -1), ry: String(rect?.y ?? -1), rw: String(rect?.w ?? 0), rh: String(rect?.h ?? 0),
+      });
+      let ok = false;
+      try {
+        const res = await fetch(`/__capture?${q}`, { method: "POST", body: shot.blob, headers: { "Content-Type": "image/jpeg" } });
+        ok = res.status === 204;
+      } catch {
+        ok = false;
+      }
+      if (!ok) {
+        const dataUrl = await new Promise<string>((res, rej) => {
+          const fr = new FileReader();
+          fr.onload = () => res(String(fr.result));
+          fr.onerror = () => rej(fr.error);
+          fr.readAsDataURL(shot.blob);
+        });
+        nativeMessage({ type: "capture", dataUrl, rect, gx: shot.gx, gy: shot.gy });
+      }
+      console.log(`capture ${shot.w}x${shot.h} ${(shot.blob.size / 1e6).toFixed(1)} MB: ${ms(shot.ms)}, hand-off ${Math.round(performance.now() - t)} (${ok ? "file" : "data URL fallback"})`);
       hud.setStatus("");
-      nativeMessage({ type: "capture", dataUrl, rect: r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null });
       return;
     }
+    console.log(`capture ${shot.w}x${shot.h} ${(shot.blob.size / 1e6).toFixed(1)} MB: ${ms(shot.ms)}`);
+    const url = URL.createObjectURL(shot.blob);
     const a = document.createElement("a");
-    a.href = dataUrl;
+    a.href = url;
     a.download = `meshweave-${Date.now()}.jpg`;
     a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+    hud.setStatus("");
   }).catch(() => {
     hud.setStatus("Could not render 8K capture");
   });

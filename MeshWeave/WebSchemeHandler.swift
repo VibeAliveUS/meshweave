@@ -5,6 +5,10 @@ final class WebSchemeHandler: NSObject, WKURLSchemeHandler {
     static let scheme = "starlinkweb"
     static let rootURL = URL(string: "starlinkweb://localhost/index.html")!
 
+    /// Capture hand-off: the page POSTs the JPEG bytes to /__capture (no base64); query = globe centre,
+    /// image size and the Capture button rect. Set by the web view coordinator.
+    var onCapture: ((Data, [String: Double]) -> Void)?
+
     private let lock = NSLock()
     private var stopped: Set<ObjectIdentifier> = []
 
@@ -21,6 +25,11 @@ final class WebSchemeHandler: NSObject, WKURLSchemeHandler {
 
         if path == "/api/supgp" || path == "/api/gp" {
             proxy(urlSchemeTask, path: path)
+            return
+        }
+
+        if path == "/__capture" {
+            receiveCapture(urlSchemeTask, url: url)
             return
         }
 
@@ -56,6 +65,32 @@ final class WebSchemeHandler: NSObject, WKURLSchemeHandler {
         } catch {
             fail(task, error)
         }
+    }
+
+    private func receiveCapture(_ task: any WKURLSchemeTask, url: URL) {
+        let request = task.request
+        var body = request.httpBody ?? Data()
+        if body.isEmpty, let stream = request.httpBodyStream {
+            stream.open()
+            defer { stream.close() }
+            var chunk = [UInt8](repeating: 0, count: 1 << 20)
+            while stream.hasBytesAvailable {
+                let n = stream.read(&chunk, maxLength: chunk.count)
+                if n <= 0 { break }
+                body.append(chunk, count: n)
+            }
+        }
+        /* Only a JPEG (FF D8) is accepted; anything else answers 422 so the page falls back. */
+        guard request.httpMethod == "POST", body.count > 1024, body.starts(with: [0xFF, 0xD8]), let onCapture else {
+            finish(task, data: Data(), mime: "text/plain", status: 422, cache: "no-store")
+            return
+        }
+        var query: [String: Double] = [:]
+        for item in URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? [] {
+            if let v = item.value.flatMap(Double.init) { query[item.name] = v }
+        }
+        finish(task, data: Data(), mime: "text/plain", status: 204, cache: "no-store")
+        onCapture(body, query)
     }
 
     private func proxyDish(_ task: any WKURLSchemeTask) {

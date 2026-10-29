@@ -455,6 +455,8 @@ function trailMaterial(color: THREE.Color, opacity: number): THREE.ShaderMateria
 }
 
 
+export type CaptureShot = { blob: Blob; w: number; h: number; gx: number; gy: number; ms: Record<string, number> };
+
 /** Shells whose birds carry the laser mesh (links.ts MESH_SHELLS). */
 const MESH_KINDS: SkyKind[] = ["polar", "leo53", "leo43", "vleo"];
 
@@ -1379,8 +1381,14 @@ export class Globe {
     this.shellGroup.visible = on;
   }
 
-  async captureJpeg(): Promise<string> {
+  /**
+   * Capture as a JPEG Blob (binary, no data URL), plus where the globe centre sits in it (0..1) and
+   * per-stage timings in ms. Tries 8K on the long edge, then 4K, then the on-screen canvas.
+   */
+  async captureJpeg(): Promise<CaptureShot> {
+    const t0 = performance.now();
     await this.ensureGaia8k();
+    const sky = performance.now() - t0;
     const view = this.renderer.domElement;
     const aspect = Math.max(
       0.25,
@@ -1394,11 +1402,25 @@ export class Globe {
     );
     const edges = cap >= 8192 ? [8192, 4096] : [Math.min(cap, 4096)];
     for (const edge of edges) {
-      const shot = this.captureAt(edge, aspect);
-      if (shot) return shot;
+      const shot = await this.captureAt(edge, aspect);
+      if (shot) {
+        shot.ms.sky = sky;
+        shot.ms.total = performance.now() - t0;
+        return shot;
+      }
     }
     this.render();
-    return this.renderer.domElement.toDataURL("image/jpeg", 0.92);
+    const [gx, gy] = this.globeCentre01();
+    const blob = await new Promise<Blob | null>((res) => this.renderer.domElement.toBlob(res, "image/jpeg", 0.92));
+    if (!blob) throw new Error("capture failed");
+    return { blob, w: view.width, h: view.height, gx, gy, ms: { sky, total: performance.now() - t0 } };
+  }
+
+  /** Globe centre in normalised image coordinates (0..1, top-left origin) for the current camera. */
+  private globeCentre01(): [number, number] {
+    const v = new THREE.Vector3(0, 0, 0).project(this.camera);
+    const x = (v.x + 1) / 2, y = (1 - v.y) / 2;
+    return [Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 0.5, Number.isFinite(y) ? Math.max(0, Math.min(1, y)) : 0.5];
   }
 
   private async upgradeSkyTo8k(): Promise<void> {
@@ -1482,9 +1504,16 @@ export class Globe {
     if (live && this.gaia8k === live) return;
   }
 
-  private captureAt(edge: number, aspect: number): string | null {
+  private async captureAt(edge: number, aspect: number): Promise<CaptureShot | null> {
     const w = aspect >= 1 ? edge : Math.max(1, Math.round(edge * aspect));
     const h = aspect >= 1 ? Math.max(1, Math.round(edge / aspect)) : edge;
+    const ms: Record<string, number> = {};
+    let t = performance.now();
+    const lap = (k: string) => {
+      const n = performance.now();
+      ms[k] = n - t;
+      t = n;
+    };
     const starMat = this.starShell.material as THREE.MeshBasicMaterial;
     const liveMap = starMat.map;
     const liveGaia = this.galaxyDonutMat.uniforms.uGaia.value as THREE.Texture;
@@ -1498,6 +1527,9 @@ export class Globe {
     const prevPr = this.renderer.getPixelRatio();
     const prevAspect = this.camera.aspect;
     const prevScale = this.satMat.uniforms.uScale.value as number;
+    let buf: Uint8Array;
+    let gx = 0.5, gy = 0.5;
+    /* GPU part: render and read back synchronously, then put the live view back before any await. */
     try {
       if (this.gaia8k) {
         starMat.map = this.gaia8k;
@@ -1508,24 +1540,14 @@ export class Globe {
       this.renderer.setRenderTarget(rt);
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
+      [gx, gy] = this.globeCentre01();
       this.satMat.uniforms.uScale.value = h * 0.0011;
       this.strobeMat.uniforms.uScale.value = this.satMat.uniforms.uScale.value;
       this.renderer.render(this.scene, this.camera);
-      const buf = new Uint8Array(w * h * 4);
+      lap("render");
+      buf = new Uint8Array(w * h * 4);
       this.renderer.readRenderTargetPixels(rt, 0, 0, w, h, buf);
-      const off = document.createElement("canvas");
-      off.width = w;
-      off.height = h;
-      const ctx = off.getContext("2d");
-      if (!ctx) return null;
-      const img = ctx.createImageData(w, h);
-      const row = w * 4;
-      for (let y = 0; y < h; y++) {
-        const src = (h - 1 - y) * row;
-        img.data.set(buf.subarray(src, src + row), y * row);
-      }
-      ctx.putImageData(img, 0, 0);
-      return off.toDataURL("image/jpeg", 0.9);
+      lap("readback");
     } catch {
       return null;
     } finally {
@@ -1541,6 +1563,45 @@ export class Globe {
       }
       this.galaxyDonutMat.uniforms.uGaia.value = liveGaia;
       rt.dispose();
+    }
+    /* Encode: GL rows are bottom-up. Flip with the browser's own bitmap path when it can (no JS loop),
+       then let the canvas encode a JPEG Blob off the main thread (no base64 data URL). */
+    try {
+      const off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      const ctx = off.getContext("2d");
+      if (!ctx) return null;
+      const img = new ImageData(new Uint8ClampedArray(buf.buffer as ArrayBuffer, buf.byteOffset, buf.byteLength), w, h);
+      let flipped = false;
+      if (typeof createImageBitmap === "function") {
+        try {
+          const bmp = await createImageBitmap(img, { imageOrientation: "flipY" });
+          ctx.drawImage(bmp, 0, 0);
+          bmp.close();
+          flipped = true;
+        } catch {
+          /* older WebKit: fall through to the row copy */
+        }
+      }
+      if (!flipped) {
+        const out = ctx.createImageData(w, h);
+        const row = w * 4;
+        for (let y = 0; y < h; y++) {
+          const src = (h - 1 - y) * row;
+          out.data.set(buf.subarray(src, src + row), y * row);
+        }
+        ctx.putImageData(out, 0, 0);
+      }
+      lap(flipped ? "flip" : "flipJs");
+      const blob = await new Promise<Blob | null>((res) => off.toBlob(res, "image/jpeg", 0.9));
+      lap("encode");
+      off.width = off.height = 0;
+      /* A canvas over the platform's size limit encodes to nothing: try the next size down. */
+      if (!blob || blob.size < 1024) return null;
+      return { blob, w, h, gx, gy, ms };
+    } catch {
+      return null;
     }
   }
 
