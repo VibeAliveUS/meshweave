@@ -452,6 +452,9 @@ function trailMaterial(color: THREE.Color, opacity: number): THREE.ShaderMateria
   });
 }
 
+/** Laser mesh line opacity (was the old mesh slider at its factory luminosity of 1: 0.24 × 1^1.45). */
+const MESH_OPACITY = 0.24;
+
 export class Globe {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -1266,7 +1269,7 @@ export class Globe {
 
   private applyLayerLook(id: LayerId): void {
     if (id === "newest" || id === "dtc") this.applyStrobeLook();
-    if (id === "isl" || id === "feeder") this.applyLinkBright();
+    if (id === "feeder") this.applyLinkBright();
     else if (id === "leo53" || id === "leo43" || id === "vleo" || id === "polar" || id === "raising" || id === "deorbit") {
       this.paintIslColors();
     }
@@ -1280,7 +1283,7 @@ export class Globe {
   setLayerHue(id: LayerId, hue: number): void {
     this.hue[id] = ((hue % 360) + 360) % 360;
     if (id === "newest" || id === "dtc") this.applyStrobeLook();
-    if (id === "isl" || id === "feeder") this.applyLinkBright();
+    if (id === "feeder") this.applyLinkBright();
     else if (id === "leo53" || id === "leo43" || id === "vleo" || id === "polar" || id === "raising" || id === "deorbit") {
       this.paintIslColors();
     }
@@ -1593,23 +1596,22 @@ export class Globe {
   }
 
   private applyLinkBright(): void {
-    const islB = this.bright.isl ?? 1;
+    /* The laser mesh has no control of its own: whether it shows, and each link's colour and
+       brightness, come from the shells at its ends (paintIslColors). */
     const feedB = this.bright.feeder ?? 1;
-    const islO = this.opacity.isl ?? 1;
     const feedO = this.opacity.feeder ?? 1;
     const feedRgb = applyLook([0.18, 0.878, 0.784], this.hue.feeder ?? 174, feedB);
-    this.islMat.uniforms.uOpacity.value =
-      this.islShown && islB > 0.02 && islO > 0.02 ? Math.min(1, 0.24 * Math.pow(islB, 1.45) * islO) : 0;
+    this.islMat.uniforms.uOpacity.value = this.islShown ? MESH_OPACITY : 0;
     this.feederMat.uniforms.uOpacity.value =
       this.feederShown && feedB > 0.02 && feedO > 0.02 ? Math.min(1, 0.78 * Math.pow(feedB, 1.25) * feedO) : 0;
     this.islMat.uniforms.uColor.value.setRGB(1, 1, 1);
     this.feederMat.uniforms.uColor.value.setRGB(feedRgb[0], feedRgb[1], feedRgb[2]);
-    this.islSegs.visible = this.islShown && islB > 0.02 && islO > 0.02;
+    this.islSegs.visible = this.islShown;
     this.feederSegs.visible = this.feederShown && feedB > 0.02 && feedO > 0.02;
     this.paintIslColors();
     if (this.pathShown) {
-      const pathRgb = applyLook([1, 0.945, 0.659], this.hue.isl ?? 44, islB);
-      this.pathMat.uniforms.uOpacity.value = Math.min(1, 0.95 * Math.pow(islB, 1.25) * islO);
+      const pathRgb = applyLook([1, 0.945, 0.659], 44, 1);
+      this.pathMat.uniforms.uOpacity.value = 0.95;
       this.pathMat.uniforms.uColor.value.setRGB(pathRgb[0], pathRgb[1], pathRgb[2]);
       this.pathSegs.visible = true;
     }
@@ -1627,8 +1629,8 @@ export class Globe {
     }
     const ca = col.array as Float32Array;
     const kinds: SkyKind[] = ["leo53", "leo43", "polar", "raising", "deorbit", "vleo"];
-    const islRgb = applyLook([0.878, 0.706, 0.227], this.hue.isl ?? 44, this.bright.isl ?? 1);
-    const islO = this.opacity.isl ?? 1;
+    const islRgb = applyLook([0.878, 0.706, 0.227], 44, 1);
+    const islO = 1;
     for (let i = 0; i < n; i++) {
       const code = this.islKind[i];
       const kind = kinds[code];

@@ -262,22 +262,17 @@ canvas#globe {
   min-height: 14mm;
 }
 
+/* Hue on top, then opacity, then luminosity: three separate rails with a clear gap between
+   opacity and luminosity so neither reads as part of the other. */
 .opacity-slide {
-  display: none;
+  flex: 1 1 0;
+  min-height: 10mm;
+  margin-bottom: 3mm;
 }
 
 .lum-slide {
   flex: 1 1 0;
   min-height: 10mm;
-}
-
-.bright-panel.hue-off .hue-slide {
-  display: none;
-}
-
-.bright-panel.hue-off .lum-slide {
-  flex: 1 1 auto;
-  min-height: 14mm;
 }
 
 /*
@@ -2131,7 +2126,7 @@ html.web #ui-sheet .ui-guide {
 #starlink-sheet .tn-year { color: var(--tn-year, #9FE0DA); }
 
 /* Duo fully open, landscape: half the equipment stack on the left edge, the rest on the right (hud.ts).
-   Both columns keep one button pitch: 8 left (plus one empty slot), 5 fleet + 4 globe on the right. */
+   Both columns keep one button pitch (flex weights set from the button counts in hud.ts). */
 .dock-left {
   display: none;
 }
@@ -2150,16 +2145,16 @@ html.duo-split .dock-left {
 }
 html.duo-split .dock-left::after {
   content: "";
-  flex: 1 1 0;
+  flex: var(--split-gap, 1) 1 0;
 }
 html.duo-split .dock-tiles-left {
-  flex: 8 1 0;
+  flex: var(--split-left, 8) 1 0;
 }
 html.duo-split .dock-icons > .dock-tiles {
-  flex: 5 1 0;
+  flex: var(--split-fleet, 4) 1 0;
 }
 html.duo-split .dock-globe {
-  flex: 4 1 0;
+  flex: var(--split-globe, 4) 1 0;
 }
 html.duo-split #hud .copy-pane .layer-info {
   padding-left: calc(var(--dock-btn) + 16px + env(safe-area-inset-left));

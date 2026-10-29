@@ -2,7 +2,7 @@ export type SkyKind = "leo53" | "leo43" | "vleo" | "polar" | "raising" | "deorbi
 
 export type GroundKind = "gateway" | "planned";
 
-export type LinkKind = "isl" | "feeder";
+export type LinkKind = "feeder";
 
 export type TrackKind = "orbit";
 
@@ -86,15 +86,11 @@ export const FLEET_LAYERS: LayerId[] = [
   "deorbit",
   "gateway",
   "planned",
-  "isl",
   "feeder",
   "orbit",
 ];
 
 export const GLOBE_LAYERS: LayerId[] = ["earth", "coast", "shells", "galaxy"];
-
-/** Operational shells the laser-mesh look can paint; a shell’s own look wins once adjusted or saved. */
-export const ISL_SHELLS: LayerId[] = ["leo53", "leo43", "vleo"];
 
 export const LAYER_ORDER: LayerId[] = [...FLEET_LAYERS, ...GLOBE_LAYERS];
 
@@ -109,7 +105,6 @@ export const LAYER_LABEL: Record<LayerId, string> = {
   deorbit: "Deorbit",
   gateway: "Gateway",
   planned: "Planned GW",
-  isl: "Laser mesh",
   feeder: "Feeder",
   orbit: "Orbital path",
   earth: "Earth",
@@ -129,7 +124,6 @@ export const LAYER_HINT: Record<LayerId, string> = {
   deorbit: "Low altitude, likely leaving orbit",
   gateway: "Live Ka/E-band gateway earth stations",
   planned: "Filed or reported, not confirmed live",
-  isl: "Up to three nearest lasers per bird, ~1 in 100 hopping shells, lit by chance; a style, not real traffic",
   feeder: "One gateway to one satellite above a 25° mask",
   orbit: "96-minute SGP4 trail of the selected spacecraft",
   earth: "Night globe: hue and luminosity of city lights",
@@ -169,7 +163,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     capabilities:
       "Most of the fleet you see at mid-latitudes. On the globe this is the thick ~450–570 km band; a typical Starlink dish in the U.S. or Europe is usually looking at one of these.",
     detail:
-      "Gen1 and Gen2 birds in the 53° / 53.2° shells. They talk to user dishes, pass traffic over laser to neighbors, and dump into a ground gateway when one is in view. Laser mesh can tint this shell with the 43° and VLEO shells until you save your own look for this tile. Positions are public SGP4 — not SpaceX’s internal ephemeris.",
+      "Gen1 and Gen2 birds in the 53° / 53.2° shells. They talk to user dishes, pass traffic over laser to neighbors, and dump into a ground gateway when one is in view. Its laser links on the globe take this tile’s colour and brightness. Positions are public SGP4 — not SpaceX’s internal ephemeris.",
   },
   leo43: {
     name: "43° shell",
@@ -177,7 +171,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     capabilities:
       "Satellites on flatter paths (~43°) around ~550 km. They spend more of each orbit over the tropics and warmer mid-latitudes.",
     detail:
-      "Same radios and laser links as the 53° fleet — just denser coverage toward the equator. Diamonds of this layer’s color on the globe. Eligible as a serving satellite and as laser hops in the dish path. Laser mesh can paint this shell with the 53° shell; saving this tile keeps its own look.",
+      "Same radios and laser links as the 53° fleet — just denser coverage toward the equator. Diamonds of this layer’s color on the globe. Eligible as a serving satellite and as laser hops in the dish path. Its laser links on the globe take this tile’s colour and brightness.",
   },
   vleo: {
     name: "VLEO shell",
@@ -185,7 +179,7 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     capabilities:
       "Birds flying much lower (~330–370 km), including Direct-to-Cell and newer broadband. Still count as serving satellites and laser hops in this model.",
     detail:
-      "Public catalogs don’t label “generation,” so this layer is altitude: about 315–400 km at 43° and 53°. Older fleet sits higher. Laser mesh can tint this shell with the others until you save its own color. Below ~315 km is Deorbit, not VLEO.",
+      "Public catalogs don’t label “generation,” so this layer is altitude: about 315–400 km at 43° and 53°. Older fleet sits higher. Its laser links on the globe take this tile’s colour and brightness. Below ~315 km is Deorbit, not VLEO.",
   },
   raising: {
     name: "Raising",
@@ -217,14 +211,6 @@ export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilit
     capabilities:
       "Sites that are filed, reported, or under construction — not confirmed live. Drawn dimmer; never used as the path’s exit.",
     detail: "Shown for siting context only. The modeled dish path will not end here.",
-  },
-  isl: {
-    name: "Laser mesh",
-    type: "Modeled laser links (not live traffic)",
-    capabilities:
-      "Lines between neighboring satellites in the same shell — a necklace look. Brightness only; SpaceX does not publish live laser traffic.",
-    detail:
-      "Each working bird links to up to three nearest birds in its own shell; about one in a hundred also reaches the shell above or below. Each link is lit by a slow, stable random roll (shorter, main-shell, higher-capacity links win), so the mesh stays unsaturated. Links Earth blocks are dropped. Raising and deorbit birds stay unlinked. Dragging luminosity paints the 53°, 43°, and VLEO shells plus their links; a shell you then save keeps its own color. This is a connectivity cartoon, not real routing. The dish hologram’s beams are the user link, not these lasers.",
   },
   feeder: {
     name: "Feeder",
@@ -294,7 +280,6 @@ export const LAYER_SWATCH: Record<LayerId, string> = {
   deorbit: "#fb7385",
   gateway: "#3ee07a",
   planned: "#1ee8d6",
-  isl: "#e0b43a",
   feeder: "#2ee0c8",
   orbit: "#8af0ff",
   earth: "#d4b07a",

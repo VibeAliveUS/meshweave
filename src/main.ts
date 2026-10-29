@@ -250,7 +250,7 @@ function requestMesh(xyz: Float32Array, now: number): void {
 }
 
 function currentIsl(xyz: Float32Array): IslLines {
-  if (!visible.isl || meshSats !== sats || !meshIdx.length) return NO_ISL;
+  if (!meshOn() || meshSats !== sats || !meshIdx.length) return NO_ISL;
   return islFromPairs(xyz, sats, meshIdx, meshHop, skyOn());
 }
 
@@ -258,6 +258,11 @@ function newestEpoch(list: SatMeta[]): number {
   let best = Number.NaN;
   for (const s of list) if (!(s.epochMs <= best)) best = s.epochMs;
   return best;
+}
+
+/** The laser mesh shows whenever one of its shells is on (links only join polar, 53°, 43° and VLEO birds). */
+function meshOn(): boolean {
+  return visible.polar || visible.leo53 || visible.leo43 || visible.vleo;
 }
 
 function skyOn(): Record<SkyKind, boolean> {
@@ -297,14 +302,14 @@ function applyNow(): void {
     globe.setCoastLayer(visible.coast);
     globe.setShellsLayer(visible.shells);
     globe.setEarthLayer(visible.earth);
-    if (visible.isl) requestMesh(xyz, now);
+    if (meshOn()) requestMesh(xyz, now);
     const isl = currentIsl(xyz);
     meshFresh = false;
     lastIslMove = now;
     const feeder = visible.feeder
       ? buildFeeders(xyz, sats, gateways, skyOn(), visible.gateway)
       : new Float32Array(0);
-    globe.setLines(isl.xyz, feeder, visible.isl, visible.feeder, isl.kind, isl.cross, isl.seed);
+    globe.setLines(isl.xyz, feeder, meshOn(), visible.feeder, isl.kind, isl.cross, isl.seed);
     hud.setCounts({
       leo53: sats.filter((s) => s.kind === "leo53").length,
       leo43: sats.filter((s) => s.kind === "leo43").length,
@@ -316,7 +321,6 @@ function applyNow(): void {
       deorbit: sats.filter((s) => s.kind === "deorbit").length,
       gateway: gateways.filter((g) => g.status === "operational").length,
       planned: gateways.filter((g) => g.status !== "operational").length,
-      isl: isl.xyz.length / 6,
       feeder: feeder.length / 6,
       orbit: visible.orbit && (selected >= 0 || (dishOn && dishLock >= 0)) ? 1 : 0,
       earth: visible.earth ? 1 : 0,
@@ -326,13 +330,12 @@ function applyNow(): void {
     });
     lastLink = now;
     dirtyLinks = false;
-  } else if (visible.isl && meshFresh) {
+  } else if (meshOn() && meshFresh) {
     const isl = currentIsl(xyz);
     globe.setIsl(isl.xyz, true, isl.kind, isl.cross, isl.seed);
-    hud.setCount("isl", isl.xyz.length / 6);
     meshFresh = false;
     lastIslMove = now;
-  } else if (visible.isl && now - lastIslMove > 100) {
+  } else if (meshOn() && now - lastIslMove > 100) {
     /* Keep line ends on the birds between topology updates (no 2.5 s snap). */
     if (!globe.moveIsl((pos) => moveIslEnds(xyz, sats, meshIdx, skyOn(), pos))) meshFresh = true;
     lastIslMove = now;

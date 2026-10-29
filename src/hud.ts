@@ -9,7 +9,6 @@ import {
   LAYER_INFO,
   LAYER_LABEL,
   LAYER_ORDER,
-  ISL_SHELLS,
   LAYER_SWATCH,
   type CatalogSource,
   type LayerId,
@@ -50,11 +49,6 @@ const ICONS: Record<LayerId, string> = {
   planned: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 1.6">
     <path d="M7 18.5h12"/>
     <path d="M13 18.5 8.5 10.5h9Z"/>
-  </svg>`,
-  isl: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
-    <circle cx="6.5" cy="13" r="2"/>
-    <circle cx="19.5" cy="13" r="2"/>
-    <path d="M8.7 13h8.6" stroke-width="1.6"/>
   </svg>`,
   feeder: `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4">
     <circle cx="13" cy="6.8" r="2"/>
@@ -152,8 +146,6 @@ const UI_PICK_DESC: Record<LayerId, string> = {
     "Live ground stations: large Ka- and E-band dishes that hand satellite traffic into fiber and the internet, from public FCC and community lists. In this app the gold dish path exits through one of these. Laser links let traffic cross oceans and remote areas between gateways. Live load is not public.",
   planned:
     "Gateway sites that are filed, reported or under construction, not confirmed live. Drawn dimmer for siting context and never used as the dish path’s exit.",
-  isl:
-    "Starlink satellites carry optical (laser) inter-satellite links that relay traffic through space without touching the ground.",
   feeder:
     "A modeled gateway uplink: each live gateway locks to one satellite overhead, preferring the highest one above a 25° elevation mask. It shows where traffic plausibly lands on Earth, not a live map of any session.",
   orbit:
@@ -248,11 +240,7 @@ const BRIGHT_MAX = 2.25;
 const LOOK_STORE = "meshweave.layerLook.v1";
 const LOOK_STORE_LEGACY = ["globalweave.layerLook.v1", "orbitweave.layerLook.v1"];
 
-type LayerLook = { lum: number; hue: number; opacity: number; own?: boolean };
-
-function isIslShell(id: LayerId): boolean {
-  return (ISL_SHELLS as LayerId[]).includes(id);
-}
+type LayerLook = { lum: number; hue: number; opacity: number };
 
 function clampBright(v: number): number {
   return Math.max(BRIGHT_MIN, Math.min(BRIGHT_MAX, v));
@@ -277,7 +265,7 @@ function loadLook(): Record<LayerId, LayerLook> {
     const raw = JSON.parse(stored || "");
     if (raw && typeof raw === "object") {
       for (const id of LAYER_ORDER) {
-        const row = (raw as Record<string, { lum?: unknown; hue?: unknown; opacity?: unknown; own?: unknown }>)[id];
+        const row = (raw as Record<string, { lum?: unknown; hue?: unknown; opacity?: unknown }>)[id];
         if (!row || typeof row !== "object") continue;
         const lum = Number(row.lum);
         const hue = Number(row.hue);
@@ -285,14 +273,6 @@ function loadLook(): Record<LayerId, LayerLook> {
         if (Number.isFinite(lum)) out[id].lum = clampBright(lum);
         if (Number.isFinite(hue)) out[id].hue = clampHue(hue);
         if (Number.isFinite(opacity)) out[id].opacity = clampOpacity(opacity);
-        if (isIslShell(id)) {
-          if (row.own === true) out[id].own = true;
-          else if (row.own === false) out[id].own = false;
-          else {
-            const fresh = factoryLook(id);
-            if (out[id].hue !== fresh.hue || Math.abs(out[id].lum - fresh.lum) > 1e-3) out[id].own = true;
-          }
-        }
       }
     }
   } catch {
@@ -845,48 +825,27 @@ export function createHud(
     mark.querySelector(".half-off")?.setAttribute("aria-pressed", String(!on));
   };
 
-  const setOpacity = (id: LayerId, v: number, persist: boolean, fromMesh = false) => {
+  const setOpacity = (id: LayerId, v: number, persist: boolean) => {
     lookMap[id].opacity = clampOpacity(v);
-    if (isIslShell(id) && !fromMesh) lookMap[id].own = true;
     onOpacity(id, lookMap[id].opacity);
     paintLook(id);
     if (brightId === id) paintOpacity(lookMap[id].opacity);
-    if (id === "isl" && !fromMesh) {
-      for (const s of ISL_SHELLS) {
-        if (lookMap[s].own) continue;
-        setOpacity(s, lookMap[id].opacity, false, true);
-      }
-    }
     if (persist) persistLook(lookMap);
   };
 
-  const setLum = (id: LayerId, v: number, persist: boolean, fromMesh = false) => {
+  const setLum = (id: LayerId, v: number, persist: boolean) => {
     lookMap[id].lum = clampBright(v);
-    if (isIslShell(id) && !fromMesh) lookMap[id].own = true;
     onBright(id, lookMap[id].lum);
     paintLook(id);
     if (brightId === id) paintLum(lookMap[id].lum);
-    if (id === "isl" && !fromMesh) {
-      for (const s of ISL_SHELLS) {
-        if (lookMap[s].own) continue;
-        setLum(s, lookMap[id].lum, false, true);
-      }
-    }
     if (persist) persistLook(lookMap);
   };
 
-  const setHue = (id: LayerId, v: number, persist: boolean, fromMesh = false) => {
+  const setHue = (id: LayerId, v: number, persist: boolean) => {
     lookMap[id].hue = clampHue(v);
-    if (isIslShell(id) && !fromMesh) lookMap[id].own = true;
     onHue(id, lookMap[id].hue);
     paintLook(id);
     if (brightId === id) paintHue(lookMap[id].hue);
-    if (id === "isl" && !fromMesh) {
-      for (const s of ISL_SHELLS) {
-        if (lookMap[s].own) continue;
-        setHue(s, lookMap[id].hue, false, true);
-      }
-    }
     if (persist) persistLook(lookMap);
   };
 
@@ -899,7 +858,6 @@ export function createHud(
     for (const b of root.querySelectorAll(".dock .layer[data-layer]")) b.classList.remove("picked");
     hideHoldCard();
     brightPanel.classList.remove("open");
-    brightPanel.classList.remove("hue-off");
     dock.classList.remove("expanded");
     showSgrScale(false);
     brightId = null;
@@ -959,7 +917,6 @@ export function createHud(
     layerInfo.classList.add("open");
     brightId = id;
     brightPanel.classList.add("open");
-    brightPanel.classList.toggle("hue-off", id === "isl");
     dock.classList.add("expanded");
     showSgrScale(id === "galaxy");
     if (id === "galaxy") {
@@ -1031,7 +988,6 @@ export function createHud(
     });
     layerHold.querySelector("#bright-save")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      if (isIslShell(id)) lookMap[id].own = true;
       persistLook(lookMap);
       paintLook(id);
       flash(ev.currentTarget as Element, 720);
@@ -1040,11 +996,10 @@ export function createHud(
     });
     layerHold.querySelector("#bright-reset")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      if (isIslShell(id)) lookMap[id].own = false;
       const fresh = factoryLook(id);
-      setHue(id, fresh.hue, false, isIslShell(id));
-      setOpacity(id, fresh.opacity, false, isIslShell(id));
-      setLum(id, fresh.lum, true, isIslShell(id));
+      setHue(id, fresh.hue, false);
+      setOpacity(id, fresh.opacity, false);
+      setLum(id, fresh.lum, true);
       if (id === "galaxy") {
         paintSgrScale(1);
         onSgrScale(1);
@@ -1078,7 +1033,7 @@ export function createHud(
   for (const id of FLEET_LAYERS) mountTile(tiles, id);
   for (const id of GLOBE_LAYERS) mountTile(globeTiles, id);
 
-  /* Duo fully open, landscape only: the first half of the equipment stack (8 of 17) moves to a matching
+  /* Duo fully open, landscape only: the first half of the equipment stack moves to a matching
      column on the left screen edge; the rest stays on the right as before. Layout only: the same buttons
      (and handlers) are moved, never copied. Posture comes from the native shell (html[data-duo-posture]). */
   {
@@ -1097,6 +1052,12 @@ export function createHud(
       if (on === split) return;
       split = on;
       html.classList.toggle("duo-split", on);
+      /* One button pitch in both columns: flex weights follow the button counts. */
+      const rightFleet = FLEET_LAYERS.length - LEFT.length;
+      html.style.setProperty("--split-left", String(LEFT.length));
+      html.style.setProperty("--split-gap", String(Math.max(0, rightFleet + GLOBE_LAYERS.length - LEFT.length)));
+      html.style.setProperty("--split-fleet", String(rightFleet));
+      html.style.setProperty("--split-globe", String(GLOBE_LAYERS.length));
       if (on) for (const id of LEFT) { const c = chipOf(id); if (c) leftTiles.appendChild(c); }
       else for (const id of [...LEFT].reverse()) { const c = chipOf(id); if (c) tiles.prepend(c); }
       placeCopyPane();
