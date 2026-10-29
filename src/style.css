@@ -2034,3 +2034,25 @@ a.home-star {
   font: 11px/1.45 var(--mono);
   color: #ece8dc;
 }
+
+/* Information and Starlink pages: text spans the full width, justified, with small edge padding.
+   Other pages (Ui) keep their own layout. */
+#data-sheet .info-body,
+#starlink-sheet .info-body,
+html.web #data-sheet .info-body,
+html.web #starlink-sheet .info-body {
+  max-width: none;
+  width: auto;
+  margin: 0;
+  padding: 14px calc(10px + env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+}
+#data-sheet .info-body p,
+#starlink-sheet .info-body p {
+  text-align: justify;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+#data-sheet .info-body .brand,
+#starlink-sheet .info-body .brand {
+  text-align: left;
+}
