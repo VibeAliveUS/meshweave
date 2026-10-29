@@ -112,6 +112,29 @@ function scroller(el: HTMLElement): HTMLElement {
 
 type Loop = { path: Path2D; len: number };
 
+/* Focus from a filing link elsewhere in the app: select that filing in the (single) mounted matrix.
+   A request made before the matrix or its data exists is held and applied once it loads. */
+let focusImpl: ((id: string) => boolean) | null = null;
+let pendingFocus: string | null = null;
+let knownIds: Set<string> | null = null;
+
+/** ECFS document id in a filing URL (www.fcc.gov/ecfs/document/<id>/…), or null. */
+export function ecfsFilingId(href: string): string | null {
+  const m = /fcc\.gov\/ecfs\/document\/([^/?#]+)/i.exec(href);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+/** False only once the data is loaded and the id is not one of its filings. */
+export function concordanceMayHave(id: string): boolean {
+  return knownIds == null || knownIds.has(id);
+}
+
+/** Select and highlight filing `id` in the matrix (now, or as soon as it has loaded). */
+export function focusConcordance(id: string): void {
+  if (focusImpl && focusImpl(id)) return;
+  pendingFocus = id;
+}
+
 export function mountConcordance(host: HTMLElement): void {
   host.innerHTML = `
     <h3 class="fcc-sub">Concordance</h3>
@@ -593,6 +616,21 @@ export function mountConcordance(host: HTMLElement): void {
       new ResizeObserver(() => relayout()).observe(wrap);
       window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener?.("change", () => relayout());
       relayout();
+      knownIds = new Set(d.nodes.map((nd) => nd.id));
+      focusImpl = (id: string) => {
+        const i = d.nodes.findIndex((nd) => nd.id === id);
+        if (i < 0) return false;
+        stopPlay();
+        if (k < N()) setK(N());
+        expanded.clear();
+        select(i);
+        return true;
+      };
+      if (pendingFocus) {
+        const id = pendingFocus;
+        pendingFocus = null;
+        requestAnimationFrame(() => focusImpl?.(id));
+      }
     })
     .catch(() => {
       host.querySelector(".fcc-conc-wrap")?.remove();

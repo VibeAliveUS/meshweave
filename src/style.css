@@ -2071,3 +2071,42 @@ html.web #ui-sheet .ui-guide {
   padding-left: 6px;
   padding-right: 10px;
 }
+
+/* S page, filing focus: only the concordance matrix (top) and the selected filing's links (below). */
+.conc-back {
+  display: none;
+}
+#starlink-sheet.conc-focus .conc-back {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  min-height: 36px;
+  margin: 0 0 4px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--neon-eq);
+  font: inherit;
+  font-size: 0.95em;
+  cursor: pointer;
+}
+#starlink-sheet.conc-focus .info-body {
+  padding-top: 4px;
+}
+#starlink-sheet.conc-focus .info-body > :not(.conc-back):not(#fcc-box),
+#starlink-sheet.conc-focus #fcc-box > :not(#fcc-conc),
+#starlink-sheet.conc-focus #fcc-conc > :not(.fcc-conc-wrap):not(.fcc-conc-tl):not(.fcc-conc-readout) {
+  display: none !important;
+}
+#starlink-sheet.conc-focus .fcc-conc {
+  margin-top: 0;
+}
+#starlink-sheet.conc-focus .fcc-conc-wrap {
+  margin-top: 0;
+}
+#starlink-sheet.conc-focus .fcc-conc-readout {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}

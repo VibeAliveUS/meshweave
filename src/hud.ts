@@ -1,5 +1,6 @@
 import { defaultHueFromHex, lookCss } from "./color";
 import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
+import { concordanceMayHave, ecfsFilingId, focusConcordance } from "./fcc-concordance";
 import {
   FLEET_LAYERS,
   GLOBE_LAYERS,
@@ -346,6 +347,7 @@ export function createHud(
       </div>
       <section class="data-sheet" id="starlink-sheet">
         <article class="info-body">
+          <button type="button" class="conc-back" aria-label="Back to the full Starlink page">‹ Starlink</button>
           <p class="brand">Starlink</p>
           <h2>Capacity and power</h2>
           <p>
@@ -744,7 +746,13 @@ export function createHud(
     root.classList.toggle("sheet-open", slSheet.classList.contains("open") || uiSheet.classList.contains("open"));
   };
 
+  /* Filing focus: the S page shows only the concordance matrix (tapped filing selected) and that
+     filing's links below it. "‹ Starlink" or the S mark returns to the full page. */
+  const unfocusFiling = () => {
+    slSheet.classList.remove("conc-focus");
+  };
   const closeAbout = () => {
+    unfocusFiling();
     slSheet.classList.remove("open");
     slToggle.classList.remove("on");
     slToggle.setAttribute("aria-expanded", "false");
@@ -1206,6 +1214,11 @@ export function createHud(
 
   const wireSheet = (btn: HTMLButtonElement, page: HTMLElement) => {
     btn.addEventListener("click", () => {
+      if (page.classList.contains("conc-focus")) {
+        unfocusFiling();
+        page.scrollTop = 0;
+        return;
+      }
       const open = !page.classList.contains("open");
       closeAbout();
       if (!open) return;
@@ -1219,6 +1232,31 @@ export function createHud(
     });
   };
   wireSheet(slToggle, slSheet);
+  const focusFiling = (id: string) => {
+    if (!slSheet.classList.contains("open")) slToggle.click();
+    slSheet.classList.add("conc-focus");
+    slSheet.scrollTop = 0;
+    focusConcordance(id);
+  };
+  slSheet.querySelector(".conc-back")?.addEventListener("click", () => {
+    unfocusFiling();
+    slSheet.scrollTop = 0;
+  });
+  /* Any FCC filing link in the app (an ECFS document the matrix knows) opens the focused S page
+     instead of leaving the app. The selected filing's own "Open on FCC ECFS" link still goes out. */
+  document.addEventListener(
+    "click",
+    (ev) => {
+      const a = (ev.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
+      if (!a || a.classList.contains("fcc-conc-link")) return;
+      const id = ecfsFilingId(a.href);
+      if (!id || !concordanceMayHave(id)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      focusFiling(id);
+    },
+    true,
+  );
 
   {
     const SCINT_STORE = "meshweave.scintillate.v1";
