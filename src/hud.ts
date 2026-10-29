@@ -151,7 +151,7 @@ const UI_PICK_DESC: Record<LayerId, string> = {
   planned:
     "Gateway sites that are filed, reported or under construction, not confirmed live. Drawn dimmer for siting context and never used as the dish path’s exit.",
   isl:
-    "Starlink satellites carry optical (laser) inter-satellite links that relay traffic through space without touching the ground. This layer is a model, not live traffic: each working satellite links to up to three nearest neighbours in its shell, about one in a hundred reaches the shell above or below, and links Earth would block are dropped. Raising and deorbit satellites stay unlinked.",
+    "Starlink satellites carry optical (laser) inter-satellite links that relay traffic through space without touching the ground.",
   feeder:
     "A modeled gateway uplink: each live gateway locks to one satellite overhead, preferring the highest one above a 25° elevation mask. It shows where traffic plausibly lands on Earth, not a live map of any session.",
   orbit:
@@ -164,7 +164,7 @@ const UI_PICK_DESC: Record<LayerId, string> = {
     FCC_SHELLS.map((b) => `${b.altKm} km at ${b.incDeg}°${b.note ? ` (${b.note})` : ""}`).join("; ") +
     ".",
   galaxy:
-    "The Milky Way band along the galactic equator in the Gaia star map, with Sagittarius A*, the supermassive black hole at the centre of our galaxy, drawn as a lensed ring. The ring is a teaching render scaled so Earth can cover it; the real shadow is far too small to see.",
+    "The Milky Way band along the galactic equator in the Gaia star map, with Sagittarius A*, the supermassive black hole at the centre of our galaxy, drawn as a lensed ring.",
 };
 
 function uiPickerHtml(): string {
@@ -179,7 +179,7 @@ function uiPickerHtml(): string {
   `;
 }
 
-/** Credits, privacy and data-source attribution: shown in the Information sheet and on the Ui page. */
+/** Credits, privacy and data-source attribution, on the Ui page. */
 const CREDITS_HTML = `
           <h2>Credits</h2>
           <p>
@@ -199,30 +199,6 @@ const CREDITS_HTML = `
           <p>
             Contact:
             <a href="mailto:support@vibealive.us">support@vibealive.us</a>.
-          </p>
-          <p>
-            CelesTrak, created by Dr. T.S. Kelso — Supplemental GP fitted to SpaceX public
-            ephemerides, and GP / TLE.
-            <a href="https://celestrak.org/" target="_blank" rel="noreferrer">celestrak.org</a>.
-          </p>
-          <p>
-            SpaceX public Starlink ephemerides (72-hour Modified ITC) at
-            <a href="https://api.starlink.com/public-files/ephemerides/README.md" target="_blank" rel="noreferrer">api.starlink.com</a>.
-          </p>
-          <p>
-            NASA/Goddard Space Flight Center Scientific Visualization Studio,
-            Deep Star Maps 2020 (SVS 4851). Visualizations by Ernie Wright (USRA).
-            Gaia DR2: ESA/Gaia/DPAC.
-            Constellation figures based on those developed for the IAU by Alan MacRobert
-            of Sky and Telescope magazine (Roger Sinnott and Rick Fienberg).
-            <a href="https://svs.gsfc.nasa.gov/4851/" target="_blank" rel="noreferrer">svs.gsfc.nasa.gov/4851</a>.
-          </p>
-          <p>
-            Starlink ground stations:
-            <a href="https://huggingface.co/datasets/juliensimon/starlink-ground-stations" target="_blank" rel="noreferrer">juliensimon/starlink-ground-stations</a>,
-            Hugging Face, 2026, CC-BY-4.0. Dataset sources: FCC IBFS;
-            <a href="https://starlinkinsider.com/starlink-gateway-locations/" target="_blank" rel="noreferrer">Starlink Insider</a>;
-            OpenStreetMap Nominatim.
           </p>
           <p>
             three.js 0.170.0 — Copyright © 2010–2024 three.js authors. MIT License.
@@ -352,9 +328,6 @@ export function createHud(
         <button type="button" class="tool ui-btn" id="ui-toggle" aria-expanded="false" aria-controls="ui-sheet" title="Ui — gestures and controls">
           <span class="tool-letters" aria-hidden="true">Ui</span><span class="sr">Ui</span>
         </button>
-        <button type="button" class="tool about-btn" id="info-toggle" aria-expanded="false" aria-controls="data-sheet" title="Information">
-          <span class="tool-letters" aria-hidden="true">i</span><span class="sr">Information</span>
-        </button>
         <button type="button" class="tool starlink-btn" id="starlink-toggle" aria-expanded="false" aria-controls="starlink-sheet" title="Starlink — capacity, shells and FCC filings">
           <span class="tool-letters" aria-hidden="true">S</span><span class="sr">Starlink</span>
         </button>
@@ -371,88 +344,6 @@ export function createHud(
           ${CAPTURE_ICON}<span class="sr">Capture</span>
         </button>
       </div>
-      <section class="data-sheet" id="data-sheet">
-        <article class="info-body">
-          <p class="brand">MeshWeave</p>
-          <p>
-            Live positions of every published Starlink spacecraft on a black Earth,
-            propagated with SGP4 from public orbital data. Version 1.0.
-            Not an official SpaceX, Starlink, or xAI product.
-          </p>
-          <h2>Sky</h2>
-          <p>
-            Positions come first from SpaceX’s own data: CelesTrak Supplemental GP
-            (sup-gp.php, FILE=starlink), which Dr. T.S. Kelso fits to the ephemerides SpaceX
-            publishes about every eight hours. If that fails the app uses the operational GP / TLE
-            group, then the last good download saved on the device, then the snapshot shipped
-            with the app. The line under the clock names the feed in use and the newest element
-            epoch. SpaceX’s raw 72-hour Modified ITC files at
-            <a href="https://api.starlink.com/public-files/ephemerides/README.md" target="_blank" rel="noreferrer">api.starlink.com</a>
-            are per satellite and too heavy to load here. Because every dot is propagated from
-            these live elements, birds SpaceX is lowering from ~550 km toward the 480 km shells
-            show up at their new height on their own.
-          </p>
-          <p>
-            The star shell is NASA Goddard SVS Deep Star Maps 2020
-            (<a href="https://svs.gsfc.nasa.gov/4851/" target="_blank" rel="noreferrer">SVS 4851</a>),
-            shown at 8K (8192 × 4096) on devices that can hold it:
-            Hipparcos-2, Tycho-2, and ESA Gaia DR2 in celestial coordinates, with help from
-            the Yale Bright Star Catalog, UCAC3, and XHIP. It is locked to Earth
-            and turns with sidereal time.
-          </p>
-          <h2>Ground</h2>
-          <p>
-            Gateway markers come from
-            <a href="https://huggingface.co/datasets/juliensimon/starlink-ground-stations" target="_blank" rel="noreferrer">juliensimon/starlink-ground-stations</a>
-            (CC-BY-4.0): 250 operational, 53 planned. That dataset is compiled from
-            FCC IBFS earth-station filings and the community list at Starlink Insider.
-          </p>
-          <p>
-            <b>Earth</b> is the night globe; you can recolor and dim it.
-            <b>Continents</b> are glowing coastline outlines on top of it — a map, not political borders.
-          </p>
-          <h2>This dish</h2>
-          <p>
-            On the iPhone and iPad app, join Starlink Wi-Fi so this device can reach the
-            user terminal at 192.168.100.1. The app then reads GPS and look angle
-            (azimuth and elevation) on the LAN only. That look vector is drawn as beams
-            from the dish into space and matched to the nearest cataloged spacecraft.
-            The display holds the active satellite and the previous one (make-before-break);
-            a third beam can flash briefly at handover. The gold path is a modeled route
-            from dish to serving satellite through laser hops to a gateway, locked to the
-            active bird. Consumer firmware does not publish the live hop chain or a
-            satellite ID — the lock is geometric.
-          </p>
-          <p>
-            The globe at vibealive.us/apps/meshweave cannot poll 192.168.100.1 from the
-            public web (the host is not on your LAN, and a browser page on HTTPS cannot
-            call that HTTP address). There, Location uses the browser’s geolocation and a
-            modeled look at the highest bird. Real dish boresight stays in the App Store
-            build on Starlink Wi-Fi.
-          </p>
-          <h2>Gold lines</h2>
-          <p>
-            Starlink does not publish live per-user traffic. The laser mesh links each working
-            bird to its nearest neighbours in the same shell, shortest first, with at most three
-            lasers per bird (Starlink V2 Minis carry about that many). About every hundredth bird
-            also reaches the nearest bird in the shell just above or below it. Each candidate link
-            is then lit or left idle by chance — likelier when it is short, in a main shell and
-            between higher-capacity classes — and each link keeps its roll for about 45 seconds
-            before it may re-roll, so the web looks organic instead of saturated. Links Earth blocks
-            are dropped, and links fully behind the globe are not drawn. The light pulses are a
-            style, not packets, and the modeled dish path still routes in-plane only. Raising and
-            deorbit birds are not linked. Each live gateway locks to one satellite (and each
-            satellite to one gateway) above about 25° elevation. This is not SpaceX routing.
-          </p>
-          <h2>Error</h2>
-          <p>
-            SGP4 is an approximation. Maneuvers, drag, and stale elements show up as
-            kilometers of error — typically about a degree at shell altitude. Tap a
-            spacecraft for name, NORAD id, and current altitude.
-          </p>
-          ${CREDITS_HTML}
-        </article>
-      </section>
       <section class="data-sheet" id="starlink-sheet">
         <article class="info-body">
           <p class="brand">Starlink</p>
@@ -519,6 +410,81 @@ export function createHud(
       <section class="data-sheet" id="ui-sheet">
         <div class="ui-scroll" id="ui-scroll">
           <article class="info-body ui-guide">
+          <p class="brand">MeshWeave</p>
+          <p>
+            Live positions of every published Starlink spacecraft on a black Earth,
+            propagated with SGP4 from public orbital data. Version 1.0.
+          </p>
+          <h2>Sky</h2>
+          <p>
+            Positions come first from SpaceX’s own data: <a href="https://celestrak.org/" target="_blank" rel="noreferrer">CelesTrak</a> Supplemental GP
+            (sup-gp.php, FILE=starlink), which Dr. T.S. Kelso fits to the ephemerides SpaceX
+            publishes about every eight hours. If that fails the app uses the operational GP / TLE
+            group, then the last good download saved on the device, then the snapshot shipped
+            with the app. The line under the clock names the feed in use and the newest element
+            epoch. SpaceX’s raw 72-hour Modified ITC files at
+            <a href="https://api.starlink.com/public-files/ephemerides/README.md" target="_blank" rel="noreferrer">api.starlink.com</a>
+            are per satellite and too heavy to load here. Because every dot is propagated from
+            these live elements, birds SpaceX is lowering from ~550 km toward the 480 km shells
+            show up at their new height on their own.
+          </p>
+          <p>
+            The star shell is NASA Goddard SVS Deep Star Maps 2020
+            (<a href="https://svs.gsfc.nasa.gov/4851/" target="_blank" rel="noreferrer">SVS 4851</a>),
+            shown at 8K (8192 × 4096) on devices that can hold it:
+            Hipparcos-2, Tycho-2, and ESA Gaia DR2 in celestial coordinates, with help from
+            the Yale Bright Star Catalog, UCAC3, and XHIP. It is locked to Earth
+            and turns with sidereal time. Visualizations by Ernie Wright (USRA).
+            Gaia DR2: ESA/Gaia/DPAC.
+            Constellation figures based on those developed for the IAU by Alan MacRobert
+            of Sky and Telescope magazine (Roger Sinnott and Rick Fienberg).
+          </p>
+          <h2>Ground</h2>
+          <p>
+            Gateway markers come from
+            <a href="https://huggingface.co/datasets/juliensimon/starlink-ground-stations" target="_blank" rel="noreferrer">juliensimon/starlink-ground-stations</a>
+            (Hugging Face, 2026, CC-BY-4.0): 250 operational, 53 planned. That dataset is compiled from
+            FCC IBFS earth-station filings, the community list at
+            <a href="https://starlinkinsider.com/starlink-gateway-locations/" target="_blank" rel="noreferrer">Starlink Insider</a>, and OpenStreetMap Nominatim.
+          </p>
+          <h2>This dish</h2>
+          <p>
+            On the iPhone and iPad app, join Starlink Wi-Fi so this device can reach the
+            user terminal at 192.168.100.1. The app then reads GPS and look angle
+            (azimuth and elevation) on the LAN only. That look vector is drawn as beams
+            from the dish into space and matched to the nearest cataloged spacecraft.
+            The display holds the active satellite and the previous one (make-before-break);
+            a third beam can flash briefly at handover. The gold path is a modeled route
+            from dish to serving satellite through laser hops to a gateway, locked to the
+            active bird. Consumer firmware does not publish the live hop chain or a
+            satellite ID — the lock is geometric.
+          </p>
+          <p>
+            The globe at vibealive.us/apps/meshweave cannot poll 192.168.100.1 from the
+            public web (the host is not on your LAN, and a browser page on HTTPS cannot
+            call that HTTP address). There, Location uses the browser’s geolocation and a
+            modeled look at the highest bird. Real dish boresight stays in the App Store
+            build on Starlink Wi-Fi.
+          </p>
+          <h2>Gold lines</h2>
+          <p>
+            Starlink does not publish live per-user traffic. The laser mesh links each working
+            bird to its nearest neighbours in the same shell, shortest first, with at most three
+            lasers per bird (Starlink V2 Minis carry about that many). About every hundredth bird
+            also reaches the nearest bird in the shell just above or below it. Each candidate link
+            is then lit or left idle by chance — likelier when it is short, in a main shell and
+            between higher-capacity classes — and each link keeps its roll for about 45 seconds
+            before it may re-roll, so the web looks organic instead of saturated. Links Earth blocks
+            are dropped, and links fully behind the globe are not drawn. The light pulses are a
+            style, not packets, and the modeled dish path still routes in-plane only. Raising and
+            deorbit birds are not linked. This is not SpaceX routing.
+          </p>
+          <h2>Error</h2>
+          <p>
+            SGP4 is an approximation. Maneuvers, drag, and stale elements show up as
+            kilometers of error — typically about a degree at shell altitude. Tap a
+            spacecraft for name, NORAD id, and current altitude.
+          </p>
             ${CREDITS_HTML}
           </article>
         </div>
@@ -653,12 +619,10 @@ export function createHud(
   const chromeEl = root.querySelector<HTMLElement>(".chrome")!;
   const toolbarEl = root.querySelector<HTMLElement>(".toolbar")!;
   const floorEl = root.querySelector<HTMLElement>("#floor")!;
-  const sheet = root.querySelector<HTMLElement>("#data-sheet")!;
   /** Starlink pages (capacity, shells, new birds, FCC filings and concordance): their own top-bar mark. */
   const slSheet = root.querySelector<HTMLElement>("#starlink-sheet")!;
   const slToggle = root.querySelector<HTMLButtonElement>("#starlink-toggle")!;
   const uiSheet = root.querySelector<HTMLElement>("#ui-sheet")!;
-  const toggle = root.querySelector<HTMLButtonElement>("#info-toggle")!;
   const uiBtn = root.querySelector<HTMLButtonElement>("#ui-toggle")!;
   const captureBtn = root.querySelector<HTMLButtonElement>("#capture-toggle")!;
   const netBtn = root.querySelector<HTMLButtonElement>("#net-toggle")!;
@@ -777,13 +741,10 @@ export function createHud(
   };
 
   const syncSheets = () => {
-    root.classList.toggle("sheet-open", sheet.classList.contains("open") || slSheet.classList.contains("open") || uiSheet.classList.contains("open"));
+    root.classList.toggle("sheet-open", slSheet.classList.contains("open") || uiSheet.classList.contains("open"));
   };
 
   const closeAbout = () => {
-    sheet.classList.remove("open");
-    toggle.classList.remove("on");
-    toggle.setAttribute("aria-expanded", "false");
     slSheet.classList.remove("open");
     slToggle.classList.remove("on");
     slToggle.setAttribute("aria-expanded", "false");
@@ -1257,7 +1218,6 @@ export function createHud(
       btn.setAttribute("aria-expanded", "true");
     });
   };
-  wireSheet(toggle, sheet);
   wireSheet(slToggle, slSheet);
 
   {

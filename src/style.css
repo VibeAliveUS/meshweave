@@ -877,10 +877,6 @@ html.web .data-sheet .info-body {
   overflow: visible;
 }
 
-.about-btn {
-  color: var(--neon-info);
-}
-
 .starlink-btn {
   color: var(--neon-eq);
 }
@@ -2038,24 +2034,40 @@ a.home-star {
   color: #ece8dc;
 }
 
-/* Information and Starlink pages: text spans the full width, justified, with small edge padding.
-   Other pages (Ui) keep their own layout. */
-#data-sheet .info-body,
+/* Starlink page: text spans the full width, justified, with small edge padding. */
 #starlink-sheet .info-body,
-html.web #data-sheet .info-body,
 html.web #starlink-sheet .info-body {
   max-width: none;
   width: auto;
   margin: 0;
   padding: 14px calc(10px + env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
 }
-#data-sheet .info-body p,
 #starlink-sheet .info-body p {
   text-align: justify;
   -webkit-hyphens: auto;
   hyphens: auto;
 }
-#data-sheet .info-body .brand,
 #starlink-sheet .info-body .brand {
   text-align: left;
+}
+
+/* Ui page: text runs from the screen's left border (left of the V mark) to the Ui stack, justified;
+   no centred column, no web two-column split. */
+#ui-sheet .ui-guide,
+html.web #ui-sheet .ui-guide {
+  max-width: none;
+  width: auto;
+  margin: 0;
+  column-count: auto;
+  padding: 14px 10px calc(36px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
+}
+#ui-sheet .ui-guide p,
+#ui-sheet .ui-pick-desc p {
+  text-align: justify;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+#ui-sheet .ui-pick-desc {
+  padding-left: 6px;
+  padding-right: 10px;
 }
