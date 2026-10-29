@@ -642,8 +642,15 @@ export function createHud(
       chromeEl.style.setProperty("--hold-avail", `${Math.max(90, Math.round(bottom - top))}px`);
       const w = layerHold.getBoundingClientRect().width || cap.width;
       let cx = cap.left + cap.width / 2;
+      /* Clear the dock at its FINAL width, not the width it has mid-animation: the dock widens from one
+         to two button columns over 0.28 s when a layer opens, and measuring its live left edge placed
+         the column, then moved it again on transitionend (the left-right jiggle on first open).
+         The dock's right edge is pinned, so its final left edge is right minus 1 or 2 icon columns. */
       const d = dock.getBoundingClientRect();
-      if (d.width && cx + w / 2 > d.left - 6) cx = d.left - 6 - w / 2;
+      const col = dock.querySelector<HTMLElement>(".dock-icons")?.getBoundingClientRect().width ?? 0;
+      const wide = dock.classList.contains("expanded") || brightPanel.classList.contains("open");
+      const dockLeft = col ? d.right - (wide ? 2 : 1) * col : d.left;
+      if (d.width && cx + w / 2 > dockLeft - 6) cx = dockLeft - 6 - w / 2;
       chromeEl.style.setProperty("--hold-x", `${Math.round(cx - c.left)}px`);
     }
   };
@@ -729,10 +736,10 @@ export function createHud(
 
   const syncCopyPane = () => {
     const open = layerInfo.classList.contains("open");
-    if (open) placeCopyPane();
     copyPane.classList.toggle("open", open);
     layerHold.classList.toggle("open", open);
-    if (open) requestAnimationFrame(placeCopyPane);
+    /* Place after the column is shown (so its real width is measured), before the first paint. */
+    if (open) placeCopyPane();
   };
 
   const syncSheets = () => {
