@@ -437,10 +437,12 @@ export function createHud(
             (azimuth and elevation) on the LAN only. That look vector is drawn as beams
             from the dish into space and matched to the nearest cataloged spacecraft.
             The display holds the active satellite and the previous one (make-before-break);
-            a third beam can flash briefly at handover. The gold path is a modeled route
-            from dish to serving satellite through laser hops to a gateway, locked to the
-            active bird. Consumer firmware does not publish the live hop chain or a
-            satellite ID — the lock is geometric.
+            a third beam can flash briefly at handover. The gold path is a modeled route,
+            kept on the active bird: from the dish to that serving satellite, through laser
+            hops between neighbours in the same orbital plane, to a satellite locked to a
+            gateway. It uses its own in-plane chain, not the lit links of the mesh drawn on
+            the globe. Consumer firmware does not publish the live hop chain or a satellite
+            ID, so the lock is geometric and the hops are modeled.
           </p>
           <p>
             The globe at vibealive.us/apps/meshweave cannot poll 192.168.100.1 from the
@@ -451,16 +453,24 @@ export function createHud(
           </p>
           <h2>Gold lines</h2>
           <p>
-            Starlink does not publish live per-user traffic. The laser mesh links each working
-            bird to its nearest neighbours in the same shell, shortest first, with at most three
-            lasers per bird (Starlink V2 Minis carry about that many). About every hundredth bird
-            also reaches the nearest bird in the shell just above or below it. Each candidate link
-            is then lit or left idle by chance — likelier when it is short, in a main shell and
-            between higher-capacity classes — and each link keeps its roll for about 45 seconds
-            before it may re-roll, so the web looks organic instead of saturated. Links Earth blocks
-            are dropped, and links fully behind the globe are not drawn. The light pulses are a
-            style, not packets, and the modeled dish path still routes in-plane only. Raising and
-            deorbit birds are not linked. This is not SpaceX routing.
+            Starlink does not publish live laser traffic, so this is not a live view of SpaceX
+            routing. It is an accurate picture of the laser mesh as this app models it at any
+            moment. Only working birds in the polar/SSO, 53°, 43° and VLEO shells are linked;
+            raising and deorbit birds never are. Each bird links to its nearest neighbours in its
+            own shell, shortest first, with at most three lasers per bird, and about every
+            hundredth bird also reaches the nearest bird in the shell just above or below it.
+            Links that would pass through Earth are dropped, and links wholly behind the globe
+            are not drawn. The mesh is rebuilt every few seconds as the birds move, and each link
+            is lit or left idle by a steady random roll that holds for about 45 seconds; short
+            links, the main shells and higher-capacity classes are lit more often, so the web
+            never saturates. A link takes its colours from the shells at its two ends and its
+            brightness from their luminosity and opacity, and turning a shell off removes its
+            links. With Scintillate off, every lit link carries one bright pulse running end to
+            end with a glint at each satellite, and shell-to-shell links are drawn dimmer. Seen
+            together the pulses look like packets hopping from bird to bird, but each link's
+            pulse keeps its own timing and does not hand anything on to the next link. With
+            Scintillate on, the links and satellites also flicker. Reduce Motion stills the
+            pulses.
           </p>
           <h2>Error</h2>
           <p>
