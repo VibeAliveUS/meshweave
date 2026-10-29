@@ -2,7 +2,7 @@ import { defaultHueFromHex, lookCss } from "./color";
 import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
 import { tintStarlinkPage } from "./s-tint";
 import { factoryState } from "./factory-reset";
-import { clearConcordanceSelection, concordanceMayHave, ecfsFilingId, focusConcordance, mountConcordance, onConcordanceCellTap } from "./fcc-concordance";
+import { clearConcordanceSelection, concordanceMayHave, ecfsFilingId, focusConcordance, onConcordanceCellTap } from "./fcc-concordance";
 import {
   FLEET_LAYERS,
   GLOBE_LAYERS,
@@ -314,9 +314,6 @@ export function createHud(
         <button type="button" class="tool starlink-btn" id="starlink-toggle" aria-expanded="false" aria-controls="starlink-sheet" title="Starlink — capacity, shells and FCC filings">
           <span class="tool-letters" aria-hidden="true">S</span><span class="sr">Starlink</span>
         </button>
-        <button type="button" class="tool conc-btn" id="conc-toggle" aria-expanded="false" aria-controls="conc-sheet" title="Concordance of FCC filings">
-          <span class="tool-letters" aria-hidden="true">C</span><span class="sr">Concordance</span>
-        </button>
         <button type="button" class="tool dish-btn" id="dish-toggle" aria-pressed="false" title="Location — this dish">
           ${DISH_ICON}<span class="sr">Location</span>
         </button>
@@ -330,12 +327,6 @@ export function createHud(
           ${CAPTURE_ICON}<span class="sr">Capture</span>
         </button>
       </div>
-      <section class="data-sheet" id="conc-sheet" aria-label="Concordance of FCC filings">
-        <article class="info-body">
-          <button type="button" class="conc-back" aria-label="Back to the full concordance">‹ Concordance</button>
-          <div class="fcc-conc" id="conc-only"></div>
-        </article>
-      </section>
       <section class="data-sheet" id="starlink-sheet">
         <article class="info-body">
           <button type="button" class="conc-back" aria-label="Back to the full Starlink page">‹ Starlink</button>
@@ -626,15 +617,6 @@ export function createHud(
   const slSheet = root.querySelector<HTMLElement>("#starlink-sheet")!;
   tintStarlinkPage(slSheet.querySelector<HTMLElement>(".info-body")!);
   const slToggle = root.querySelector<HTMLButtonElement>("#starlink-toggle")!;
-  /** C page: only the concordance matrix with its timeline; its own instance (selection, playback). */
-  const cSheet = root.querySelector<HTMLElement>("#conc-sheet")!;
-  const cToggle = root.querySelector<HTMLButtonElement>("#conc-toggle")!;
-  const cEnterFocus = () => {
-    if (cSheet.classList.contains("conc-focus")) return;
-    cSheet.classList.add("conc-focus");
-    cSheet.scrollTop = 0;
-  };
-  const cConc = mountConcordance(root.querySelector<HTMLElement>("#conc-only")!, { onCellTap: () => cEnterFocus() });
   const uiSheet = root.querySelector<HTMLElement>("#ui-sheet")!;
   const uiBtn = root.querySelector<HTMLButtonElement>("#ui-toggle")!;
   const captureBtn = root.querySelector<HTMLButtonElement>("#capture-toggle")!;
@@ -761,10 +743,7 @@ export function createHud(
   };
 
   const syncSheets = () => {
-    root.classList.toggle(
-      "sheet-open",
-      slSheet.classList.contains("open") || cSheet.classList.contains("open") || uiSheet.classList.contains("open"),
-    );
+    root.classList.toggle("sheet-open", slSheet.classList.contains("open") || uiSheet.classList.contains("open"));
   };
 
   /* Block focus: tapping a concordance cell (or an FCC filing link) leaves only the concordance matrix
@@ -775,25 +754,11 @@ export function createHud(
     slSheet.classList.remove("conc-focus");
     clearConcordanceSelection();
   };
-  const cUnfocus = () => {
-    if (!cSheet.classList.contains("conc-focus")) return;
-    cSheet.classList.remove("conc-focus");
-    cConc.clear();
-  };
-  const closeConc = () => {
-    cUnfocus();
-    cConc.pause();
-    cSheet.classList.remove("open");
-    cToggle.classList.remove("on");
-    cToggle.setAttribute("aria-expanded", "false");
-  };
-  /** Closes the S page, and the C page with it (only one data page is open at a time). */
   const closeAbout = () => {
     unfocusFiling();
     slSheet.classList.remove("open");
     slToggle.classList.remove("on");
     slToggle.setAttribute("aria-expanded", "false");
-    closeConc();
     syncSheets();
   };
 
@@ -1271,8 +1236,7 @@ export function createHud(
   const wireSheet = (btn: HTMLButtonElement, page: HTMLElement) => {
     btn.addEventListener("click", () => {
       if (page.classList.contains("conc-focus")) {
-        if (page === cSheet) cUnfocus();
-        else unfocusFiling();
+        unfocusFiling();
         page.scrollTop = 0;
         return;
       }
@@ -1289,11 +1253,6 @@ export function createHud(
     });
   };
   wireSheet(slToggle, slSheet);
-  wireSheet(cToggle, cSheet);
-  cSheet.querySelector(".conc-back")?.addEventListener("click", () => {
-    cUnfocus();
-    cSheet.scrollTop = 0;
-  });
   const enterFocus = () => {
     if (!slSheet.classList.contains("open")) slToggle.click();
     if (slSheet.classList.contains("conc-focus")) return;
