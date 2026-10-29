@@ -2,7 +2,8 @@ import { defaultHueFromHex, lookCss } from "./color";
 import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
 import { tintStarlinkPage } from "./s-tint";
 import { factoryState } from "./factory-reset";
-import { clearConcordanceSelection, concordanceMayHave, ecfsFilingId, focusConcordance, mountConcordance, onConcordanceCellTap } from "./fcc-concordance";
+import { clearConcordanceSelection, concordanceMayHave, ecfsFilingId, focusConcordance, mountConcordance } from "./fcc-concordance";
+import { RESET_ICON } from "./icons";
 import {
   FLEET_LAYERS,
   GLOBE_LAYERS,
@@ -119,10 +120,7 @@ const SAVE_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" st
   <rect x="8.2" y="13.8" width="9.6" height="7.1"/>
 </svg>`;
 
-const RESET_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M8.1 7.2a7.35 7.35 0 1 1-1.55 5.55"/>
-  <path d="M8.1 3.4v4.5H3.6"/>
-</svg>`;
+
 
 /** Ui page reference picker: one description per stack icon (facts from this app's data and
     well-established public Starlink practice). */
@@ -329,7 +327,6 @@ export function createHud(
       </div>
       <section class="data-sheet" id="starlink-sheet">
         <article class="info-body">
-          <button type="button" class="conc-back" aria-label="Unlock the selected filing">Unlock</button>
           <div id="fcc-conc" class="fcc-conc" data-notint></div>
           <p class="brand">Starlink</p>
           <h2>Capacity and power</h2>
@@ -617,7 +614,7 @@ export function createHud(
   /** Starlink pages (capacity, shells, new birds, FCC filings and concordance): their own top-bar mark. */
   const slSheet = root.querySelector<HTMLElement>("#starlink-sheet")!;
   tintStarlinkPage(slSheet.querySelector<HTMLElement>(".info-body")!);
-  /* Concordance first on the S page: its text, the matrix with playback, then (when a filing is locked)
+  /* Concordance first on the S page: its text, the matrix with playback, then (when a filing is selected)
      its associations, then the rest of the page in its usual order. Mounted after the tint, as before. */
   mountConcordance(slSheet.querySelector<HTMLElement>("#fcc-conc")!);
   const slToggle = root.querySelector<HTMLButtonElement>("#starlink-toggle")!;
@@ -750,15 +747,8 @@ export function createHud(
     root.classList.toggle("sheet-open", slSheet.classList.contains("open") || uiSheet.classList.contains("open"));
   };
 
-  /* Unlock: drops the locked filing (its associations go) so any block can be tapped again.
-     The S mark does the same while a filing is locked. */
-  const unfocusFiling = () => {
-    if (!slSheet.classList.contains("conc-focus")) return;
-    slSheet.classList.remove("conc-focus");
-    clearConcordanceSelection();
-  };
+  /** Closing S keeps the concordance selection: coming back shows the same filing and its links. */
   const closeAbout = () => {
-    unfocusFiling();
     slSheet.classList.remove("open");
     slToggle.classList.remove("on");
     slToggle.setAttribute("aria-expanded", "false");
@@ -1018,7 +1008,8 @@ export function createHud(
     layerHold.querySelector("#bright-reset")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
       /* One tap resets everything: every layer's hue, opacity and luminosity, every layer back on
-         (the mesh shells, and so the laser links, return with them), and Sgr A* scale to 1.
+         (the mesh shells, and so the laser links, return with them), Sgr A* scale to 1, and the S page
+         concordance selection is cleared.
          Written to storage at once, so no Save tap is needed. */
       const fresh = factoryState(LAYER_ORDER, factoryLook);
       for (const lid of LAYER_ORDER) {
@@ -1028,6 +1019,7 @@ export function createHud(
       }
       persistLook(lookMap);
       onRestoreAll();
+      clearConcordanceSelection();
       syncPower(layerOn[id]);
       if (id === "galaxy") showSgrScale(true);
       paintSgrScale(fresh.sgrScale);
@@ -1238,11 +1230,6 @@ export function createHud(
 
   const wireSheet = (btn: HTMLButtonElement, page: HTMLElement) => {
     btn.addEventListener("click", () => {
-      if (page.classList.contains("conc-focus")) {
-        unfocusFiling();
-        page.scrollTop = 0;
-        return;
-      }
       const open = !page.classList.contains("open");
       closeAbout();
       if (!open) return;
@@ -1256,26 +1243,14 @@ export function createHud(
     });
   };
   wireSheet(slToggle, slSheet);
-  /* Lock: a block tap (or a filing link) locks that filing; its associations show right under the matrix
-     and Unlock appears top left. The rest of the S page stays below. */
-  const enterFocus = (toTop: boolean) => {
-    if (!slSheet.classList.contains("open")) slToggle.click();
-    if (slSheet.classList.contains("conc-focus")) return;
-    slSheet.classList.add("conc-focus");
-    if (toTop) slSheet.scrollTop = 0;
-  };
+  /* A filing link anywhere selects that filing in the concordance (S opens at the top to show it). */
   const focusFiling = (id: string) => {
-    enterFocus(true);
+    if (!slSheet.classList.contains("open")) slToggle.click();
+    slSheet.scrollTop = 0;
     focusConcordance(id);
   };
-  // the primary trigger: a tap on any block of the concordance matrix
-  onConcordanceCellTap(() => enterFocus(false));
-  slSheet.querySelector(".conc-back")?.addEventListener("click", () => {
-    unfocusFiling();
-    slSheet.scrollTop = 0;
-  });
   /* Any FCC filing link in the app (an ECFS document the matrix knows) opens the focused S page
-     instead of leaving the app. The selected filing's own "Open on FCC ECFS" link still goes out. */
+     instead of leaving the app; that filing is selected. The selected filing's own "Open on FCC ECFS" link still goes out. */
   document.addEventListener(
     "click",
     (ev) => {

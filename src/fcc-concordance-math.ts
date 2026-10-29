@@ -48,17 +48,6 @@ export function sweepIndex(from: number, n: number, elapsed: number, duration: n
   return Math.max(0, Math.min(n, Math.floor(from + (Math.max(0, elapsed) / duration) * n)));
 }
 
-/**
- * Scroll needed to put a cell (viewport top/bottom) inside the clear band between the top of the
- * scroll view and whatever covers its lower part (the sticky readout). 0 when already clear
- * (unless `centre`); otherwise centres the cell in the band.
- */
-export function clearViewDelta(cellTop: number, cellBottom: number, viewTop: number, coverTop: number, margin = 12, centre = false): number {
-  const top = viewTop + margin, bottom = coverTop - margin;
-  if (!centre && cellTop >= top && cellBottom <= bottom) return 0;
-  return (cellTop + cellBottom) / 2 - (top + bottom) / 2;
-}
-
 export type Associations = {
   docket: number[];
   group: number[];

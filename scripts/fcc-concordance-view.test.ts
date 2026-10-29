@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearViewDelta, densitySizes, loopsByReveal, nextStop, revealCount, sweepIndex, yearStops } from "../src/fcc-concordance-math.ts";
+import { densitySizes, loopsByReveal, nextStop, revealCount, sweepIndex, yearStops } from "../src/fcc-concordance-math.ts";
 
 test("density sizes run on a square-root scale between min and max", () => {
   const links: [number[], number[], unknown[]][] = [[[], [], [1]], [[2, 3, 4, 5], [], []], [[1], [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], []]];
@@ -34,15 +34,6 @@ test("sweep reaches every filing at the end of the duration and clamps", () => {
   assert.equal(sweepIndex(0, 547, 6000, 12000), 273);
   assert.equal(sweepIndex(0, 547, 12000, 12000), 547);
   assert.equal(sweepIndex(300, 547, 99999, 12000), 547);
-});
-
-test("a cell hidden under the readout is scrolled into the clear band, a clear one is left alone", () => {
-  assert.equal(clearViewDelta(200, 213, 90, 500), 0);
-  const d = clearViewDelta(480, 493, 90, 400);
-  assert.ok(d > 0);
-  assert.equal(480 - d + 6.5, (90 + 12 + 400 - 12) / 2);
-  assert.ok(clearViewDelta(60, 73, 90, 400) < 0);
-  assert.equal(clearViewDelta(100, 113, 90, 400, 12, true), 106.5 - 245, "centre forces recentring even when clear");
 });
 
 test("associations split loose links into shared docket/topic and list every same-day filing", async () => {

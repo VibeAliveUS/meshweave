@@ -10,11 +10,12 @@
  *   loops and cells into two accumulation layers each frame; scrub, pause, jump to today. With
  *   prefers-reduced-motion it steps a year at a time instead.
  * - A tap on a cell (block) dims the layer and draws just that filing's loops; the readout lists all its
- *   associations (same docket, same group, shared secondary docket / band / topic, same day). In the S page a
- *   cell tap also opens the focused view: only the matrix on top and that readout below.
+ *   associations (same docket, same group, shared secondary docket / band / topic, same day) right below the
+ *   matrix. Another cell switches to it; the same cell again, the Reset by the timeline, or the global Reset clears it.
  */
+import { RESET_ICON } from "./icons";
 import { publicUrl } from "./public-url";
-import { associations, clearViewDelta, densitySizes, loopsByReveal, nextStop, revealCount, sweepIndex, yearStops } from "./fcc-concordance-math";
+import { associations, densitySizes, loopsByReveal, nextStop, revealCount, sweepIndex, yearStops } from "./fcc-concordance-math";
 
 type Node = { id: string; date: string; title: string; dockets: string[]; bucket: string };
 type LoopT = [number, number, 0 | 1 | 2];
@@ -103,15 +104,6 @@ function sizedCanvas(l: Layout): [HTMLCanvasElement, CanvasRenderingContext2D] {
   return [c, x];
 }
 
-/** Nearest scrolling ancestor (the info panel), or the document. */
-function scroller(el: HTMLElement): HTMLElement {
-  for (let e: HTMLElement | null = el.parentElement; e; e = e.parentElement) {
-    const oy = getComputedStyle(e).overflowY;
-    if ((oy === "auto" || oy === "scroll") && e.scrollHeight > e.clientHeight + 2) return e;
-  }
-  return (document.scrollingElement as HTMLElement) ?? document.documentElement;
-}
-
 type Loop = { path: Path2D; len: number };
 
 /* Focus from a filing link elsewhere in the app: select that filing in the (single) mounted matrix.
@@ -131,16 +123,9 @@ export function concordanceMayHave(id: string): boolean {
   return knownIds == null || knownIds.has(id);
 }
 
-/* Cell (block) tap: the S page listens to lock the filing (associations below the matrix); Unlock clears it. */
-let cellTapHandler: ((id: string) => void) | null = null;
 let clearImpl: (() => void) | null = null;
 
-/** Called with the filing id whenever a matrix cell is tapped (and selected). */
-export function onConcordanceCellTap(fn: (id: string) => void): void {
-  cellTapHandler = fn;
-}
-
-/** Drop the matrix selection (used when leaving the focused view). */
+/** Drop the matrix selection (the global Reset). */
 export function clearConcordanceSelection(): void {
   clearImpl?.();
 }
@@ -157,7 +142,7 @@ export function mountConcordance(host: HTMLElement): void {
     <p class="fcc-note">Every filing as a cell, oldest top-left, coloured by group (Unknown grey). Loops link related filings:
       <span class="fcc-conc-key k0"></span> same docket, chained to the nearest earlier filing ·
       <span class="fcc-conc-key k1"></span> same group, joining each docket thread ·
-      <span class="fcc-conc-key k2"></span> loose: a shared secondary docket, band or topic, or the same day. Tap a filing to lock it and see all its links below; Unlock (top left) clears it.</p>
+      <span class="fcc-conc-key k2"></span> loose: a shared secondary docket, band or topic, or the same day. Tap a filing to see all its links below; tap it again or Reset to clear.</p>
     <p class="fcc-note fcc-conc-counts">Loading…</p>
     <div class="fcc-conc-wrap"><canvas class="fcc-conc-canvas" role="img" aria-label="Loop diagram linking related SpaceX FCC filings"></canvas><div class="fcc-conc-mark" aria-hidden="true"></div></div>
     <div class="fcc-conc-tl" hidden>
@@ -165,6 +150,7 @@ export function mountConcordance(host: HTMLElement): void {
       <input type="range" class="fcc-conc-scrub" min="0" value="0" step="1" aria-label="Timeline: filings shown up to">
       <span class="fcc-conc-when" aria-live="polite"></span>
       <button type="button" class="fcc-conc-today">Today</button>
+      <button type="button" class="fcc-conc-reset" title="Reset: clear the selected filing" aria-label="Reset: clear the selected filing" disabled>${RESET_ICON}</button>
     </div>
     <div class="fcc-conc-readout" hidden></div>`;
   const wrap = host.querySelector<HTMLElement>(".fcc-conc-wrap")!;
@@ -177,6 +163,7 @@ export function mountConcordance(host: HTMLElement): void {
   const scrub = host.querySelector<HTMLInputElement>(".fcc-conc-scrub")!;
   const when = host.querySelector<HTMLElement>(".fcc-conc-when")!;
   const todayBtn = host.querySelector<HTMLButtonElement>(".fcc-conc-today")!;
+  const resetBtn = host.querySelector<HTMLButtonElement>(".fcc-conc-reset")!;
   const ctx = canvas.getContext("2d")!;
 
   let data: Data | null = null;
@@ -443,28 +430,6 @@ export function mountConcordance(host: HTMLElement): void {
     mark.style.top = `${pos[i].y - 22}px`;
   }
 
-  /** Scroll so cell i sits in the clear band above the sticky readout (re-measured: the readout may unstick). */
-  function revealCell(i: number, centre: boolean) {
-    placeMark(i);
-    const sc = scroller(host);
-    const isDoc = sc === document.scrollingElement || sc === document.documentElement;
-    let moved = centre;
-    for (let pass = 0; pass < 3; pass++) {
-      const m = mark.getBoundingClientRect();
-      const viewTop = isDoc ? 0 : sc.getBoundingClientRect().top;
-      const viewBottom = isDoc ? window.innerHeight : sc.getBoundingClientRect().bottom;
-      const rr = readout.hidden ? null : readout.getBoundingClientRect();
-      const coverTop = rr && rr.top < viewBottom ? Math.max(viewTop + 60, rr.top) : viewBottom;
-      // once we have scrolled, the readout may have unstuck and moved: recentre in the new clear band
-      const delta = clearViewDelta(m.top + 8, m.bottom - 8, viewTop, coverTop, 12, moved);
-      if (Math.abs(delta) < 4) break;
-      const before = sc.scrollTop;
-      sc.scrollTop += delta;
-      if (sc.scrollTop === before) break;
-      moved = true;
-    }
-  }
-
   function item(j: number, note?: string): string {
     const n = data!.nodes[j];
     return `<li><button type="button" class="fcc-conc-item" data-i="${j}"><span class="fcc-conc-dot" style="background:${COLOR[n.bucket] ?? COLOR.unknown}"></span><span class="fcc-date">${esc(niceDate(n.date))}</span> <span class="fcc-conc-t">${esc(n.title)}</span>${note ? `<span class="fcc-conc-why">${esc(note)}</span>` : ""}</button></li>`;
@@ -492,7 +457,6 @@ export function mountConcordance(host: HTMLElement): void {
         <span class="fcc-conc-dot" style="background:${COLOR[n.bucket] ?? COLOR.unknown}"></span>
         <span class="fcc-date">${esc(niceDate(n.date))}</span>
         <span class="fcc-count fcc-conc-total">${total} related</span>
-        <button type="button" class="fcc-conc-close" aria-label="Clear selection">×</button>
       </div>
       <div class="fcc-conc-title">${esc(n.title)}</div>
       <div class="fcc-note">Docket${n.dockets.length === 1 ? "" : "s"}: ${n.dockets.length ? esc(n.dockets.join(", ")) : "none"} · Group: ${esc(LABEL[n.bucket] ?? n.bucket)}</div>
@@ -503,19 +467,15 @@ export function mountConcordance(host: HTMLElement): void {
       ${section(3, `Same day · ${niceDate(n.date)}`, a.sameDay.map((j) => ({ j })), "No other filing on this day.")}`;
   }
 
-  const focused = () => host.closest(".conc-focus") != null;
-
   function select(i: number, jump = false) {
     sel = i;
+    resetBtn.disabled = i < 0;
     renderReadout();
     cancelAnimationFrame(anim);
     if (i < 0) { progress = 1; draw(); return; }
-    // focused S page: the matrix stays put on a cell tap; a jump from the details brings its cell into view.
-    // Otherwise a jump centres the cell above the sticky readout; a tap only scrolls if the readout covers it.
-    if (focused()) {
-      placeMark(i);
-      if (jump) mark.scrollIntoView({ block: "nearest" });
-    } else revealCell(i, jump);
+    // the matrix stays put on a block tap; a jump from the links list brings its block into view
+    placeMark(i);
+    if (jump) mark.scrollIntoView({ block: "nearest" });
     if (reducedMotion()) { progress = 1; draw(); return; }
     const t0 = performance.now();
     const step = (t: number) => {
@@ -547,7 +507,7 @@ export function mountConcordance(host: HTMLElement): void {
 
   function setK(v: number) {
     k = Math.max(0, Math.min(N(), v));
-    if (k < N() && sel >= 0) { sel = -1; renderReadout(); }
+    // the selection (and its links list) stays through playback and scrubbing; it is drawn again at "All"
     draw();
     syncControls();
   }
@@ -593,6 +553,10 @@ export function mountConcordance(host: HTMLElement): void {
     stopPlay();
     setK(Number(scrub.value));
   });
+  resetBtn.addEventListener("click", () => {
+    expanded.clear();
+    select(-1);
+  });
   todayBtn.addEventListener("click", () => {
     stopPlay();
     setK(N());
@@ -600,8 +564,6 @@ export function mountConcordance(host: HTMLElement): void {
 
   canvas.addEventListener("click", (e) => {
     if (!data || !L) return;
-    // locked (S page focus): block taps do nothing until Unlock
-    if (focused()) return;
     const r = canvas.getBoundingClientRect();
     const i = hit(((e.clientX - r.left) * L.w) / r.width, ((e.clientY - r.top) * L.h) / r.height);
     if (k < N()) {
@@ -610,21 +572,14 @@ export function mountConcordance(host: HTMLElement): void {
       stopPlay();
       setK(N());
     }
-    if (i < 0) {
-      if (!focused()) { expanded.clear(); select(-1); }
-      return;
-    }
-    // a block tap opens (or updates) the focused view; outside it, tapping the selected block again clears it
-    if (i === sel && !focused() && !cellTapHandler) { expanded.clear(); select(-1); return; }
-    cellTapHandler?.(data.nodes[i].id);
-    if (i === sel) return;
+    if (i < 0) return;
+    // tap a block: show its links; another block: switch to it; the same block again: clear
     expanded.clear();
-    select(i);
+    select(i === sel ? -1 : i);
   });
   readout.addEventListener("click", (e) => {
     const t = (e.target as HTMLElement).closest<HTMLElement>("button");
     if (!t) return;
-    if (t.classList.contains("fcc-conc-close")) { expanded.clear(); select(-1); return; }
     if (t.classList.contains("fcc-conc-more")) {
       const kk = Number(t.dataset.k);
       if (expanded.has(kk)) expanded.delete(kk); else expanded.add(kk);

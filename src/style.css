@@ -1766,12 +1766,10 @@ a.home-star {
 .fcc-conc-key.k2 { border-top: 1px solid rgba(207, 201, 187, 0.6); }
 .fcc-conc-key.k3 { border-top: 1.4px dotted rgba(207, 201, 187, 0.85); }
 .fcc-conc-total { margin-left: auto; }
-.fcc-conc-total + .fcc-conc-close { margin-left: 0; }
 .fcc-conc-readout { position: sticky; bottom: 0; z-index: 2; max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
   margin-top: 8px; padding: 10px 12px 12px; background: rgba(14, 14, 18, 0.94); border: 1px solid var(--glass-line); border-radius: var(--radius);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .fcc-conc-top { display: flex; align-items: center; gap: 6px; }
-.fcc-conc-close { margin-left: auto; min-width: 44px; min-height: 32px; background: none; border: 0; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
 .fcc-conc-title { font-weight: 600; margin: 2px 0 3px; color: var(--ink); }
 .fcc-conc-link { display: inline-block; margin: 4px 0 6px; color: var(--neon-eq); }
 .fcc-conc-dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 2.5px; margin-right: 4px; vertical-align: 1px; }
@@ -2070,47 +2068,21 @@ html.web #ui-sheet .ui-guide {
   padding-right: 10px;
 }
 
-/* S page: the concordance (text, matrix, playback) comes first. A tapped filing is LOCKED: its
-   associations show right under the matrix, the rest of the page stays below, and Unlock sits
-   top left (sticky) until tapped. */
+/* S page: the concordance (text, matrix, playback) comes first; a selected filing's links sit right
+   under the matrix (not sticky), then the rest of the page. */
 #fcc-conc.fcc-conc {
   margin-top: 0;
 }
-.conc-back {
-  display: none;
-}
-#starlink-sheet.conc-focus .conc-back {
-  display: block;
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  min-height: 36px;
-  margin: 0 0 4px;
-  padding: 4px 14px;
-  border: 1px solid color-mix(in srgb, var(--neon-eq) 60%, transparent);
-  border-radius: 18px;
-  background: rgba(7, 7, 8, 0.92);
-  color: var(--neon-eq);
-  font: inherit;
-  font-size: 0.95em;
-  cursor: pointer;
-}
-#starlink-sheet.conc-focus .info-body {
-  padding-top: 4px;
-}
-#starlink-sheet.conc-focus .fcc-conc-readout {
+#fcc-conc .fcc-conc-readout {
   position: static;
   max-height: none;
   overflow: visible;
   margin-top: 8px;
   padding-bottom: 8px;
 }
-#starlink-sheet.conc-focus .fcc-conc-close {
-  display: none;
-}
-#starlink-sheet:not(.conc-focus) .fcc-conc-readout {
-  display: none;
-}
+.fcc-conc-reset { flex: none; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid var(--glass-line); background: none; color: var(--gold); cursor: pointer; }
+.fcc-conc-reset svg { width: 18px; height: 18px; }
+.fcc-conc-reset:disabled { color: var(--muted); opacity: 0.45; cursor: default; }
 
 /* S page term tint (src/s-tint.ts): soft pastels by category, S page only. */
 #starlink-sheet .tn-power { color: var(--tn-power, #F4C7A1); }

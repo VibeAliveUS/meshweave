@@ -63,7 +63,7 @@ export function tintSegments(text: string): Seg[] {
   return out;
 }
 
-const SKIP = "a, h2, h3, .brand, summary, [data-notint], button.conc-back, .fcc-conc-tl, script, style, svg, canvas, input, textarea, select, .tn";
+const SKIP = "a, h2, h3, .brand, summary, [data-notint], .fcc-conc-tl, script, style, svg, canvas, input, textarea, select, .tn";
 
 function tintNode(t: Text): void {
   const s = t.nodeValue ?? "";
