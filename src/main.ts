@@ -74,7 +74,7 @@ const hud = createHud(
 }
 
 if (nativeHandler()) {
-  /* In the app "/" would just reload the globe; the Stargazer mark goes to vibealive.us instead. */
+  /* In the app "/" would just reload the globe; the VibeAlive V mark goes to vibealive.us instead. */
   const home = hudRoot.querySelector<HTMLAnchorElement>("a.home-star");
   if (home) home.href = "https://vibealive.us/";
 }

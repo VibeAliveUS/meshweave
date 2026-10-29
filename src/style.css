@@ -1233,7 +1233,7 @@ html.web .data-sheet .info-body {
 
 
 
-/* Stargazer → home (museum /) */
+/* VibeAlive mark → vibealive.us (native shell) / home (web) */
 a.home-star {
   display: grid;
   place-items: center;
@@ -1244,12 +1244,15 @@ a.home-star {
   background: #0c0b0a;
   box-shadow: 0 0 12px rgba(230, 217, 200, 0.2);
 }
-a.home-star img {
-  width: 70%;
-  height: 70%;
-  object-fit: cover;
+/* VibeAlive mark: a single V filled with a rainbow gradient across the letter. */
+a.home-star .home-v {
   display: block;
-  border-radius: 8px;
+  font: 800 calc(var(--top-btn) * 0.62) / 1 var(--sans, -apple-system, system-ui, sans-serif);
+  background: linear-gradient(90deg, #ff3b3b, #ff9f1a, #ffe14a, #3ee07a, #2fb8ff, #5b6cff, #b14bff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 /* Glass chips (option B): round frosted chips for layer tiles and Equipment. */

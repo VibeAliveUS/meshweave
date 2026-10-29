@@ -4424,9 +4424,7 @@ void main() {`).replace("#include <map_fragment>",`#include <map_fragment>
 `,Pv=1,Dv=1,In=0,Bs=2.25,fu="meshweave.layerLook.v1",Iv=["globalweave.layerLook.v1","orbitweave.layerLook.v1"];function Un(n){return Yr.includes(n)}function rs(n){return Math.max(In,Math.min(Bs,n))}function as(n){return(n%360+360)%360}function zs(n){return Math.max(0,Math.min(1,n))}function sa(n){return{lum:Pv,hue:ss(De[n]),opacity:Dv}}function Uv(){const n=Object.fromEntries(Sn.map(t=>[t,sa(t)]));try{const t=[fu,...Iv].map(i=>localStorage.getItem(i)).find(i=>i),e=JSON.parse(t||"");if(e&&typeof e=="object")for(const i of Sn){const s=e[i];if(!s||typeof s!="object")continue;const r=Number(s.lum),a=Number(s.hue),o=Number(s.opacity);if(Number.isFinite(r)&&(n[i].lum=rs(r)),Number.isFinite(a)&&(n[i].hue=as(a)),Number.isFinite(o)&&(n[i].opacity=zs(o)),Un(i))if(s.own===!0)n[i].own=!0;else if(s.own===!1)n[i].own=!1;else{const l=sa(i);(n[i].hue!==l.hue||Math.abs(n[i].lum-l.lum)>.001)&&(n[i].own=!0)}}}catch{}return n}function Kc(n){try{localStorage.setItem(fu,JSON.stringify(n))}catch{}}function Nv(n,t,e,i,s,r,a,o,l,c,h,u=()=>{}){var w,F,V,W;n.innerHTML=`
     <div class="chrome">
       <div class="toolbar">
-        <a class="tool home-star" href="/" title="The Stargazer" aria-label="The Stargazer — home">
-          <img src="icons/stargazer-icon.svg" width="26" height="26" alt="" />
-        </a>
+        <a class="tool home-star" href="/"><span class="home-v">V</span></a>
         <button type="button" class="tool ui-btn" id="ui-toggle" aria-expanded="false" aria-controls="ui-sheet" title="Ui — gestures and controls">
           <span class="tool-letters" aria-hidden="true">Ui</span><span class="sr">Ui</span>
         </button>

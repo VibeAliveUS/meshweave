@@ -348,9 +348,7 @@ export function createHud(
   root.innerHTML = `
     <div class="chrome">
       <div class="toolbar">
-        <a class="tool home-star" href="/" title="The Stargazer" aria-label="The Stargazer — home">
-          <img src="icons/stargazer-icon.svg" width="26" height="26" alt="" />
-        </a>
+        <a class="tool home-star" href="/"><span class="home-v">V</span></a>
         <button type="button" class="tool ui-btn" id="ui-toggle" aria-expanded="false" aria-controls="ui-sheet" title="Ui — gestures and controls">
           <span class="tool-letters" aria-hidden="true">Ui</span><span class="sr">Ui</span>
         </button>
