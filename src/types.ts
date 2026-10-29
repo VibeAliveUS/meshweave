@@ -114,22 +114,22 @@ export const LAYER_LABEL: Record<LayerId, string> = {
 };
 
 export const LAYER_HINT: Record<LayerId, string> = {
-  leo53: "Operational Starlink in the ~53° shells",
-  leo43: "Operational Starlink in the ~43° shells",
-  vleo: "Operational Starlink in the ~330–370 km VLEO shells",
-  newest: "Strobes the spacecraft from the three most recent Starlink launches in the catalog",
-  dtc: "Direct to Cell satellites (\"[DTC]\" in the CelesTrak name) with a cell-tower ripple",
-  polar: "70° and sun-synchronous planes",
-  raising: "Below shell altitude, still climbing",
-  deorbit: "Low altitude, likely leaving orbit",
-  gateway: "Live Ka/E-band gateway earth stations",
-  planned: "Filed or reported, not confirmed live",
-  feeder: "One gateway to one satellite above a 25° mask",
-  orbit: "96-minute SGP4 trail of the selected spacecraft",
-  earth: "Night globe: hue and luminosity of city lights",
-  coast: "Glowing continent outlines on the night globe",
-  galaxy: "Galactic equator in the Gaia dust lane, plus lensed Sagittarius A*",
-  shells: "Soft glowing rings for the Gen2 shells the FCC authorized in DA 26-36 (Jan 2026)",
+  leo53: "Operational Starlink satellites in the ~53° shells.",
+  leo43: "Operational Starlink satellites in the ~43° shells.",
+  vleo: "Operational Starlink satellites in the ~330–370 km VLEO shells.",
+  newest: "Spacecraft from the three most recent Starlink launches in the catalog, shown strobing.",
+  dtc: "Direct to Cell satellites, marked “[DTC]” in the CelesTrak name, shown with a cell-tower ripple.",
+  polar: "Starlink satellites in the 70° and sun-synchronous planes.",
+  raising: "Satellites below shell altitude, still climbing.",
+  deorbit: "Satellites at low altitude, likely leaving orbit.",
+  gateway: "Live Ka/E-band gateway earth stations.",
+  planned: "Gateway sites filed or reported, not confirmed live.",
+  feeder: "A link from one gateway to one satellite above a 25° mask.",
+  orbit: "A 96-minute SGP4 trail of the selected spacecraft.",
+  earth: "The night globe, showing the hue and luminosity of city lights.",
+  coast: "Glowing continent outlines on the night globe.",
+  galaxy: "The galactic equator in the Gaia dust lane, plus a lensed Sagittarius A*.",
+  shells: "Soft glowing rings for the Gen2 shells the FCC authorized in DA 26-36 (Jan 2026).",
 };
 
 export const LAYER_INFO: Record<LayerId, { name: string; type: string; capabilities: string; detail: string }> = {
