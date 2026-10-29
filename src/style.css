@@ -2046,7 +2046,8 @@ a.home-star {
   word-spacing: normal;
   overflow-wrap: normal;
   word-break: normal;
-  hyphens: manual;
+  -webkit-hyphens: none;
+  hyphens: none;
 }
 #hud .copy-pane .layer-info .sheet {
   margin: 0;
@@ -2098,11 +2099,26 @@ html.web #ui-sheet .ui-guide {
   column-count: auto;
   padding: 14px 10px calc(36px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
 }
-#ui-sheet .ui-guide p,
-#ui-sheet .ui-pick-desc p {
+#ui-sheet .ui-guide p {
   text-align: justify;
   -webkit-hyphens: auto;
   hyphens: auto;
+}
+/* Stack notes on the Ui page: same 18px left-aligned style as the stack output, even word spacing,
+   no hyphenation and no mid-word breaks. */
+#ui-sheet .ui-pick-desc {
+  font-size: 18px;
+}
+#ui-sheet .ui-pick-desc p {
+  font-size: 1em;
+  line-height: 1.25;
+  text-align: left;
+  -webkit-hyphens: none;
+  hyphens: none;
+  letter-spacing: normal;
+  word-spacing: normal;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 #ui-sheet .ui-pick-desc {
   padding-left: 6px;

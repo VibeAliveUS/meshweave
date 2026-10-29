@@ -145,20 +145,21 @@ const UI_PICK_DESC: Record<LayerId, string> = {
   gateway:
     "Live ground stations: large Ka- and E-band dishes that hand satellite traffic into fiber and the internet, from public FCC and community lists. In this app the gold dish path exits through one of these. Laser links let traffic cross oceans and remote areas between gateways. Live load is not public.",
   planned:
-    "Gateway sites that are filed, reported or under construction, not confirmed live. Drawn dimmer for siting context and never used as the dish path’s exit.",
+    "Gateway sites that are filed, reported or under construction, not yet confirmed live, from the same public FCC and community lists as the live gateways. They are drawn dimmer than live gateways so you can see where new ground stations are coming, and the gold dish path never exits through one of them.",
   feeder:
-    "A modeled gateway uplink: each live gateway locks to one satellite overhead, preferring the highest one above a 25° elevation mask. It shows where traffic plausibly lands on Earth, not a live map of any session.",
+    "A modeled gateway uplink, drawn as a line from each live gateway up to one satellite overhead. Each gateway locks to one satellite, and each satellite to one gateway, preferring the highest one above a 25° elevation mask; that is how this globe picks where traffic lands after its laser hops. It is a model, not a live map of any session.",
   orbit:
-    "About 96 minutes of the selected or dish-locked satellite’s path, roughly one trip around Earth. Built from public SGP4 elements; Earth turns underneath during that time, so the trail does not close on itself.",
+    "About 96 minutes of the selected or dish-locked satellite’s path, roughly one trip around Earth. It is built from public SGP4 elements, and Earth turns underneath during that time, so the trail does not close on itself. Tap a satellite or lock the dish to draw it, and turn the layer off to hide it.",
   earth:
-    "The night Earth with city lights and its atmosphere. Turning it off leaves satellites and coastlines hanging in empty sky.",
-  coast: "Glowing outlines of the continents on the night globe: map-style coastlines, not political borders.",
+    "The dark night Earth with its city lights and atmosphere, with hue and brightness set by this tile’s sliders. It is separate from the continent outlines and the Milky Way overlay. Turning it off hides the globe and its atmosphere, leaving satellites and coastlines hanging in empty sky.",
+  coast:
+    "Glowing outlines of the continents drawn on the night globe, so the land stays readable against the dark Earth. These are map-style coastlines, not political borders. Their hue and brightness follow this tile’s sliders, and turning the layer off hides the glow.",
   shells:
-    "Soft rings, one per Gen2 shell the FCC authorized in DA 26-36 (Space Bureau, January 2026), each drawn at its altitude and tilt. Reference only, not satellites. The bands: " +
+    "Soft glowing rings, one per Gen2 shell the FCC authorized in DA 26-36 (Space Bureau, January 2026), each drawn at its authorized altitude and tilt. They are reference rings, not satellites; each is one sample plane. The bands: " +
     FCC_SHELLS.map((b) => `${b.altKm} km at ${b.incDeg}°${b.note ? ` (${b.note})` : ""}`).join("; ") +
     ".",
   galaxy:
-    "The Milky Way band along the galactic equator in the Gaia star map, with Sagittarius A*, the supermassive black hole at the centre of our galaxy, drawn as a lensed ring.",
+    "The Milky Way band along the galactic equator in the Gaia star map, with Sagittarius A*, the supermassive black hole at the centre of our galaxy, drawn as a lensed ring that Earth can pass in front of. It follows the real sky as the globe spins and the clock runs. This is an educational overlay, not a science-grade black-hole render.",
 };
 
 function uiPickerHtml(): string {
@@ -1316,18 +1317,18 @@ export function createHud(
   const uiStack = root.querySelector<HTMLElement>("#ui-stack")!;
   const uiDesc = root.querySelector<HTMLElement>("#ui-pick-desc")!;
   let uiPicked: LayerId | null = null;
-  /** Largest font that lets the description fit its box. */
+  /** Notes use one fixed size (18px, the stack note size). Only if a note would overflow its box does it
+      step down, 0.5px at a time, just far enough to fit. No fit-to-fill growth. */
+  const UI_DESC_FS = 18;
   const fitUiDesc = () => {
     if (!uiPicked || !uiDesc.clientHeight) return;
-    let lo = 14;
-    let hi = 72;
-    while (hi - lo > 0.5) {
-      const mid = (lo + hi) / 2;
-      uiDesc.style.fontSize = `${mid}px`;
-      if (uiDesc.scrollHeight <= uiDesc.clientHeight + 1 && uiDesc.scrollWidth <= uiDesc.clientWidth + 1) lo = mid;
-      else hi = mid;
+    let fs = UI_DESC_FS;
+    uiDesc.style.fontSize = `${fs}px`;
+    while (fs > 12 && (uiDesc.scrollHeight > uiDesc.clientHeight + 1 || uiDesc.scrollWidth > uiDesc.clientWidth + 1)) {
+      fs -= 0.5;
+      uiDesc.style.fontSize = `${fs}px`;
     }
-    uiDesc.style.fontSize = `${Math.floor(lo)}px`;
+    uiDesc.dataset.fs = String(fs);
   };
   const pickUi = (id: LayerId | null) => {
     uiPicked = id;
