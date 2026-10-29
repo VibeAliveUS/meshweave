@@ -872,7 +872,8 @@ html.web .data-sheet .info-body {
   overflow: visible;
 }
 
-.starlink-btn {
+.starlink-btn,
+.conc-btn {
   color: var(--neon-eq);
 }
 
@@ -2034,7 +2035,9 @@ a.home-star {
 
 /* Starlink page: text spans the full width, justified, with small edge padding. */
 #starlink-sheet .info-body,
-html.web #starlink-sheet .info-body {
+html.web #starlink-sheet .info-body,
+#conc-sheet .info-body,
+html.web #conc-sheet .info-body {
   max-width: none;
   width: auto;
   margin: 0;
@@ -2074,7 +2077,8 @@ html.web #ui-sheet .ui-guide {
 .conc-back {
   display: none;
 }
-#starlink-sheet.conc-focus .conc-back {
+#starlink-sheet.conc-focus .conc-back,
+#conc-sheet.conc-focus .conc-back {
   display: block;
   position: sticky;
   top: 0;
@@ -2089,7 +2093,8 @@ html.web #ui-sheet .ui-guide {
   font-size: 0.95em;
   cursor: pointer;
 }
-#starlink-sheet.conc-focus .info-body {
+#starlink-sheet.conc-focus .info-body,
+#conc-sheet.conc-focus .info-body {
   padding-top: 4px;
 }
 #starlink-sheet.conc-focus .info-body > :not(.conc-back):not(#fcc-box),
@@ -2097,23 +2102,40 @@ html.web #ui-sheet .ui-guide {
 #starlink-sheet.conc-focus #fcc-conc > :not(.fcc-conc-wrap):not(.fcc-conc-tl):not(.fcc-conc-readout) {
   display: none !important;
 }
-#starlink-sheet.conc-focus .fcc-conc {
+#starlink-sheet.conc-focus .fcc-conc,
+#conc-sheet.conc-focus .fcc-conc {
   margin-top: 0;
 }
-#starlink-sheet.conc-focus .fcc-conc-wrap {
+#starlink-sheet.conc-focus .fcc-conc-wrap,
+#conc-sheet.conc-focus .fcc-conc-wrap {
   margin-top: 0;
 }
-#starlink-sheet.conc-focus .fcc-conc-readout {
+#starlink-sheet.conc-focus .fcc-conc-readout,
+#conc-sheet.conc-focus .fcc-conc-readout {
   position: static;
   max-height: none;
   overflow: visible;
 }
-#starlink-sheet.conc-focus .fcc-conc-close {
+#starlink-sheet.conc-focus .fcc-conc-close,
+#conc-sheet.conc-focus .fcc-conc-close {
   display: none;
 }
-#starlink-sheet.conc-focus .fcc-conc-readout {
+#starlink-sheet.conc-focus .fcc-conc-readout,
+#conc-sheet.conc-focus .fcc-conc-readout {
   margin-top: 8px;
   padding-bottom: 8px;
+}
+
+/* C page: only the concordance matrix and its timeline bar (heading, key and counts stay on the S page).
+   A block tap adds the focused view: the filing's associations below the matrix and "‹ Concordance". */
+#conc-sheet #conc-only > :not(.fcc-conc-wrap):not(.fcc-conc-tl):not(.fcc-conc-readout) {
+  display: none !important;
+}
+#conc-sheet:not(.conc-focus) .fcc-conc-readout {
+  display: none !important;
+}
+#conc-sheet .fcc-conc {
+  margin-top: 0;
 }
 
 /* S page term tint (src/s-tint.ts): soft pastels by category, S page only. */

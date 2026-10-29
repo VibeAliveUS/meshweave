@@ -114,12 +114,35 @@ function scroller(el: HTMLElement): HTMLElement {
 
 type Loop = { path: Path2D; len: number };
 
-/* Focus from a filing link elsewhere in the app: select that filing in the (single) mounted matrix.
-   A request made before the matrix or its data exists is held and applied once it loads. */
-let focusImpl: ((id: string) => boolean) | null = null;
+/* Each mounted matrix (the S page's, and the C page's) is its own instance with its own selection,
+   timeline and timers. The module-level calls below drive the PRIMARY instance (the S page's), so the
+   S page's filing links and block focus work exactly as before; other instances use their handle. */
+export type ConcordanceHandle = {
+  /** Select and highlight filing `id` (now, or as soon as the data has loaded). */
+  focus(id: string): void;
+  /** Drop the selection. */
+  clear(): void;
+  /** Stop the timeline playback (if running). */
+  pause(): void;
+};
+export type ConcordanceOptions = {
+  /** Called with the filing id whenever a block is tapped (and selected). */
+  onCellTap?: (id: string) => void;
+  /** Drive this instance from the module-level calls (focusConcordance, clearConcordanceSelection, onConcordanceCellTap). */
+  primary?: boolean;
+};
+
+let primary: ConcordanceHandle | null = null;
 let pendingFocus: string | null = null;
 let knownIds: Set<string> | null = null;
+let primaryCellTap: ((id: string) => void) | null = null;
 
+/** One fetch of the (read-only) data, shared by every instance. */
+let dataLoad: Promise<Data> | null = null;
+const loadData = () =>
+  (dataLoad ??= fetch(publicUrl("data/fcc-concordance.json")).then((r) =>
+    r.ok ? (r.json() as Promise<Data>) : Promise.reject(new Error(String(r.status))),
+  ));
 /** ECFS document id in a filing URL (www.fcc.gov/ecfs/document/<id>/…), or null. */
 export function ecfsFilingId(href: string): string | null {
   const m = /fcc\.gov\/ecfs\/document\/([^/?#]+)/i.exec(href);
@@ -131,27 +154,23 @@ export function concordanceMayHave(id: string): boolean {
   return knownIds == null || knownIds.has(id);
 }
 
-/* Cell (block) tap: the S page listens to switch to the focused view; it can also clear the selection. */
-let cellTapHandler: ((id: string) => void) | null = null;
-let clearImpl: (() => void) | null = null;
-
-/** Called with the filing id whenever a matrix cell is tapped (and selected). */
+/** Called with the filing id whenever a block of the primary (S page) matrix is tapped. */
 export function onConcordanceCellTap(fn: (id: string) => void): void {
-  cellTapHandler = fn;
+  primaryCellTap = fn;
 }
 
-/** Drop the matrix selection (used when leaving the focused view). */
+/** Drop the primary matrix selection (used when leaving the S page's focused view). */
 export function clearConcordanceSelection(): void {
-  clearImpl?.();
+  primary?.clear();
 }
 
-/** Select and highlight filing `id` in the matrix (now, or as soon as it has loaded). */
+/** Select and highlight filing `id` in the primary matrix (now, or as soon as it has loaded). */
 export function focusConcordance(id: string): void {
-  if (focusImpl && focusImpl(id)) return;
-  pendingFocus = id;
+  if (primary) primary.focus(id);
+  else pendingFocus = id;
 }
 
-export function mountConcordance(host: HTMLElement): void {
+export function mountConcordance(host: HTMLElement, opts: ConcordanceOptions = { primary: true }): ConcordanceHandle {
   host.innerHTML = `
     <h3 class="fcc-sub">Concordance</h3>
     <p class="fcc-note">Every filing as a cell, oldest top-left, coloured by group (Unknown grey). Loops link related filings:
@@ -200,6 +219,10 @@ export function mountConcordance(host: HTMLElement): void {
   let acc: { loops: HTMLCanvasElement; lctx: CanvasRenderingContext2D; cells: HTMLCanvasElement; cctx: CanvasRenderingContext2D; k: number; l: number } | null = null;
 
   const N = () => data?.nodes.length ?? 0;
+  const cellTap = (id: string) => (opts.primary ? primaryCellTap : opts.onCellTap)?.(id);
+  const hasCellTap = () => (opts.primary ? primaryCellTap : opts.onCellTap) != null;
+  let focusImpl: ((id: string) => boolean) | null = null;
+  let waiting: string | null = null;
 
   function buildPath(a: number, b: number, squiggle: boolean): Loop {
     const A = pos[a], B = pos[b], l = L!;
@@ -613,8 +636,8 @@ export function mountConcordance(host: HTMLElement): void {
       return;
     }
     // a block tap opens (or updates) the focused view; outside it, tapping the selected block again clears it
-    if (i === sel && !focused() && !cellTapHandler) { expanded.clear(); select(-1); return; }
-    cellTapHandler?.(data.nodes[i].id);
+    if (i === sel && !focused() && !hasCellTap()) { expanded.clear(); select(-1); return; }
+    cellTap(data.nodes[i].id);
     if (i === sel) return;
     expanded.clear();
     select(i);
@@ -632,8 +655,30 @@ export function mountConcordance(host: HTMLElement): void {
     if (t.dataset.i) { expanded.clear(); select(Number(t.dataset.i), true); }
   });
 
-  fetch(publicUrl("data/fcc-concordance.json"))
-    .then((r) => (r.ok ? (r.json() as Promise<Data>) : Promise.reject(new Error(String(r.status)))))
+  const handle: ConcordanceHandle = {
+    focus(id: string) {
+      if (focusImpl && focusImpl(id)) return;
+      waiting = id;
+    },
+    clear() {
+      expanded.clear();
+      if (sel >= 0) select(-1);
+    },
+    pause() {
+      if (!playing) return;
+      stopPlay();
+      if (data) syncControls();
+    },
+  };
+  if (opts.primary) {
+    primary = handle;
+    if (pendingFocus) {
+      waiting = pendingFocus;
+      pendingFocus = null;
+    }
+  }
+
+  loadData()
     .then((d) => {
       data = d;
       k = d.nodes.length;
@@ -649,7 +694,6 @@ export function mountConcordance(host: HTMLElement): void {
       window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener?.("change", () => relayout());
       relayout();
       knownIds = new Set(d.nodes.map((nd) => nd.id));
-      clearImpl = () => { expanded.clear(); if (sel >= 0) select(-1); };
       focusImpl = (id: string) => {
         const i = d.nodes.findIndex((nd) => nd.id === id);
         if (i < 0) return false;
@@ -659,9 +703,9 @@ export function mountConcordance(host: HTMLElement): void {
         select(i);
         return true;
       };
-      if (pendingFocus) {
-        const id = pendingFocus;
-        pendingFocus = null;
+      if (waiting) {
+        const id = waiting;
+        waiting = null;
         requestAnimationFrame(() => focusImpl?.(id));
       }
     })
@@ -670,4 +714,5 @@ export function mountConcordance(host: HTMLElement): void {
       tlBar.remove();
       countsEl.textContent = "Concordance data unavailable in this build.";
     });
+  return handle;
 }
