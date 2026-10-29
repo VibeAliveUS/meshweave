@@ -121,7 +121,9 @@ canvas#globe {
 }
 
 .dock {
-  /* The icon column is gone from the globe view (it lives on the Ui page); only the slider column remains. */
+  /* Row-reverse flex: the icon column is pinned to the right edge and the sliders open inboard of it.
+     (A two-column grid here pushed the icons a column to the right while the width animated, so the
+     stack jumped right and back on every expand / collapse.) */
   display: flex;
   flex-direction: row-reverse;
   justify-content: flex-start;
@@ -132,10 +134,55 @@ canvas#globe {
   padding: 0;
   background: none;
   border: none;
-  width: auto;
+  width: var(--dock-btn);
   flex: 0 0 auto;
   overflow: visible;
   touch-action: none;
+  transition: width 0.28s ease;
+}
+
+.dock.expanded,
+.dock:has(.bright-panel.open) {
+  width: calc(2 * var(--dock-btn));
+}
+
+.dock-icons {
+  flex: 0 0 var(--dock-btn);
+  width: var(--dock-btn);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  overflow: visible;
+}
+
+.dock-tiles {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 0;
+  min-height: 0;
+  min-width: 0;
+  flex: 10 1 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.dock-globe {
+  flex: 3 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 0;
+  min-width: 0;
+  padding-top: 8px;
+  border-top: none;
 }
 
 .dock-sliders {

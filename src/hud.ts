@@ -3,6 +3,7 @@ import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
 import {
   FLEET_LAYERS,
   GLOBE_LAYERS,
+  LAYER_HINT,
   LAYER_INFO,
   LAYER_LABEL,
   LAYER_ORDER,
@@ -206,7 +207,7 @@ function uiGuideHtml(): string {
     uiItem(
       uiMark("net-btn", SAT_ICON),
       "Equipment",
-      "Its layer stack now lives on this Ui page, fixed to the right edge.",
+      "Opens the layer stack on the right. Tap again to put it away.",
     ),
     uiItem(
       uiMark("scint-btn", SCINT_ICON),
@@ -222,43 +223,25 @@ function uiGuideHtml(): string {
 
   return `
     <p class="brand">Ui</p>
-    <p class="credit">Each mark, then what it does.</p>
+    <p class="credit">Welcome. Pick any icon on the right to read about that layer.</p>
     <h2>Top row</h2>
-    <p>Seven soft glass marks along the top edge, left to right: Stargazer, Ui, Information, Location, Equipment, Scintillate, Capture. No bar.</p>
+    <p>Seven soft glass marks along the top edge, left to right: Stargazer, Ui, Information, Location, Equipment, Scintillate, Capture.</p>
     ${top}
-    <h2>Under the top row</h2>
-    <p>
-      Along the bottom edge of the screen a slim line sits under the globe.
-      Left is the catalog source. It starts as CelesTrak, then cached OMM and a count,
-      then CelesTrak SupGP if live elements arrive.
-      Middle is UTC.
-      Right starts as Loading catalog… and becomes the spacecraft count once the constellation is up.
-    </p>
-    <div class="ui-floor" aria-hidden="true">
-      <span>CelesTrak</span>
-      <span>00:00:00 UTC</span>
-      <span>Loading catalog…</span>
-    </div>
-    <p>
-      While that line is waiting, a gold bar and Fetching catalog sit on the globe,
-      then Loading catalog, Initializing SGP4, and Propagating constellation.
-      The overlay drops when the first positions land.
-    </p>
-    <p>
-      Tap a spacecraft later and a card appears under the top row: name, NORAD id, altitude, and a trail.
-      Tap the card to dismiss it.
-    </p>
     <h2>Equipment stack</h2>
     <p>
-      The equipment stack lives on this page only, fixed to the right edge.
-      Tap an icon to read what that layer is; the tapped icon pulses and stays lit.
-      It is a reference picker: tapping turns nothing on or off. Tap the lit icon again to return to this guide.
+      On the globe, Equipment hangs the layer stack on the right edge. Tap an icon there for its notes on the left
+      and its hue and luminosity sliders beside the stack; tap it again to close them. Slide the stack up to put it away.
+      Long-press any button to see its tooltip.
+    </p>
+    <h2>Bottom line and cards</h2>
+    <p>
+      A slim line along the bottom edge: catalog source on the left, UTC in the middle, spacecraft count on the right.
+      Tap a spacecraft for a card with its name, NORAD id, altitude, and a trail; tap the card to dismiss it.
     </p>
     <h2>Globe</h2>
     <p>
       One-finger drag spins and tilts. Earth stays centered and will not flip over.
-      Pinch zooms. Pinch out of a close limb view to leave horizon roll-in.
-      Two-finger drag rolls the horizon for a side slice through the atmosphere.
+      Pinch zooms. Two-finger drag rolls the horizon for a side slice through the atmosphere.
       Globe taps pick spacecraft only.
     </p>
   `;
@@ -601,6 +584,10 @@ export function createHud(
       <div class="inspect" id="inspect"></div>
       <div class="tray" id="tray">
         <div class="dock" id="dock">
+          <div class="dock-icons">
+            <div class="dock-tiles" id="dock-tiles"></div>
+            <div class="dock-globe" id="dock-globe"></div>
+          </div>
           <div class="dock-sliders" id="dock-sliders">
             <div class="bright-panel" id="bright-panel">
               <div class="bright-fleet">
@@ -718,6 +705,8 @@ export function createHud(
   const layerInfo = root.querySelector<HTMLElement>("#layer-info")!;
   /** Holding area for the layer's five buttons, apart from the notes window until Mo picks their place. */
   const layerHold = root.querySelector<HTMLElement>("#layer-hold")!;
+  const tiles = root.querySelector<HTMLElement>("#dock-tiles")!;
+  const globeTiles = root.querySelector<HTMLElement>("#dock-globe")!;
   const chromeEl = root.querySelector<HTMLElement>(".chrome")!;
   const toolbarEl = root.querySelector<HTMLElement>(".toolbar")!;
   const floorEl = root.querySelector<HTMLElement>("#floor")!;
@@ -842,8 +831,15 @@ export function createHud(
 
   const lookCssFor = (id: LayerId) => lookCss(LAYER_SWATCH[id], lookMap[id].hue, lookMap[id].lum);
 
+  const paintTile = (id: LayerId) => {
+    const btn = root.querySelector<HTMLElement>(`.dock .layer[data-layer="${id}"]`);
+    if (!btn) return;
+    btn.style.color = lookCssFor(id);
+  };
+
   const paintLook = (id: LayerId) => {
     const css = lookCssFor(id);
+    paintTile(id);
     if (brightId === id) {
       brightPanel.style.setProperty("--bright", css);
       brightPanel.style.setProperty("--look-base", lookCss(LAYER_SWATCH[id], lookMap[id].hue, 1));
@@ -958,6 +954,7 @@ export function createHud(
     layerInfo.innerHTML = "";
     layerInfo.dataset.layer = "";
     layerHold.innerHTML = "";
+    for (const b of root.querySelectorAll(".dock .layer[data-layer]")) b.classList.remove("picked");
     hideHoldCard();
     brightPanel.classList.remove("open");
     brightPanel.classList.remove("hue-off");
@@ -1013,6 +1010,9 @@ export function createHud(
     closeAbout();
     closeUi();
     openTray();
+    for (const b of root.querySelectorAll<HTMLElement>(".dock .layer[data-layer]")) {
+      b.classList.toggle("picked", b.dataset.layer === id);
+    }
     layerInfo.dataset.layer = id;
     layerInfo.classList.add("open");
     brightId = id;
@@ -1023,6 +1023,9 @@ export function createHud(
     if (id === "galaxy") {
       paintSgrScale(1);
       onSgrScale(1);
+      root.querySelector<HTMLElement>('.layer[data-layer="galaxy"]')?.closest(".chip")?.scrollIntoView({
+        block: "nearest",
+      });
     } else {
       onReleaseGalaxy();
     }
@@ -1113,6 +1116,30 @@ export function createHud(
     });
     syncCopyPane();
   };
+
+  const mountTile = (host: HTMLElement, id: LayerId) => {
+    const chip = document.createElement("div");
+    chip.className = "chip";
+    chip.innerHTML = `
+      <button type="button" class="layer tile" data-layer="${id}" aria-pressed="true" aria-label="${LAYER_LABEL[id]}" title="${LAYER_HINT[id]}" style="color:${LAYER_SWATCH[id]}">
+        ${ICONS[id]}<span class="sr" data-count>0</span>
+      </button>
+    `;
+    host.appendChild(chip);
+    chip.querySelector(".layer")?.addEventListener("click", () => {
+      if (layerInfo.classList.contains("open") && layerInfo.dataset.layer === id) {
+        closeLayerSheet();
+        return;
+      }
+      if (id === "galaxy") {
+        onVisible(id, true);
+        onFrameGalaxy();
+      }
+      showLayerCopy(id);
+    });
+  };
+  for (const id of FLEET_LAYERS) mountTile(tiles, id);
+  for (const id of GLOBE_LAYERS) mountTile(globeTiles, id);
 
   const tFromPointer = (slide: HTMLElement, clientY: number) => {
     const r = slide.querySelector(".bright-track")!.getBoundingClientRect();
@@ -1225,6 +1252,7 @@ export function createHud(
     onBright(id, lookMap[id].lum);
     onHue(id, lookMap[id].hue);
     onOpacity(id, lookMap[id].opacity);
+    paintTile(id);
   }
 
   const syncNet = () => {
@@ -1368,6 +1396,7 @@ export function createHud(
   uiBtn.addEventListener("click", () => {
     const open = !uiSheet.classList.contains("open");
     if (open) {
+      pickUi(null);
       closeAbout();
       closeLayerSheet();
       if (tray.classList.contains("open")) hideTray();
@@ -1380,9 +1409,56 @@ export function createHud(
     closeUi();
   });
 
+  let swipeY = 0;
+  let swipeX = 0;
+  let swiping = false;
+  let dragging = false;
+  const onDockStart = (ev: TouchEvent) => {
+    if (ev.touches.length !== 1 || tray.classList.contains("dismissing")) return;
+    swiping = true;
+    dragging = false;
+    swipeX = ev.touches[0].clientX;
+    swipeY = ev.touches[0].clientY;
+    tray.style.transition = "none";
+  };
+  const onDockMove = (ev: TouchEvent) => {
+    if (!swiping || ev.touches.length !== 1) return;
+    if (tiles.scrollTop > 1) return;
+    const dx = ev.touches[0].clientX - swipeX;
+    const dy = ev.touches[0].clientY - swipeY;
+    if (!dragging) {
+      if (dy > -10) return;
+      if (Math.abs(dy) <= Math.abs(dx) * 1.15) return;
+      dragging = true;
+    }
+    const y = Math.min(0, dy);
+    tray.style.transform = `translateY(${y}px)`;
+    tray.style.opacity = String(Math.max(0.2, 1 + y / 260));
+  };
+  const onDockEnd = (ev: TouchEvent) => {
+    if (!swiping) return;
+    swiping = false;
+    const t = ev.changedTouches[0];
+    const dx = t.clientX - swipeX;
+    const dy = t.clientY - swipeY;
+    const flicked = dy < -56 && Math.abs(dy) > Math.abs(dx) * 1.15;
+    if (dragging || flicked) {
+      if (flicked || dy < -48) closeTray();
+      else {
+        tray.style.transition = "transform 0.22s ease-out, opacity 0.22s ease-out";
+        tray.style.transform = "";
+        tray.style.opacity = "";
+      }
+    }
+    dragging = false;
+  };
+  const dockIcons = root.querySelector<HTMLElement>(".dock-icons")!;
+  dockIcons.addEventListener("touchstart", onDockStart as EventListener, { passive: true });
+  dockIcons.addEventListener("touchmove", onDockMove as EventListener, { passive: true });
+  dockIcons.addEventListener("touchend", onDockEnd as EventListener, { passive: true });
+  dockIcons.addEventListener("touchcancel", onDockEnd as EventListener, { passive: true });
+
   return {
-    /** Opens a layer's notes window. Nothing in the UI calls it since the globe-view stack was deleted. */
-    showLayerNotes: showLayerCopy,
     setStatus(text: string) {
       const el = root.querySelector("#status-line");
       if (el) el.textContent = text;
@@ -1411,11 +1487,23 @@ export function createHud(
         if (label) label.textContent = text;
       }
     },
-    /* Counts lived on the globe-view stack tiles, which are gone; kept as no-ops for main.ts. */
-    setCounts(_counts: Record<LayerId, number>) {},
-    setCount(_id: LayerId, _n: number) {},
+    setCounts(counts: Record<LayerId, number>) {
+      for (const btn of root.querySelectorAll<HTMLElement>(".dock .layer[data-layer]")) {
+        const id = btn.dataset.layer as LayerId;
+        const n = counts[id] ?? 0;
+        const el = btn.querySelector("[data-count]");
+        if (el) el.textContent = n.toLocaleString();
+        btn.title = `${LAYER_LABEL[id]} · ${n.toLocaleString()} — ${LAYER_HINT[id]}`;
+      }
+    },
+    setCount(id: LayerId, n: number) {
+      const btn = root.querySelector<HTMLElement>(`.dock .layer[data-layer="${id}"]`);
+      const el = btn?.querySelector("[data-count]");
+      if (el) el.textContent = n.toLocaleString();
+    },
     setPressed(id: LayerId, on: boolean) {
       layerOn[id] = on;
+      root.querySelector(`.dock .layer[data-layer="${id}"]`)?.setAttribute("aria-pressed", String(on));
       if (brightId === id) syncPower(on);
       const anyOn = anyLayerOn();
       const net = root.querySelector("#net-toggle");
