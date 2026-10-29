@@ -6,7 +6,7 @@
  * - The loops are drawn once into an offscreen layer and blitted; the layer is rebuilt only when the
  *   width or pixel ratio changes.
  * - Cell size follows each filing's strong links (same docket + same group), square-root scale.
- * - Timeline: play sweeps through the filings in date order (~12 s), drawing only the newly revealed
+ * - Timeline: play sweeps through the filings in date order (~12 s), looping until paused, drawing only the newly revealed
  *   loops and cells into two accumulation layers each frame; scrub, pause, jump to today. With
  *   prefers-reduced-motion it steps a year at a time instead.
  * - A tap dims the layer and draws just the tapped filing's loops; the readout lists its connections.
@@ -50,6 +50,7 @@ const TOUCH = 22; // 44pt touch target radius
 const SHOW = 6; // connections listed before "Show all"
 const SWEEP_MS = 12000;
 const STEP_MS = 900; // reduced motion: one year per step
+const LOOP_HOLD_MS = 900; // playback loops: the full set holds this long, then the sweep restarts from the start
 const MIN_CELL = 5;
 const STYLE = [
   { w: 1.6, a: 0.55 },
@@ -510,10 +511,18 @@ export function mountConcordance(host: HTMLElement): void {
     playing = true;
     canvas.dataset.playMaxMs = "0";
     syncControls();
+    /* At the end, hold the full set briefly, then start over; keeps cycling until paused or scrubbed. */
+    const loop = () => {
+      stepTimer = window.setTimeout(() => {
+        if (!playing) return;
+        setK(0);
+        play();
+      }, LOOP_HOLD_MS);
+    };
     if (reducedMotion()) {
       const tick = () => {
         setK(nextStop(stops, k));
-        if (k >= N()) { stopPlay(); syncControls(); return; }
+        if (k >= N()) { loop(); return; }
         stepTimer = window.setTimeout(tick, STEP_MS);
       };
       stepTimer = window.setTimeout(tick, 0);
@@ -524,7 +533,7 @@ export function mountConcordance(host: HTMLElement): void {
       if (!playing) return;
       const next = sweepIndex(from, N(), t - t0, SWEEP_MS * ((N() - from) / N()));
       if (next !== k) setK(next);
-      if (k >= N()) { stopPlay(); syncControls(); return; }
+      if (k >= N()) { loop(); return; }
       playRaf = requestAnimationFrame(frame);
     };
     playRaf = requestAnimationFrame(frame);
