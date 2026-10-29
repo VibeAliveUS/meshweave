@@ -1,6 +1,7 @@
 import { defaultHueFromHex, lookCss } from "./color";
 import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
 import { tintStarlinkPage } from "./s-tint";
+import { factoryState } from "./factory-reset";
 import { clearConcordanceSelection, concordanceMayHave, ecfsFilingId, focusConcordance, onConcordanceCellTap } from "./fcc-concordance";
 import {
   FLEET_LAYERS,
@@ -965,7 +966,7 @@ export function createHud(
     layerHold.innerHTML =
       split("sheet-mark", ICONS[id], LAYER_LABEL[id], `${LAYER_LABEL[id]} off`, `${LAYER_LABEL[id]} on`, ` style="color:${css}"`) +
       `<button type="button" class="sheet-btn sheet-save hold-solo" id="bright-save" title="Save">${SAVE_ICON}<span class="sr">Save</span></button>` +
-      `<button type="button" class="sheet-btn sheet-reset hold-solo" id="bright-reset" title="Reset">${RESET_ICON}<span class="sr">Reset</span></button>`;
+      `<button type="button" class="sheet-btn sheet-reset hold-solo" id="bright-reset" title="Reset everything to factory defaults">${RESET_ICON}<span class="sr">Reset everything</span></button>`;
     layerInfo.innerHTML = `<section class="sheet">
       <h2>${row.name}</h2>
       ${
@@ -1006,14 +1007,22 @@ export function createHud(
     });
     layerHold.querySelector("#bright-reset")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      const fresh = factoryLook(id);
-      setHue(id, fresh.hue, false);
-      setOpacity(id, fresh.opacity, false);
-      setLum(id, fresh.lum, true);
-      if (id === "galaxy") {
-        paintSgrScale(1);
-        onSgrScale(1);
+      /* One tap resets everything: every layer's hue, opacity and luminosity, every layer back on
+         (the mesh shells, and so the laser links, return with them), and Sgr A* scale to 1.
+         Written to storage at once, so no Save tap is needed. */
+      const fresh = factoryState(LAYER_ORDER, factoryLook);
+      for (const lid of LAYER_ORDER) {
+        setHue(lid, fresh.looks[lid].hue, false);
+        setOpacity(lid, fresh.looks[lid].opacity, false);
+        setLum(lid, fresh.looks[lid].lum, false);
       }
+      persistLook(lookMap);
+      onRestoreAll();
+      syncPower(layerOn[id]);
+      if (id === "galaxy") showSgrScale(true);
+      paintSgrScale(fresh.sgrScale);
+      onSgrScale(fresh.sgrScale);
+      syncNet();
       flash(ev.currentTarget as Element, 520);
     });
     syncCopyPane();
