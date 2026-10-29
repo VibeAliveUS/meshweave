@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { meshAlpha, pathOpacity } from "./mesh-look";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { DishLockRole } from "./dish-locks";
-import { BH_DIST, EARTH_R_KM, ecefKmToScene, gmstRad, holoConeScale, holoRingRadius, HOLO_CONE_BASE, HOLO_CONE_TOP, latLonToScene, LENS_B_SH, lensDiscScale, nadirOrbitCamera } from "./math";
+import { BH_DIST, EARTH_R_KM, ecefKmToScene, gmstRad, holoConeScale, holoRingRadius, HOLO_CONE_BASE, HOLO_CONE_TOP, latLonToScene, LENS_B_SH, lensDiscScale, nadirOrbitCamera, POLE_MARGIN } from "./math";
 import { applyLook, defaultHueFromHex, defaultHueFromRgb, hexToRgb } from "./color";
 import { FCC_SHELLS } from "./capacity";
 import { publicUrl } from "./public-url";
@@ -547,6 +547,8 @@ export class Globe {
   private readonly worldUp = new THREE.Vector3(0, 1, 0);
   private readonly nadir = new THREE.Vector3();
   private readonly ahead = new THREE.Vector3();
+  /** Last good horizon "ahead" direction, reused if the current one collapses near a pole. */
+  private readonly lastAhead = new THREE.Vector3(1, 0, 0);
   private readonly lookDir = new THREE.Vector3();
   private readonly visualUp = new THREE.Vector3();
   private frameMs = 0;
@@ -581,8 +583,9 @@ export class Globe {
     this.controls.enableZoom = true;
     this.controls.zoomSpeed = 1.2;
     this.controls.screenSpacePanning = false;
-    this.controls.minPolarAngle = 0;
-    this.controls.maxPolarAngle = Math.PI;
+    /* Stop just short of each pole: on the axis itself lookAt has no defined roll and the view locks. */
+    this.controls.minPolarAngle = POLE_MARGIN;
+    this.controls.maxPolarAngle = Math.PI - POLE_MARGIN;
     this.controls.rotateSpeed = 0.6;
     this.controls.touches.ONE = THREE.TOUCH.ROTATE;
     this.controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
@@ -2001,10 +2004,14 @@ export class Globe {
     this.nadir.copy(this.camera.position).multiplyScalar(1 / d);
     this.ahead.copy(this.worldUp).addScaledVector(this.nadir, -this.worldUp.dot(this.nadir));
     if (this.ahead.lengthSq() < 1e-8) {
-      this.ahead.set(1, 0, 0).addScaledVector(this.nadir, -this.nadir.x);
-      if (this.ahead.lengthSq() < 1e-8) this.ahead.set(0, 0, 1).addScaledVector(this.nadir, -this.nadir.z);
+      this.ahead.copy(this.lastAhead).addScaledVector(this.nadir, -this.lastAhead.dot(this.nadir));
+      if (this.ahead.lengthSq() < 1e-8) {
+        this.ahead.set(1, 0, 0).addScaledVector(this.nadir, -this.nadir.x);
+        if (this.ahead.lengthSq() < 1e-8) this.ahead.set(0, 0, 1).addScaledVector(this.nadir, -this.nadir.z);
+      }
     }
     this.ahead.normalize();
+    this.lastAhead.copy(this.ahead);
     const limb = Math.asin(Math.min(0.999, 1 / d));
     const tilt = t * limb;
     this.lookDir.copy(this.nadir).multiplyScalar(-Math.cos(tilt)).addScaledVector(this.ahead, Math.sin(tilt));

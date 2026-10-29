@@ -46,6 +46,9 @@ export function latLonToScene(latDeg: number, lonDeg: number, altKm = 0): [numbe
   return [x, z, -y];
 }
 
+/** Closest the orbit camera may get to either pole (rad, about 2°), so it never sits on the up axis. */
+export const POLE_MARGIN = 0.035;
+
 /** Camera on the location zenith at the current orbital distance, looking at Earth's center. */
 export function nadirOrbitCamera(args: {
   location: readonly [number, number, number];
@@ -57,6 +60,16 @@ export function nadirOrbitCamera(args: {
   const len = Math.hypot(lx, ly, lz);
   if (len < 1e-8) return [args.camera[0], args.camera[1], args.camera[2]];
   const dist = clamp(Math.hypot(args.camera[0], args.camera[1], args.camera[2]), args.minDist, args.maxDist);
+  /* Polar angle from scene +Y (Earth's axis). Within POLE_MARGIN of a pole the camera would sit on the
+     up axis, where lookAt has no defined roll; tilt off by the margin toward the camera's current azimuth. */
+  const phi = Math.acos(clamp(ly / len, -1, 1));
+  if (phi < POLE_MARGIN || phi > Math.PI - POLE_MARGIN) {
+    const p = clamp(phi, POLE_MARGIN, Math.PI - POLE_MARGIN);
+    const [cx, , cz] = args.camera;
+    const theta = Math.hypot(cx, cz) > 1e-9 ? Math.atan2(cx, cz) : Math.hypot(lx, lz) > 1e-12 ? Math.atan2(lx, lz) : 0;
+    const sp = Math.sin(p);
+    return [dist * sp * Math.sin(theta), dist * Math.cos(p), dist * sp * Math.cos(theta)];
+  }
   const s = dist / len;
   return [lx * s, ly * s, lz * s];
 }
