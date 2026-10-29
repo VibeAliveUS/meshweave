@@ -1,5 +1,6 @@
 import { defaultHueFromHex, lookCss } from "./color";
 import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
+import { tintStarlinkPage } from "./s-tint";
 import { clearConcordanceSelection, concordanceMayHave, ecfsFilingId, focusConcordance, onConcordanceCellTap } from "./fcc-concordance";
 import {
   FLEET_LAYERS,
@@ -403,7 +404,7 @@ export function createHud(
           </p>
           <h2>Starlink at the FCC</h2>
           <div id="fcc-box" class="fcc-box">Loading FCC filings…</div>
-          ${__PRIVATE_INTAKE__ ? `<details class="intake">
+          ${__PRIVATE_INTAKE__ ? `<details class="intake" data-notint>
             <summary>Umbrella data intake</summary>
             <div id="umbrella-intake-box" class="intake-box"></div>
           </details>` : ""}
@@ -623,6 +624,7 @@ export function createHud(
   const floorEl = root.querySelector<HTMLElement>("#floor")!;
   /** Starlink pages (capacity, shells, new birds, FCC filings and concordance): their own top-bar mark. */
   const slSheet = root.querySelector<HTMLElement>("#starlink-sheet")!;
+  tintStarlinkPage(slSheet.querySelector<HTMLElement>(".info-body")!);
   const slToggle = root.querySelector<HTMLButtonElement>("#starlink-toggle")!;
   const uiSheet = root.querySelector<HTMLElement>("#ui-sheet")!;
   const uiBtn = root.querySelector<HTMLButtonElement>("#ui-toggle")!;

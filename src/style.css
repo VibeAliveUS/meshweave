@@ -2120,3 +2120,12 @@ html.web #ui-sheet .ui-guide {
   margin-top: 8px;
   padding-bottom: 8px;
 }
+
+/* S page term tint (src/s-tint.ts): soft pastels by category, S page only. */
+#starlink-sheet .tn-power { color: var(--tn-power, #F4C7A1); }
+#starlink-sheet .tn-data { color: var(--tn-data, #AFCBFA); }
+#starlink-sheet .tn-orbit { color: var(--tn-orbit, #D3BEF5); }
+#starlink-sheet .tn-device { color: var(--tn-device, #D4E8A6); }
+#starlink-sheet .tn-place { color: var(--tn-place, #F5B8D0); }
+#starlink-sheet .tn-month { color: var(--tn-month, #F1E2A0); }
+#starlink-sheet .tn-year { color: var(--tn-year, #9FE0DA); }
