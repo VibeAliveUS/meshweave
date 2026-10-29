@@ -1,5 +1,5 @@
 import { defaultHueFromHex, lookCss } from "./color";
-import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
+import { FCC_SHELLS } from "./capacity";
 import {
   FLEET_LAYERS,
   GLOBE_LAYERS,
@@ -127,14 +127,6 @@ const RESET_ICON = `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" s
   <path d="M8.1 3.4v4.5H3.6"/>
 </svg>`;
 
-function uiMark(cls: string, inner: string): string {
-  return `<span class="ui-mark ${cls}" aria-hidden="true">${inner}</span>`;
-}
-
-function uiItem(mark: string, title: string, body: string): string {
-  return `<div class="ui-item">${mark}<p><b>${title}.</b> ${body}</p></div>`;
-}
-
 /** Ui page reference picker: one description per stack icon (facts from this app's data and
     well-established public Starlink practice). */
 const UI_PICK_DESC: Record<LayerId, string> = {
@@ -187,65 +179,82 @@ function uiPickerHtml(): string {
   `;
 }
 
-function uiGuideHtml(): string {
-  const top = [
-    uiItem(
-      uiMark("ui-btn", `<span class="tool-letters">Ui</span>`),
-      "Ui",
-      "This page. Covers the globe down to the home bar. Tap it again to close.",
-    ),
-    uiItem(
-      uiMark("about-btn", `<span class="tool-letters">i</span>`),
-      "Information",
-      "Full-screen data sheet. Catalog, model, and credits. Tap it again to close.",
-    ),
-    uiItem(
-      uiMark("dish-btn", DISH_ICON),
-      "Location",
-      "This dish. On the iPhone app, join Starlink Wi-Fi so the phone can reach 192.168.100.1; the terminal’s GPS and look angle lock the hologram. The vibealive.us web globe cannot reach that LAN address from the browser, so Location uses device GPS and a modeled look only. First tap starts tracking. Second tap hides coordinates. Third tap stops.",
-    ),
-    uiItem(
-      uiMark("net-btn", SAT_ICON),
-      "Equipment",
-      "Opens the layer stack on the right. Tap again to put it away.",
-    ),
-    uiItem(
-      uiMark("scint-btn", SCINT_ICON),
-      "Scintillate",
-      "Makes the stars, satellites, and laser links twinkle and flicker. Tap again to calm the sky. It stays still while Reduce Motion is on.",
-    ),
-    uiItem(
-      uiMark("capture-btn", CAPTURE_ICON),
-      "Capture",
-      "Saves an 8K render of the globe to Photos, sampling the NASA SVS 4851 Gaia map. That is the only export.",
-    ),
-  ].join("");
-
-  return `
-    <p class="brand">Ui</p>
-    <p class="credit">Welcome. Pick any icon on the right to read about that layer.</p>
-    <h2>Top row</h2>
-    <p>Seven soft glass marks along the top edge, left to right: Stargazer, Ui, Information, Location, Equipment, Scintillate, Capture.</p>
-    ${top}
-    <h2>Equipment stack</h2>
-    <p>
-      On the globe, Equipment hangs the layer stack on the right edge. Tap an icon there for its notes on the left
-      and its hue and luminosity sliders beside the stack; tap it again to close them. Slide the stack up to put it away.
-      Long-press any button to see its tooltip.
-    </p>
-    <h2>Bottom line and cards</h2>
-    <p>
-      A slim line along the bottom edge: catalog source on the left, UTC in the middle, spacecraft count on the right.
-      Tap a spacecraft for a card with its name, NORAD id, altitude, and a trail; tap the card to dismiss it.
-    </p>
-    <h2>Globe</h2>
-    <p>
-      One-finger drag spins and tilts. Earth stays centered and will not flip over.
-      Pinch zooms. Two-finger drag rolls the horizon for a side slice through the atmosphere.
-      Globe taps pick spacecraft only.
-    </p>
-  `;
-}
+/** Credits, privacy and data-source attribution, shown on the Ui page. */
+const CREDITS_HTML = `
+          <h2>Credits</h2>
+          <p>
+            Conceived and designed by Anthony Taves. Copyright © 2026 Anthony Taves.
+            Written with Grok, from xAI.
+          </p>
+          <p>
+            Anthony Taves publishes software for iPhone at
+            <a href="https://vibealive.us" target="_blank" rel="noreferrer">vibealive.us</a>.
+          </p>
+          <p>
+            Privacy:
+            <a href="https://vibealive.us/privacy/meshweave.html" target="_blank" rel="noreferrer">vibealive.us/privacy/meshweave.html</a>.
+            Support:
+            <a href="https://vibealive.us/support.html" target="_blank" rel="noreferrer">vibealive.us/support.html</a>.
+          </p>
+          <p>
+            Contact:
+            <a href="mailto:support@vibealive.us">support@vibealive.us</a>.
+          </p>
+          <p>
+            CelesTrak, created by Dr. T.S. Kelso — Supplemental GP fitted to SpaceX public
+            ephemerides, and GP / TLE.
+            <a href="https://celestrak.org/" target="_blank" rel="noreferrer">celestrak.org</a>.
+          </p>
+          <p>
+            SpaceX public Starlink ephemerides (72-hour Modified ITC) at
+            <a href="https://api.starlink.com/public-files/ephemerides/README.md" target="_blank" rel="noreferrer">api.starlink.com</a>.
+          </p>
+          <p>
+            NASA/Goddard Space Flight Center Scientific Visualization Studio,
+            Deep Star Maps 2020 (SVS 4851). Visualizations by Ernie Wright (USRA).
+            Gaia DR2: ESA/Gaia/DPAC.
+            Constellation figures based on those developed for the IAU by Alan MacRobert
+            of Sky and Telescope magazine (Roger Sinnott and Rick Fienberg).
+            <a href="https://svs.gsfc.nasa.gov/4851/" target="_blank" rel="noreferrer">svs.gsfc.nasa.gov/4851</a>.
+          </p>
+          <p>
+            Starlink ground stations:
+            <a href="https://huggingface.co/datasets/juliensimon/starlink-ground-stations" target="_blank" rel="noreferrer">juliensimon/starlink-ground-stations</a>,
+            Hugging Face, 2026, CC-BY-4.0. Dataset sources: FCC IBFS;
+            <a href="https://starlinkinsider.com/starlink-gateway-locations/" target="_blank" rel="noreferrer">Starlink Insider</a>;
+            OpenStreetMap Nominatim.
+          </p>
+          <p>
+            three.js 0.170.0 — Copyright © 2010–2024 three.js authors. MIT License.
+            <a href="https://github.com/mrdoob/three.js" target="_blank" rel="noreferrer">github.com/mrdoob/three.js</a>.
+          </p>
+          <p>
+            satellite.js 6.0.2 (SGP4/SDP4) — Copyright (C) 2013 Shashwat Kandadai,
+            UCSC Jack Baskin School of Engineering. MIT License.
+            <a href="https://github.com/shashwatak/satellite-js" target="_blank" rel="noreferrer">github.com/shashwatak/satellite-js</a>.
+          </p>
+          <p>
+            IBM Plex Sans and IBM Plex Mono — Copyright © 2017 IBM Corp. with Reserved Font
+            Name “Plex”. Designed by Mike Abbink at IBM with Bold Monday. SIL Open Font License.
+            <a href="https://github.com/IBM/plex" target="_blank" rel="noreferrer">github.com/IBM/plex</a>.
+          </p>
+          <p>
+            Galactic plane and Sagittarius A* use the existing NASA SVS 4851 Gaia shell.
+            J2000 for Sgr A*: RA 17h 45m 40s, Dec −29° 00′ 28″.
+            The Hammer teaching map is
+            <a href="https://www.physik.uzh.ch/~psaha/mus/globemw/" target="_blank" rel="noreferrer">The Globe in Milky-Way Projection</a>
+            (Prasenjit Saha, 2016). The ring is a didactic Schwarzschild lens of the Gaia
+            shell (shadow, photon ring, Einstein wrap) — not a science-grade Kerr render.
+            Science-grade rendering is
+            <a href="https://github.com/aplavin/Synchray.jl" target="_blank" rel="noreferrer">Synchray.jl</a>
+            /
+            <a href="https://blackhole.plav.in" target="_blank" rel="noreferrer">blackhole.plav.in</a>
+            (Alexander Plavin, MIT License). True Sgr A* shadow ~50 μas — the in-app ring is scaled so Earth can occult it.
+          </p>
+          <p>
+            Not an official SpaceX, Starlink, NASA, ESA, IBM, EHT, or xAI product.
+          </p>
+`;
 
 export type DishHudMode = "off" | "on" | "obscure";
 
@@ -345,9 +354,6 @@ export function createHud(
         <button type="button" class="tool ui-btn" id="ui-toggle" aria-expanded="false" aria-controls="ui-sheet" title="Ui — gestures and controls">
           <span class="tool-letters" aria-hidden="true">Ui</span><span class="sr">Ui</span>
         </button>
-        <button type="button" class="tool about-btn" id="info-toggle" aria-expanded="false" aria-controls="data-sheet" title="Information">
-          <span class="tool-letters" aria-hidden="true">i</span><span class="sr">Information</span>
-        </button>
         <button type="button" class="tool dish-btn" id="dish-toggle" aria-pressed="false" title="Location — this dish">
           ${DISH_ICON}<span class="sr">Location</span>
         </button>
@@ -361,8 +367,9 @@ export function createHud(
           ${CAPTURE_ICON}<span class="sr">Capture</span>
         </button>
       </div>
-      <section class="data-sheet" id="data-sheet">
-        <article class="info-body">
+      <section class="data-sheet" id="ui-sheet">
+        <div class="ui-scroll" id="ui-scroll">
+          <article class="info-body ui-guide">
           <p class="brand">MeshWeave</p>
           <p>
             Live positions of every published Starlink spacecraft on a black Earth,
@@ -420,163 +427,17 @@ export function createHud(
             modeled look at the highest bird. Real dish boresight stays in the App Store
             build on Starlink Wi-Fi.
           </p>
-          <h2>Gold lines</h2>
-          <p>
-            Starlink does not publish live per-user traffic. The laser mesh links each working
-            bird to its nearest neighbours in the same shell, shortest first, with at most three
-            lasers per bird (Starlink V2 Minis carry about that many). About every hundredth bird
-            also reaches the nearest bird in the shell just above or below it. Each candidate link
-            is then lit or left idle by chance — likelier when it is short, in a main shell and
-            between higher-capacity classes — and each link keeps its roll for about 45 seconds
-            before it may re-roll, so the web looks organic instead of saturated. Links Earth blocks
-            are dropped, and links fully behind the globe are not drawn. The light pulses are a
-            style, not packets, and the modeled dish path still routes in-plane only. Raising and
-            deorbit birds are not linked. Each live gateway locks to one satellite (and each
-            satellite to one gateway) above about 25° elevation. This is not SpaceX routing.
-          </p>
-          <h2>Capacity and power</h2>
-          <p>
-            SpaceX figures, not measured here: a V2 Mini serves about 96 Gbps of downlink, and a
-            V3 is designed for more than 1 Tbps (1,024 Gbps; a design target, V3 is not in
-            service). Its laser links run 100 Gbps sustained and up to 200 Gbps peak, and about
-            9,000 lasers across the fleet carried more than 42 PB a day (SpaceX, 2024). The class
-            on a tap card is inferred from launch date — v1.5 from September 2021, V2 Mini from
-            27 February 2023 — and labelled as inferred; some 2023 launches still carried v1.5.
-          </p>
-          <table class="spec-table">
-            <tr><th>Class</th><th>Solar array</th><th>Solar power (est.)</th><th>Comms</th></tr>
-            ${CLASS_SPECS.map((c) => {
-              const kw = c.areaM2 == null ? "not published" : `est. ${solarKw(c.areaM2).map((v) => v.toFixed(0)).join("–")} kW`;
-              return `<tr><td>${c.name}</td><td>${c.arrays}${c.areaM2 != null ? ` · ${c.areaM2} m²` : ""}<br><small>${c.areaNote}</small></td><td>${kw}</td><td>${c.comms}</td></tr>`;
-            }).join("")}
-          </table>
-          <p>
-            <b>How the power is estimated.</b> SpaceX does not publish solar output for any
-            Starlink class, so every power figure is labelled est.: array area × 1,361 W/m²
-            (sunlight above the atmosphere, panel facing the Sun, beginning of life) × 18–22 %.
-            That efficiency is assumed for the silicon cells Starlink reportedly uses instead of
-            triple-junction GaAs (about 30 %, which would give roughly a third more). Packing,
-            wiring, heat, ageing and SpaceX’s deliberate off-pointing near the terminator all
-            lower real output, and each orbit spends about a third in Earth’s shadow. Array
-            sizes are SpaceX’s own dimensions in its FCC filings (also quoted by Mallama 2023)
-            and, for v1.0, SpaceX via Jonathan McDowell (2020).
-          </p>
-          <h2>Authorized shells</h2>
-          <p>
-            The soft glowing rings are the Gen2 shells in FCC Authorization and Order
-            <a href="https://docs.fcc.gov/public/attachments/DA-26-36A1.pdf" target="_blank" rel="noreferrer">DA 26-36</a>
-            (Space Bureau, released January 9, 2026): 340 km at 53°, 345 km at 48°, 350 km at 38°,
-            355 km at 43°, 360 km at 96.9°, 365 km and 475 km at 32° (or 28°), 480 km at 53°, and
-            485 km at 43°. Credit: Federal Communications Commission. Each ring is one sample
-            plane, not a satellite.
-          </p>
-          <h2>New birds and phones</h2>
-          <p>
-            <b>Newest launches</b> strobes every spacecraft from the three most recent
-            Starlink launches in the catalog, picked by international designator. Launch
-            dates come from the
-            <a href="https://celestrak.org/satcat/" target="_blank" rel="noreferrer">CelesTrak SATCAT</a>;
-            a batch too new for SATCAT reads as just launched.
-          </p>
-          <p>
-            <b>Direct to Cell</b> marks the satellites CelesTrak tags “[DTC]”. They carry a
-            phone-band payload and fly in the low ~340–360 km planes. In the U.S. the FCC lets
-            Gen2 Starlink use the PCS G block for this, 1910–1915 MHz up and 1990–1995 MHz down,
-            leased from T-Mobile
-            (<a href="https://docs.fcc.gov/public/attachments/DA-24-1193A1.pdf" target="_blank" rel="noreferrer">FCC DA 24-1193</a>).
-            The ripple is a style, not a live footprint.
-          </p>
-          <h2>Starlink at the FCC</h2>
-          <div id="fcc-box" class="fcc-box">Loading FCC filings…</div>
-          ${__PRIVATE_INTAKE__ ? `<details class="intake">
-            <summary>Umbrella data intake</summary>
-            <div id="umbrella-intake-box" class="intake-box"></div>
-          </details>` : ""}
           <h2>Error</h2>
           <p>
             SGP4 is an approximation. Maneuvers, drag, and stale elements show up as
             kilometers of error — typically about a degree at shell altitude. Tap a
             spacecraft for name, NORAD id, and current altitude.
           </p>
-          <h2>Credits</h2>
-          <p>
-            Conceived and designed by Anthony Taves. Copyright © 2026 Anthony Taves.
-            Written with Grok, from xAI.
-          </p>
-          <p>
-            Anthony Taves publishes software for iPhone at
-            <a href="https://vibealive.us" target="_blank" rel="noreferrer">vibealive.us</a>.
-          </p>
-          <p>
-            Privacy:
-            <a href="https://vibealive.us/privacy/meshweave.html" target="_blank" rel="noreferrer">vibealive.us/privacy/meshweave.html</a>.
-            Support:
-            <a href="https://vibealive.us/support.html" target="_blank" rel="noreferrer">vibealive.us/support.html</a>.
-          </p>
-          <p>
-            Contact:
-            <a href="mailto:support@vibealive.us">support@vibealive.us</a>.
-          </p>
-          <p>
-            CelesTrak, created by Dr. T.S. Kelso — Supplemental GP fitted to SpaceX public
-            ephemerides, and GP / TLE.
-            <a href="https://celestrak.org/" target="_blank" rel="noreferrer">celestrak.org</a>.
-          </p>
-          <p>
-            SpaceX public Starlink ephemerides (72-hour Modified ITC) at
-            <a href="https://api.starlink.com/public-files/ephemerides/README.md" target="_blank" rel="noreferrer">api.starlink.com</a>.
-          </p>
-          <p>
-            NASA/Goddard Space Flight Center Scientific Visualization Studio,
-            Deep Star Maps 2020 (SVS 4851). Visualizations by Ernie Wright (USRA).
-            Gaia DR2: ESA/Gaia/DPAC.
-            Constellation figures based on those developed for the IAU by Alan MacRobert
-            of Sky and Telescope magazine (Roger Sinnott and Rick Fienberg).
-            <a href="https://svs.gsfc.nasa.gov/4851/" target="_blank" rel="noreferrer">svs.gsfc.nasa.gov/4851</a>.
-          </p>
-          <p>
-            Starlink ground stations:
-            <a href="https://huggingface.co/datasets/juliensimon/starlink-ground-stations" target="_blank" rel="noreferrer">juliensimon/starlink-ground-stations</a>,
-            Hugging Face, 2026, CC-BY-4.0. Dataset sources: FCC IBFS;
-            <a href="https://starlinkinsider.com/starlink-gateway-locations/" target="_blank" rel="noreferrer">Starlink Insider</a>;
-            OpenStreetMap Nominatim.
-          </p>
-          <p>
-            three.js 0.170.0 — Copyright © 2010–2024 three.js authors. MIT License.
-            <a href="https://github.com/mrdoob/three.js" target="_blank" rel="noreferrer">github.com/mrdoob/three.js</a>.
-          </p>
-          <p>
-            satellite.js 6.0.2 (SGP4/SDP4) — Copyright (C) 2013 Shashwat Kandadai,
-            UCSC Jack Baskin School of Engineering. MIT License.
-            <a href="https://github.com/shashwatak/satellite-js" target="_blank" rel="noreferrer">github.com/shashwatak/satellite-js</a>.
-          </p>
-          <p>
-            IBM Plex Sans and IBM Plex Mono — Copyright © 2017 IBM Corp. with Reserved Font
-            Name “Plex”. Designed by Mike Abbink at IBM with Bold Monday. SIL Open Font License.
-            <a href="https://github.com/IBM/plex" target="_blank" rel="noreferrer">github.com/IBM/plex</a>.
-          </p>
-          <p>
-            Galactic plane and Sagittarius A* use the existing NASA SVS 4851 Gaia shell.
-            J2000 for Sgr A*: RA 17h 45m 40s, Dec −29° 00′ 28″.
-            The Hammer teaching map is
-            <a href="https://www.physik.uzh.ch/~psaha/mus/globemw/" target="_blank" rel="noreferrer">The Globe in Milky-Way Projection</a>
-            (Prasenjit Saha, 2016). The ring is a didactic Schwarzschild lens of the Gaia
-            shell (shadow, photon ring, Einstein wrap) — not a science-grade Kerr render.
-            Science-grade rendering is
-            <a href="https://github.com/aplavin/Synchray.jl" target="_blank" rel="noreferrer">Synchray.jl</a>
-            /
-            <a href="https://blackhole.plav.in" target="_blank" rel="noreferrer">blackhole.plav.in</a>
-            (Alexander Plavin, MIT License). True Sgr A* shadow ~50 μas — the in-app ring is scaled so Earth can occult it.
-          </p>
-          <p>
-            Not an official SpaceX, Starlink, NASA, ESA, IBM, EHT, or xAI product.
-          </p>
-        </article>
-      </section>
-      <section class="data-sheet" id="ui-sheet">
-        <div class="ui-scroll" id="ui-scroll">
-          <article class="info-body ui-guide">
-            ${uiGuideHtml()}
+          ${__PRIVATE_INTAKE__ ? `<details class="intake">
+            <summary>Umbrella data intake</summary>
+            <div id="umbrella-intake-box" class="intake-box"></div>
+          </details>` : ""}
+            ${CREDITS_HTML}
           </article>
         </div>
         ${uiPickerHtml()}
@@ -710,10 +571,9 @@ export function createHud(
   const chromeEl = root.querySelector<HTMLElement>(".chrome")!;
   const toolbarEl = root.querySelector<HTMLElement>(".toolbar")!;
   const floorEl = root.querySelector<HTMLElement>("#floor")!;
-  const sheet = root.querySelector<HTMLElement>("#data-sheet")!;
   const uiSheet = root.querySelector<HTMLElement>("#ui-sheet")!;
-  const toggle = root.querySelector<HTMLButtonElement>("#info-toggle")!;
   const uiBtn = root.querySelector<HTMLButtonElement>("#ui-toggle")!;
+  const captureBtn = root.querySelector<HTMLButtonElement>("#capture-toggle")!;
   const netBtn = root.querySelector<HTMLButtonElement>("#net-toggle")!;
 
   /* Left notes window: right edge just past the Ui mark; text runs from under the top row to above the floor line. */
@@ -726,7 +586,24 @@ export function createHud(
     if (ui.width) chromeEl.style.setProperty("--pane-w", `${Math.round(ui.right + 10)}px`);
     if (bar.height) chromeEl.style.setProperty("--pane-top", `${Math.round(bar.bottom - c.top + 8)}px`);
     if (floor.height) chromeEl.style.setProperty("--pane-bottom", `${Math.round(c.bottom - floor.top + 6)}px`);
+    /* Holding area: a column directly under the Capture button (split mark, then Save, then Reset),
+       kept just inboard of the equipment stack and its sliders and above the floor line. */
+    const cap = captureBtn.getBoundingClientRect();
+    if (cap.width) {
+      const top = cap.bottom - c.top + 8;
+      const bottom = (floor.height ? floor.top : c.bottom) - c.top - 8;
+      chromeEl.style.setProperty("--hold-top", `${Math.round(top)}px`);
+      chromeEl.style.setProperty("--hold-avail", `${Math.max(90, Math.round(bottom - top))}px`);
+      const w = layerHold.getBoundingClientRect().width || cap.width;
+      let cx = cap.left + cap.width / 2;
+      const d = dock.getBoundingClientRect();
+      if (d.width && cx + w / 2 > d.left - 6) cx = d.left - 6 - w / 2;
+      chromeEl.style.setProperty("--hold-x", `${Math.round(cx - c.left)}px`);
+    }
   };
+  dock.addEventListener("transitionend", () => {
+    if (layerHold.classList.contains("open")) placeCopyPane();
+  });
   window.addEventListener("resize", placeCopyPane);
   window.addEventListener("orientationchange", () => window.setTimeout(placeCopyPane, 350));
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => placeCopyPane()).observe(chromeEl);
@@ -809,17 +686,11 @@ export function createHud(
     if (open) placeCopyPane();
     copyPane.classList.toggle("open", open);
     layerHold.classList.toggle("open", open);
+    if (open) requestAnimationFrame(placeCopyPane);
   };
 
   const syncSheets = () => {
-    root.classList.toggle("sheet-open", sheet.classList.contains("open") || uiSheet.classList.contains("open"));
-  };
-
-  const closeAbout = () => {
-    sheet.classList.remove("open");
-    toggle.classList.remove("on");
-    toggle.setAttribute("aria-expanded", "false");
-    syncSheets();
+    root.classList.toggle("sheet-open", uiSheet.classList.contains("open"));
   };
 
   const closeUi = () => {
@@ -1007,7 +878,6 @@ export function createHud(
 
   const showLayerCopy = (id: LayerId) => {
     const row = LAYER_INFO[id];
-    closeAbout();
     closeUi();
     openTray();
     for (const b of root.querySelectorAll<HTMLElement>(".dock .layer[data-layer]")) {
@@ -1059,15 +929,10 @@ export function createHud(
       `<button type="button" class="sheet-btn sheet-reset hold-solo" id="bright-reset" title="Reset">${RESET_ICON}<span class="sr">Reset</span></button>`;
     layerInfo.innerHTML = `<section class="sheet">
       <h2>${row.name}</h2>
-      <p class="sheet-type">${row.type}</p>
-      <p class="sheet-detail">${row.capabilities}</p>
-      <p class="sheet-detail">${row.detail}</p>
       ${
         id === "shells"
-          ? `<ul class="fcc-list fcc-bands">${FCC_SHELLS.map(
-              (b) => `<li>FCC-authorized · ${b.altKm} km · ${b.incDeg}°${b.note ? ` (${b.note})` : ""}</li>`,
-            ).join("")}</ul>`
-          : ""
+          ? `<ul class="fcc-bands">${FCC_SHELLS.map((b) => `<li>${b.altKm} km · ${b.incDeg}°${b.note ? ` (${b.note})` : ""}</li>`).join("")}</ul>`
+          : `<p class="sheet-detail">${LAYER_HINT[id]}</p>`
       }
     </section>`;
     syncPower(pressed);
@@ -1266,7 +1131,6 @@ export function createHud(
     if (!anyOn) onRestoreAll();
     if (tray.classList.contains("open")) closeTray();
     else {
-      closeAbout();
       closeUi();
       closeLayerSheet();
       openTray();
@@ -1275,24 +1139,8 @@ export function createHud(
   });
 
   root.querySelector("#dish-toggle")?.addEventListener("click", () => {
-    closeAbout();
     closeUi();
     onDish();
-  });
-
-  toggle.addEventListener("click", () => {
-    const open = !sheet.classList.contains("open");
-    if (open) {
-      closeUi();
-      closeLayerSheet();
-      if (tray.classList.contains("open")) hideTray();
-      sheet.classList.add("open");
-      root.classList.add("sheet-open");
-      toggle.classList.add("on");
-      toggle.setAttribute("aria-expanded", "true");
-      return;
-    }
-    closeAbout();
   });
 
   {
@@ -1335,7 +1183,6 @@ export function createHud(
   }
 
   root.querySelector("#capture-toggle")?.addEventListener("click", () => {
-    closeAbout();
     closeUi();
     if (tray.classList.contains("open")) hideTray();
     const cap = root.querySelector("#capture-toggle");
@@ -1397,7 +1244,6 @@ export function createHud(
     const open = !uiSheet.classList.contains("open");
     if (open) {
       pickUi(null);
-      closeAbout();
       closeLayerSheet();
       if (tray.classList.contains("open")) hideTray();
       uiSheet.classList.add("open");
