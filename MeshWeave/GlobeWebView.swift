@@ -5,6 +5,9 @@ import UIKit
 import WebKit
 
 struct GlobeWebView: UIViewRepresentable {
+    /// Duo posture from ContentView, mirrored into the page as `html[data-duo-posture]`.
+    var posture: String = "single"
+
     func makeCoordinator() -> Coordinator {
         Coordinator()
     }
@@ -71,16 +74,31 @@ struct GlobeWebView: UIViewRepresentable {
             webView.isInspectable = true
         }
         context.coordinator.webView = webView
+        context.coordinator.posture = posture
         context.coordinator.installZoomGestures(on: webView)
         webView.load(URLRequest(url: WebSchemeHandler.rootURL))
         return webView
     }
 
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+    func updateUIView(_ uiView: WKWebView, context: Context) {
+        context.coordinator.setPosture(posture)
+    }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, UIGestureRecognizerDelegate {
         let handler = WebSchemeHandler()
         weak var webView: WKWebView?
+        var posture = "single"
+
+        func setPosture(_ p: String) {
+            guard p != posture else { return }
+            posture = p
+            pushPosture()
+        }
+
+        func pushPosture() {
+            let js = "document.documentElement.dataset.duoPosture='\(posture)';window.dispatchEvent(new Event('duoposture'))"
+            webView?.evaluateJavaScript(js, completionHandler: nil)
+        }
         private let log = Logger(subsystem: "com.anthonytaves.starlink", category: "web")
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -182,6 +200,7 @@ struct GlobeWebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             log.info("loaded \(webView.url?.absoluteString ?? "", privacy: .public)")
+            pushPosture()
         }
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {

@@ -2129,3 +2129,38 @@ html.web #ui-sheet .ui-guide {
 #starlink-sheet .tn-place { color: var(--tn-place, #F5B8D0); }
 #starlink-sheet .tn-month { color: var(--tn-month, #F1E2A0); }
 #starlink-sheet .tn-year { color: var(--tn-year, #9FE0DA); }
+
+/* Duo fully open, landscape: half the equipment stack on the left edge, the rest on the right (hud.ts).
+   Both columns keep one button pitch: 8 left (plus one empty slot), 5 fleet + 4 globe on the right. */
+.dock-left {
+  display: none;
+}
+html.duo-split .tray {
+  position: relative;
+}
+html.duo-split .dock-left {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--dock-btn);
+  pointer-events: auto;
+}
+html.duo-split .dock-left::after {
+  content: "";
+  flex: 1 1 0;
+}
+html.duo-split .dock-tiles-left {
+  flex: 8 1 0;
+}
+html.duo-split .dock-icons > .dock-tiles {
+  flex: 5 1 0;
+}
+html.duo-split .dock-globe {
+  flex: 4 1 0;
+}
+html.duo-split #hud .copy-pane .layer-info {
+  padding-left: calc(var(--dock-btn) + 16px + env(safe-area-inset-left));
+}

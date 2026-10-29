@@ -1078,6 +1078,35 @@ export function createHud(
   for (const id of FLEET_LAYERS) mountTile(tiles, id);
   for (const id of GLOBE_LAYERS) mountTile(globeTiles, id);
 
+  /* Duo fully open, landscape only: the first half of the equipment stack (8 of 17) moves to a matching
+     column on the left screen edge; the rest stays on the right as before. Layout only: the same buttons
+     (and handlers) are moved, never copied. Posture comes from the native shell (html[data-duo-posture]). */
+  {
+    const icons = root.querySelector<HTMLElement>(".dock-icons")!;
+    const left = document.createElement("div");
+    left.className = "dock-left";
+    left.innerHTML = `<div class="dock-tiles dock-tiles-left"></div>`;
+    icons.appendChild(left);
+    const leftTiles = left.firstElementChild as HTMLElement;
+    const LEFT = FLEET_LAYERS.slice(0, Math.floor((FLEET_LAYERS.length + GLOBE_LAYERS.length) / 2));
+    const chipOf = (id: LayerId) => tiles.querySelector(`.layer[data-layer="${id}"]`)?.closest<HTMLElement>(".chip") ?? leftTiles.querySelector(`.layer[data-layer="${id}"]`)?.closest<HTMLElement>(".chip");
+    let split = false;
+    const apply = () => {
+      const html = document.documentElement;
+      const on = html.dataset.duoPosture === "open" && window.innerWidth > window.innerHeight;
+      if (on === split) return;
+      split = on;
+      html.classList.toggle("duo-split", on);
+      if (on) for (const id of LEFT) { const c = chipOf(id); if (c) leftTiles.appendChild(c); }
+      else for (const id of [...LEFT].reverse()) { const c = chipOf(id); if (c) tiles.prepend(c); }
+      placeCopyPane();
+    };
+    apply();
+    window.addEventListener("duoposture", apply);
+    window.addEventListener("resize", apply);
+    window.addEventListener("orientationchange", () => window.setTimeout(apply, 350));
+  }
+
   const tFromPointer = (slide: HTMLElement, clientY: number) => {
     const r = slide.querySelector(".bright-track")!.getBoundingClientRect();
     if (r.height <= 0) return 0;
