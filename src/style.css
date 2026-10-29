@@ -2029,20 +2029,38 @@ a.home-star {
   overflow: visible;
   min-height: 0;
   padding-top: 0;
+  padding-bottom: 0;
   background: none;
   pointer-events: none;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.6);
+  /* One text size for everything in the left notes. Baseline from a headless fit at 402×874 (iPhone 18 Pro):
+     the largest size at which every layer's note fits the pane (no word split, no overflow).
+     The FCC shells list, the longest note, would fill the full height at about 22px, but at that size
+     single words (e.g. "Sun-synchronous", "Operational") no longer fit the column width. */
+  --copy-fs: 17.5px;
+  font-size: var(--copy-fs);
+  line-height: 1.25;
+  text-align: left;
 }
 #hud .copy-pane .layer-info .sheet {
+  margin: 0;
+  padding: 0;
   background: none;
   border: none;
   box-shadow: none;
+}
+#hud .copy-pane .layer-info :is(h2, p, .sheet-detail, ul, li, a, b, span) {
+  font-size: var(--copy-fs);
+  line-height: 1.25;
+  margin: 0;
+  padding: 0;
+  text-align: left;
 }
 #hud .copy-pane .fcc-bands {
   list-style: none;
   margin: 0;
   padding: 0;
-  font: 11px/1.45 var(--mono);
+  font: var(--copy-fs) / 1.25 var(--mono);
   color: #ece8dc;
 }
 
