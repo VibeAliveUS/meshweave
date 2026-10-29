@@ -1,6 +1,6 @@
 import { defaultHueFromHex, lookCss } from "./color";
 import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
-import { concordanceMayHave, ecfsFilingId, focusConcordance } from "./fcc-concordance";
+import { clearConcordanceSelection, concordanceMayHave, ecfsFilingId, focusConcordance, onConcordanceCellTap } from "./fcc-concordance";
 import {
   FLEET_LAYERS,
   GLOBE_LAYERS,
@@ -746,10 +746,13 @@ export function createHud(
     root.classList.toggle("sheet-open", slSheet.classList.contains("open") || uiSheet.classList.contains("open"));
   };
 
-  /* Filing focus: the S page shows only the concordance matrix (tapped filing selected) and that
-     filing's links below it. "‹ Starlink" or the S mark returns to the full page. */
+  /* Block focus: tapping a concordance cell (or an FCC filing link) leaves only the concordance matrix
+     at the top of the S page and that filing's associations below it. "‹ Starlink" or the S mark returns
+     to the full page with the selection cleared. */
   const unfocusFiling = () => {
+    if (!slSheet.classList.contains("conc-focus")) return;
     slSheet.classList.remove("conc-focus");
+    clearConcordanceSelection();
   };
   const closeAbout = () => {
     unfocusFiling();
@@ -1232,12 +1235,18 @@ export function createHud(
     });
   };
   wireSheet(slToggle, slSheet);
-  const focusFiling = (id: string) => {
+  const enterFocus = () => {
     if (!slSheet.classList.contains("open")) slToggle.click();
+    if (slSheet.classList.contains("conc-focus")) return;
     slSheet.classList.add("conc-focus");
     slSheet.scrollTop = 0;
+  };
+  const focusFiling = (id: string) => {
+    enterFocus();
     focusConcordance(id);
   };
+  // the primary trigger: a tap on any block of the concordance matrix
+  onConcordanceCellTap(() => enterFocus());
   slSheet.querySelector(".conc-back")?.addEventListener("click", () => {
     unfocusFiling();
     slSheet.scrollTop = 0;

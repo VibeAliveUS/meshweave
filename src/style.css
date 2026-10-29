@@ -1769,6 +1769,9 @@ a.home-star {
 .fcc-conc-key { display: inline-block; width: 16px; height: 0; vertical-align: middle; margin: 0 2px; border-top: 2px solid #fff; border-radius: 2px; }
 .fcc-conc-key.k1 { border-top: 1.4px solid #5fe0a8; }
 .fcc-conc-key.k2 { border-top: 1px solid rgba(207, 201, 187, 0.6); }
+.fcc-conc-key.k3 { border-top: 1.4px dotted rgba(207, 201, 187, 0.85); }
+.fcc-conc-total { margin-left: auto; }
+.fcc-conc-total + .fcc-conc-close { margin-left: 0; }
 .fcc-conc-readout { position: sticky; bottom: 0; z-index: 2; max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
   margin-top: 8px; padding: 10px 12px 12px; background: rgba(14, 14, 18, 0.94); border: 1px solid var(--glass-line); border-radius: var(--radius);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -2109,4 +2112,11 @@ html.web #ui-sheet .ui-guide {
   position: static;
   max-height: none;
   overflow: visible;
+}
+#starlink-sheet.conc-focus .fcc-conc-close {
+  display: none;
+}
+#starlink-sheet.conc-focus .fcc-conc-readout {
+  margin-top: 8px;
+  padding-bottom: 8px;
 }

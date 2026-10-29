@@ -9,10 +9,12 @@
  * - Timeline: play sweeps through the filings in date order (~12 s), looping until paused, drawing only the newly revealed
  *   loops and cells into two accumulation layers each frame; scrub, pause, jump to today. With
  *   prefers-reduced-motion it steps a year at a time instead.
- * - A tap dims the layer and draws just the tapped filing's loops; the readout lists its connections.
+ * - A tap on a cell (block) dims the layer and draws just that filing's loops; the readout lists all its
+ *   associations (same docket, same group, shared secondary docket / band / topic, same day). In the S page a
+ *   cell tap also opens the focused view: only the matrix on top and that readout below.
  */
 import { publicUrl } from "./public-url";
-import { clearViewDelta, densitySizes, loopsByReveal, nextStop, revealCount, sweepIndex, yearStops } from "./fcc-concordance-math";
+import { associations, clearViewDelta, densitySizes, loopsByReveal, nextStop, revealCount, sweepIndex, yearStops } from "./fcc-concordance-math";
 
 type Node = { id: string; date: string; title: string; dockets: string[]; bucket: string };
 type LoopT = [number, number, 0 | 1 | 2];
@@ -127,6 +129,20 @@ export function ecfsFilingId(href: string): string | null {
 /** False only once the data is loaded and the id is not one of its filings. */
 export function concordanceMayHave(id: string): boolean {
   return knownIds == null || knownIds.has(id);
+}
+
+/* Cell (block) tap: the S page listens to switch to the focused view; it can also clear the selection. */
+let cellTapHandler: ((id: string) => void) | null = null;
+let clearImpl: (() => void) | null = null;
+
+/** Called with the filing id whenever a matrix cell is tapped (and selected). */
+export function onConcordanceCellTap(fn: (id: string) => void): void {
+  cellTapHandler = fn;
+}
+
+/** Drop the matrix selection (used when leaving the focused view). */
+export function clearConcordanceSelection(): void {
+  clearImpl?.();
 }
 
 /** Select and highlight filing `id` in the matrix (now, or as soon as it has loaded). */
@@ -467,31 +483,39 @@ export function mountConcordance(host: HTMLElement): void {
   function renderReadout() {
     if (sel < 0) { readout.hidden = true; readout.innerHTML = ""; return; }
     const d = data!, n = d.nodes[sel];
-    const [dk, gr, lo] = d.links[sel];
-    const newest = (a: number, b: number) => d.nodes[b].date.localeCompare(d.nodes[a].date);
+    const a = associations(d.nodes.map((x) => x.date), d.links, d.reasons, sel);
     const primary = n.dockets[0] ?? "no docket";
+    const total = new Set([...a.docket, ...a.group, ...a.shared.map((x) => x.j), ...a.sameDay]).size;
     readout.hidden = false;
     readout.innerHTML = `
       <div class="fcc-conc-top">
         <span class="fcc-conc-dot" style="background:${COLOR[n.bucket] ?? COLOR.unknown}"></span>
         <span class="fcc-date">${esc(niceDate(n.date))}</span>
+        <span class="fcc-count fcc-conc-total">${total} related</span>
         <button type="button" class="fcc-conc-close" aria-label="Clear selection">×</button>
       </div>
       <div class="fcc-conc-title">${esc(n.title)}</div>
       <div class="fcc-note">Docket${n.dockets.length === 1 ? "" : "s"}: ${n.dockets.length ? esc(n.dockets.join(", ")) : "none"} · Group: ${esc(LABEL[n.bucket] ?? n.bucket)}</div>
       <a class="fcc-conc-link" href="${esc(url(n.id))}" target="_blank" rel="noreferrer">Open on FCC ECFS</a>
-      ${section(0, `Same docket · ${primary}`, [...dk].sort(newest).map((j) => ({ j })), "No other filing has this primary docket.")}
-      ${section(1, `Same group · ${LABEL[n.bucket] ?? n.bucket}`, [...gr].sort(newest).map((j) => ({ j })), n.bucket === "unknown" ? "Unknown is not a group, so it has no group links." : "No other filing in this group outside its docket.")}
-      ${section(2, "Loose association · strongest first", lo.map(([j, r]) => ({ j, note: d.reasons[r] })), "No loose associations.")}`;
+      ${section(0, `Same docket chain · ${primary}`, a.docket.map((j) => ({ j })), "No other filing has this primary docket.")}
+      ${section(1, `Same group · ${LABEL[n.bucket] ?? n.bucket}`, a.group.map((j) => ({ j })), n.bucket === "unknown" ? "Unknown is not a group, so it has no group links." : "No other filing in this group outside its docket.")}
+      ${section(2, "Shared secondary docket, band or topic", a.shared, "No shared secondary docket, band or topic.")}
+      ${section(3, `Same day · ${niceDate(n.date)}`, a.sameDay.map((j) => ({ j })), "No other filing on this day.")}`;
   }
+
+  const focused = () => host.closest(".conc-focus") != null;
 
   function select(i: number, jump = false) {
     sel = i;
     renderReadout();
     cancelAnimationFrame(anim);
     if (i < 0) { progress = 1; draw(); return; }
-    // a jump from the readout centres the cell above the readout; a tap only scrolls if the readout covers it
-    revealCell(i, jump);
+    // focused S page: the matrix stays put on a cell tap; a jump from the details brings its cell into view.
+    // Otherwise a jump centres the cell above the sticky readout; a tap only scrolls if the readout covers it.
+    if (focused()) {
+      placeMark(i);
+      if (jump) mark.scrollIntoView({ block: "nearest" });
+    } else revealCell(i, jump);
     if (reducedMotion()) { progress = 1; draw(); return; }
     const t0 = performance.now();
     const step = (t: number) => {
@@ -584,8 +608,16 @@ export function mountConcordance(host: HTMLElement): void {
       stopPlay();
       setK(N());
     }
+    if (i < 0) {
+      if (!focused()) { expanded.clear(); select(-1); }
+      return;
+    }
+    // a block tap opens (or updates) the focused view; outside it, tapping the selected block again clears it
+    if (i === sel && !focused() && !cellTapHandler) { expanded.clear(); select(-1); return; }
+    cellTapHandler?.(data.nodes[i].id);
+    if (i === sel) return;
     expanded.clear();
-    select(i === sel ? -1 : i);
+    select(i);
   });
   readout.addEventListener("click", (e) => {
     const t = (e.target as HTMLElement).closest<HTMLElement>("button");
@@ -617,6 +649,7 @@ export function mountConcordance(host: HTMLElement): void {
       window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener?.("change", () => relayout());
       relayout();
       knownIds = new Set(d.nodes.map((nd) => nd.id));
+      clearImpl = () => { expanded.clear(); if (sel >= 0) select(-1); };
       focusImpl = (id: string) => {
         const i = d.nodes.findIndex((nd) => nd.id === id);
         if (i < 0) return false;

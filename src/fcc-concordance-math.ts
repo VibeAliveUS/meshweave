@@ -58,3 +58,39 @@ export function clearViewDelta(cellTop: number, cellBottom: number, viewTop: num
   if (!centre && cellTop >= top && cellBottom <= bottom) return 0;
   return (cellTop + cellBottom) / 2 - (top + bottom) / 2;
 }
+
+export type Associations = {
+  docket: number[];
+  group: number[];
+  shared: { j: number; note: string }[];
+  sameDay: number[];
+};
+
+/**
+ * Every association of filing i, in four lists for the tap view: same docket chain, same group,
+ * shared secondary docket / band / topic (loose links minus the bare "same day" part), and every other
+ * filing on the same day (from the dates, so it includes same-day filings that are also docket or
+ * group links). Docket and group lists are newest first.
+ */
+export function associations(
+  dates: string[],
+  links: [number[], number[], [number, number][]][],
+  reasons: string[],
+  i: number,
+): Associations {
+  const [dk, gr, lo] = links[i];
+  const newest = (a: number, b: number) => dates[b].localeCompare(dates[a]) || b - a;
+  const shared: { j: number; note: string }[] = [];
+  for (const [j, r] of lo) {
+    const note = (reasons[r] ?? "")
+      .split(" · ")
+      .filter((p) => p !== "same day")
+      .join(" · ");
+    if (note) shared.push({ j, note });
+  }
+  const sameDay: number[] = [];
+  dates.forEach((d, j) => {
+    if (j !== i && d === dates[i]) sameDay.push(j);
+  });
+  return { docket: [...dk].sort(newest), group: [...gr].sort(newest), shared, sameDay };
+}

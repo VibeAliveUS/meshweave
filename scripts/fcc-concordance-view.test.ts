@@ -44,3 +44,24 @@ test("a cell hidden under the readout is scrolled into the clear band, a clear o
   assert.ok(clearViewDelta(60, 73, 90, 400) < 0);
   assert.equal(clearViewDelta(100, 113, 90, 400, 12, true), 106.5 - 245, "centre forces recentring even when clear");
 });
+
+test("associations split loose links into shared docket/topic and list every same-day filing", async () => {
+  const { associations } = await import("../src/fcc-concordance-math.ts");
+  const dates = ["2020-01-01", "2020-01-01", "2020-02-01", "2020-03-01", "2020-01-01"];
+  const reasons = ["same day", "shares GN 14-177 · mmWave · same day", "12 GHz"];
+  const links: [number[], number[], [number, number][]][] = [
+    [[1], [3], [[4, 1], [2, 2]]],
+    [[0], [], []],
+    [[], [], [[0, 2]]],
+    [[], [0], []],
+    [[], [], [[0, 1]]],
+  ];
+  const a = associations(dates, links, reasons, 0);
+  assert.deepEqual(a.docket, [1]);
+  assert.deepEqual(a.group, [3]);
+  assert.deepEqual(a.shared, [{ j: 4, note: "shares GN 14-177 · mmWave" }, { j: 2, note: "12 GHz" }]);
+  assert.deepEqual(a.sameDay, [1, 4], "same-day includes the same-docket filing too");
+  const b = associations(dates, [[[], [], [[1, 0]]], [[], [], [[0, 0]]], [[], [], []], [[], [], []], [[], [], []]], reasons, 1);
+  assert.deepEqual(b.shared, [], "a bare same-day loose link is not a shared docket/topic");
+  assert.deepEqual(b.sameDay, [0, 4]);
+});
