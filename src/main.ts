@@ -144,7 +144,10 @@ function captureGlobe(): void {
   hud.setStatus("Rendering 8K…");
   void globe.captureJpeg().then((dataUrl) => {
     if (nativeHandler()) {
-      nativeMessage({ type: "capture", dataUrl });
+      /* Native shell writes it to a .jpg file and opens the system share sheet, anchored on Capture. */
+      const r = document.querySelector("#capture-toggle")?.getBoundingClientRect();
+      hud.setStatus("");
+      nativeMessage({ type: "capture", dataUrl, rect: r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null });
       return;
     }
     const a = document.createElement("a");
@@ -159,8 +162,9 @@ function captureGlobe(): void {
 function onPhotosResult(ev: Event): void {
   const detail = (ev as CustomEvent<string>).detail;
   if (detail === "saved") hud.setStatus("Saved to Photos");
-  else if (detail === "denied") hud.setStatus("Photos access needed to save");
-  else hud.setStatus("Could not save to Photos");
+  else if (detail === "shared") hud.setStatus("Shared");
+  else if (detail === "cancelled") hud.setStatus("");
+  else hud.setStatus("Could not share the capture");
 }
 window.addEventListener("meshweave-photos", onPhotosResult as EventListener);
 window.addEventListener("globalweave-photos", onPhotosResult as EventListener);

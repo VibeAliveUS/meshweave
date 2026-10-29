@@ -1,5 +1,4 @@
 import os
-import Photos
 import SwiftUI
 import UIKit
 import WebKit
@@ -222,72 +221,71 @@ struct GlobeWebView: UIViewRepresentable {
             guard let payload = body as? [String: Any], let type = payload["type"] as? String else { return }
             switch type {
             case "capture":
-                saveCapture(dataUrl: payload["dataUrl"] as? String)
+                shareCapture(dataUrl: payload["dataUrl"] as? String, rect: payload["rect"] as? [String: Any])
             default:
                 break
             }
         }
 
-        private func saveCapture(dataUrl: String?) {
-            guard let dataUrl, let data = Self.imageData(from: dataUrl), let image = UIImage(data: data) else { return }
-            DispatchQueue.main.async {
-                PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
-                    switch status {
-                    case .authorized, .limited:
-                        self.writeToPhotos(image)
-                    default:
-                        DispatchQueue.main.async { self.presentPhotosDenied(image: image) }
-                    }
-                }
+        /// Capture: the page hands over the rendered JPEG; it is written to a real .jpg file and offered in
+        /// the system share sheet (Messages, Mail, AirDrop, Save to Files, Save Image to Photos, ...).
+        /// `rect` is the Capture button in page points, the popover anchor on iPad / Duo-sized layouts.
+        private func shareCapture(dataUrl: String?, rect: [String: Any]?) {
+            guard let dataUrl, let data = Self.imageData(from: dataUrl), UIImage(data: data) != nil else {
+                notifyWeb("failed")
+                return
             }
-        }
-
-        private func writeToPhotos(_ image: UIImage) {
-            PHPhotoLibrary.shared().performChanges({
-                PHAssetChangeRequest.creationRequestForAsset(from: image)
-            }) { ok, error in
-                DispatchQueue.main.async {
-                    if ok {
-                        UINotificationFeedbackGenerator().notificationOccurred(.success)
-                        self.notifyWeb("saved")
-                    } else {
-                        self.log.error("photos save \(error?.localizedDescription ?? "", privacy: .public)")
-                        UINotificationFeedbackGenerator().notificationOccurred(.error)
-                        self.notifyWeb("failed")
-                    }
-                }
+            let stamp = Self.fileStamp.string(from: Date())
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("MeshWeave \(stamp).jpg")
+            do {
+                try data.write(to: url, options: .atomic)
+            } catch {
+                log.error("capture file \(error.localizedDescription, privacy: .public)")
+                notifyWeb("failed")
+                return
             }
+            DispatchQueue.main.async { self.presentShare(url, rect: rect) }
         }
 
-        private func presentPhotosDenied(image: UIImage) {
-            guard let root = hostController() else { return }
-            let alert = UIAlertController(
-                title: "Photos Access",
-                message: "Allow MeshWeave to add the globe image to Photos, or share it another way.",
-                preferredStyle: .alert
-            )
-            alert.addAction(UIAlertAction(title: "Settings", style: .default) { _ in
-                if let url = URL(string: UIApplication.openSettingsURLString) {
-                    UIApplication.shared.open(url)
-                }
-            })
-            alert.addAction(UIAlertAction(title: "Share", style: .default) { _ in
-                self.presentShare(image)
-            })
-            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-            root.present(alert, animated: true)
-            notifyWeb("denied")
-        }
+        private static let fileStamp: DateFormatter = {
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "en_US_POSIX")
+            f.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+            return f
+        }()
 
-        private func presentShare(_ image: UIImage) {
-            guard let root = hostController() else { return }
-            let sheet = UIActivityViewController(activityItems: [image], applicationActivities: nil)
+        private func presentShare(_ file: URL, rect: [String: Any]?) {
+            guard let host = hostController(), let webView else { return }
+            var top = host
+            while let shown = top.presentedViewController, !shown.isBeingDismissed { top = shown }
+            let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
             if let pop = sheet.popoverPresentationController {
-                pop.sourceView = root.view
-                pop.sourceRect = CGRect(x: root.view.bounds.midX, y: root.view.bounds.midY, width: 1, height: 1)
-                pop.permittedArrowDirections = []
+                /* iPad / Duo: a share sheet must be anchored or it crashes; anchor it on the Capture button. */
+                pop.sourceView = webView
+                if let x = rect?["x"] as? Double, let y = rect?["y"] as? Double,
+                   let w = rect?["w"] as? Double, let h = rect?["h"] as? Double, w > 0, h > 0 {
+                    pop.sourceRect = CGRect(x: x, y: y, width: w, height: h)
+                    pop.permittedArrowDirections = .any
+                } else {
+                    pop.sourceRect = CGRect(x: webView.bounds.midX, y: webView.bounds.midY, width: 1, height: 1)
+                    pop.permittedArrowDirections = []
+                }
             }
-            root.present(sheet, animated: true)
+            sheet.completionWithItemsHandler = { [weak self] type, completed, _, error in
+                try? FileManager.default.removeItem(at: file)
+                guard let self else { return }
+                if let error {
+                    self.log.error("share \(error.localizedDescription, privacy: .public)")
+                    UINotificationFeedbackGenerator().notificationOccurred(.error)
+                    self.notifyWeb("failed")
+                } else if !completed {
+                    self.notifyWeb("cancelled")
+                } else {
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    self.notifyWeb(type == .saveToCameraRoll ? "saved" : "shared")
+                }
+            }
+            top.present(sheet, animated: true)
         }
 
         private func notifyWeb(_ detail: String) {

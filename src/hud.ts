@@ -326,7 +326,7 @@ export function createHud(
         <button type="button" class="tool scint-btn" id="scint-toggle" aria-pressed="false" title="Scintillate — stars and satellites twinkle">
           ${SCINT_ICON}<span class="sr">Scintillate</span>
         </button>
-        <button type="button" class="tool capture-btn" id="capture-toggle" title="Capture — save to Photos">
+        <button type="button" class="tool capture-btn" id="capture-toggle" title="Capture — share the globe image or save it to Photos">
           ${CAPTURE_ICON}<span class="sr">Capture</span>
         </button>
       </div>
