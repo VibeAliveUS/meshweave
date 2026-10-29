@@ -12,6 +12,7 @@
     "ios:web": "node scripts/sync-ios-web.mjs",
     "fetch-fcc": "node scripts/fetch-fcc.mjs",
     "fcc:weekly": "node scripts/fetch-fcc.mjs --save-raw build/ecfs-latest.json",
+    "test": "node --test \"scripts/*.test.*\"",
     "test:fcc": "node --test scripts/fcc-classify.test.mjs scripts/fcc-concordance.test.mjs scripts/fcc-concordance-view.test.ts scripts/s-tint.test.ts scripts/factory-reset.test.ts scripts/factory-look.test.ts scripts/mesh-look.test.ts",
     "umbrella:intake": "node scripts/umbrella-intake.mjs",
     "umbrella:counties": "node scripts/county-lookup.mjs",
