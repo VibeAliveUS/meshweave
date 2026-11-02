@@ -1577,9 +1577,219 @@
     ]
    },
    {
+    "id": "highcost",
+    "label": "High-Cost & Connect America Fund",
+    "description": "Filings about the FCC's high-cost Universal Service programs, which pay to bring broadband to rural areas where it is expensive to build. Most are in WC 10-90, the Connect America Fund docket, and SpaceX's 2026 filings are also in WC 26-96, the rulemaking on reforming the High-Cost Program for an all-IP future. The group includes the Connect America Fund Phase II auction (WC 17-182), and Rural Digital Opportunity Fund (WC 19-126) and Alaska Connect Fund filings only when SpaceX also lodged them in WC 10-90.",
+    "count": 19,
+    "topDockets": [
+     {
+      "docket": "WC 10-90",
+      "count": 19
+     },
+     {
+      "docket": "WC 19-126",
+      "count": 10
+     },
+     {
+      "docket": "OEA 20-34",
+      "count": 5
+     }
+    ],
+    "newest": [
+     {
+      "date": "2026-10-29",
+      "summary": "Notice of ex parte · SpaceX High-Cost Ex Parte",
+      "url": "https://www.fcc.gov/ecfs/document/26110083886/1"
+     },
+     {
+      "date": "2026-09-03",
+      "summary": "Reply to comments · SpaceX High-Cost Reply Comments",
+      "url": "https://www.fcc.gov/ecfs/document/26110075534/1"
+     },
+     {
+      "date": "2026-08-28",
+      "summary": "Notice of ex parte · SpaceX High-Cost Ex Parte",
+      "url": "https://www.fcc.gov/ecfs/document/26110073483/1"
+     }
+    ],
+    "monthly": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     2,
+     1,
+     1,
+     1,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     2,
+     1,
+     1
+    ],
+    "fronts": []
+   },
+   {
     "id": "unknown",
     "label": "Unknown",
-    "count": 258,
+    "count": 239,
     "topDockets": [
      {
       "docket": "IB 21-456",
@@ -1596,11 +1806,6 @@
     ],
     "newest": [
      {
-      "date": "2026-10-29",
-      "summary": "Notice of ex parte · SpaceX High-Cost Ex Parte",
-      "url": "https://www.fcc.gov/ecfs/document/26110083886/1"
-     },
-     {
       "date": "2026-10-13",
       "summary": "Comment · SpaceX E-Rate Comments",
       "url": "https://www.fcc.gov/ecfs/document/26110081410/1"
@@ -1609,6 +1814,11 @@
       "date": "2026-09-25",
       "summary": "Letter · SpaceX - Iridium Sept. 25 Letter",
       "url": "https://www.fcc.gov/ecfs/document/26110078312/1"
+     },
+     {
+      "date": "2026-09-25",
+      "summary": "Letter · SpaceX Spectrum Abundance RIA Ex Parte",
+      "url": "https://www.fcc.gov/ecfs/document/26110078311/1"
      }
     ],
     "monthly": [
@@ -1672,84 +1882,84 @@
      2,
      0,
      3,
+     5,
+     0,
+     1,
+     0,
+     3,
+     2,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     2,
+     1,
+     1,
+     0,
+     2,
+     2,
+     2,
+     0,
+     2,
+     3,
+     0,
+     1,
+     2,
+     1,
+     0,
+     2,
+     1,
+     3,
+     5,
+     3,
+     0,
+     2,
+     1,
+     1,
+     1,
+     3,
+     0,
+     2,
+     2,
+     2,
+     0,
+     1,
+     2,
+     3,
+     3,
+     4,
+     3,
+     1,
+     2,
+     4,
+     2,
+     0,
+     2,
+     0,
+     1,
+     5,
+     2,
+     3,
+     2,
+     4,
      6,
-     1,
-     1,
-     0,
-     3,
-     2,
-     0,
-     1,
-     2,
-     0,
-     1,
-     1,
-     2,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     1,
-     0,
-     0,
-     1,
-     2,
-     0,
-     2,
-     2,
-     3,
-     1,
-     3,
-     3,
-     4,
-     0,
-     2,
-     3,
-     0,
-     1,
-     2,
-     1,
-     0,
-     2,
-     1,
-     3,
-     5,
-     3,
-     0,
-     2,
-     1,
-     1,
-     1,
-     3,
-     0,
-     2,
-     2,
-     2,
-     0,
-     1,
-     2,
-     3,
-     3,
-     4,
-     3,
-     1,
-     2,
-     4,
-     2,
-     0,
-     2,
-     0,
-     1,
-     5,
-     2,
-     3,
-     2,
-     4,
-     7,
      1,
      5,
      4,
@@ -1776,12 +1986,12 @@
      8,
      6,
      1,
-     4,
+     3,
      5,
      5,
-     5,
-     7,
-     2
+     3,
+     6,
+     1
     ],
     "fronts": [
      {
@@ -1791,23 +2001,13 @@
      },
      {
       "month": "2017-09",
-      "count": 6,
+      "count": 5,
       "mean": 0.58
-     },
-     {
-      "month": "2020-02",
-      "count": 3,
-      "mean": 0.67
      },
      {
       "month": "2021-06",
       "count": 5,
-      "mean": 1.58
-     },
-     {
-      "month": "2024-02",
-      "count": 7,
-      "mean": 2.25
+      "mean": 1.42
      },
      {
       "month": "2025-07",
@@ -1823,7 +2023,7 @@
   },
   "frontRule": "New front: a month with at least 3 filings in the group and more than 3x the group's mean over the 12 months before it (months without filings count as 0).",
   "unknown": {
-   "none": 253,
+   "none": 234,
    "conflict": 5,
    "pairs": {
     "ghzmid+intl": 1,
@@ -1896,6 +2096,14 @@
    {
     "bucket": "debris",
     "why": "docket: IB 18-313 and IB 02-54 (orbital debris mitigation)"
+   },
+   {
+    "bucket": "highcost",
+    "why": "keyword: high-cost / Connect America / CAF"
+   },
+   {
+    "bucket": "highcost",
+    "why": "docket: WC 10-90 (Connect America Fund) and WC 26-96 (Reforming the High-Cost Program)"
    }
   ],
   "unknownRule": "Unknown = no rule matched, or rules from two or more different buckets matched (conflict). Conflicts are never resolved by priority. 12 GHz & mid-band counts only when it is the filing's primary subject: its first docket is WT 20-443, GN 17-183, RM-11768, GN 25-59 or GN 18-122, or its own document name names 12 GHz, 12.2-12.7, 12.7-13.25, C-band, mid-band or 3.7-4.2."
@@ -1904,8 +2112,7 @@
   {
    "id": "26110083886",
    "date": "2026-10-29",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "26110083831",
@@ -1982,8 +2189,7 @@
   {
    "id": "26110075534",
    "date": "2026-09-03",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "26110075446",
@@ -1998,8 +2204,7 @@
   {
    "id": "26110073483",
    "date": "2026-08-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "26110073238",
@@ -2037,8 +2242,7 @@
   {
    "id": "26110069485",
    "date": "2026-08-04",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "26110069222",
@@ -2139,8 +2343,7 @@
   {
    "id": "1051489326575",
    "date": "2026-05-13",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "1051290720808",
@@ -3255,8 +3458,7 @@
   {
    "id": "1021510567394",
    "date": "2024-02-15",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "10214131390033",
@@ -4458,20 +4660,17 @@
   {
    "id": "106012288627473",
    "date": "2020-06-01",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "1060474099984",
    "date": "2020-06-01",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "10529094752788",
    "date": "2020-05-29",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "10528037609409",
@@ -4505,26 +4704,22 @@
   {
    "id": "1041019237705",
    "date": "2020-04-10",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "103270664409099",
    "date": "2020-03-27",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "10221105507553",
    "date": "2020-02-21",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "10220006908863",
    "date": "2020-02-20",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "10220157238148",
@@ -4535,8 +4730,7 @@
   {
    "id": "1012068447797",
    "date": "2020-01-21",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "1010622200302",
@@ -4570,14 +4764,12 @@
   {
    "id": "1021652612780",
    "date": "2019-10-21",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "109200339509883",
    "date": "2019-09-20",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "1080171710082",
@@ -4648,8 +4840,7 @@
   {
    "id": "10508902428357",
    "date": "2018-05-08",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "104162254024645",
@@ -4711,8 +4902,7 @@
   {
    "id": "1018302226976",
    "date": "2017-10-18",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "1091908723286",
@@ -4735,8 +4925,7 @@
   {
    "id": "109180523418521",
    "date": "2017-09-18",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "highcost"
   },
   {
    "id": "109150380100672",

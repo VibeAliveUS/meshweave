@@ -1720,6 +1720,8 @@ a.home-star {
 .fcc-seg.b-ghzmid { background: var(--fcc-c); }
 .b-debris { --fcc-c: #c9c3a8; }
 .fcc-seg.b-debris { background: var(--fcc-c); }
+.b-highcost { --fcc-c: #ff8fb8; }
+.fcc-seg.b-highcost { background: var(--fcc-c); }
 .b-unknown { --fcc-c: #6e6e74; }
 .fcc-seg.b-unknown { background: var(--fcc-c); }
 .fcc-updated { font-size: 0.78em; opacity: 0.5; margin-top: 4px; }
