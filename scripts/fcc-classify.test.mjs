@@ -57,6 +57,25 @@ test("two buckets is Unknown (conflict), never a guess", () => {
 test("bare 'launch and operate' is not launch spectrum", () => {
   assert.equal(classifyFiling(f([["25-340", "For Authority to Launch and Operate the SpaceX NGSO System"]])).bucket, "unknown");
 });
+const CAF = ["10-90", "In the Matter of Connect America Fund A National Broadband Plan for Our Future"];
+const HC26 = ["26-96", "Reforming the High-Cost Program for an All-IP Future"];
+test("High-Cost & Connect America Fund by docket WC 10-90 / WC 26-96 and by keyword", () => {
+  /* The Oct 29, 2026 SpaceX High-Cost Ex Parte (ECFS 26110083886), filed in WC 26-96 and WC 10-90. */
+  const c = classifyFiling(f([HC26, CAF], "2026-10-29 SpaceX High-Cost Ex Parte.pdf"));
+  assert.deepEqual([c.bucket, c.reason], ["highcost", "rule"]);
+  assert.equal(classifyFiling(f([["26-96", ""]], "SpaceX Ex Parte.pdf")).bucket, "highcost");
+  assert.equal(classifyFiling(f([["17-182", "Connect America Fund Phase II Auction"]])).bucket, "highcost");
+  assert.equal(classifyFiling(f([["99-999", ""]], "SpaceX CAF II Comments FINAL.pdf")).bucket, "highcost");
+});
+test("High-Cost & Connect America Fund: RDOF joins only when filed in WC 10-90", () => {
+  const RDOF = ["19-126", "Rural Digital Opportunity Fund"];
+  assert.equal(classifyFiling(f([RDOF, CAF], "SpaceX RDOF Ex Parte.pdf")).bucket, "highcost");
+  assert.equal(classifyFiling(f([RDOF, ["20-34", "The Rural Digital Opportunity Fund Auction"]], "SpaceX RDOF Ex Parte.pdf")).bucket, "unknown");
+});
+test("High-Cost & Connect America Fund plus another group is a conflict", () => {
+  const c = classifyFiling(f([CAF, ["23-65", "Supplemental Coverage from Space"]]));
+  assert.deepEqual([c.bucket, c.reason, c.matched.sort()], ["unknown", "conflict", ["d2c", "highcost"]]);
+});
 test("counts add up", () => {
   const rows = [f([["23-65", "Supplemental Coverage from Space"]]), f([["18-313", "Orbital Debris"]])];
   const c = clusterFilings(rows);

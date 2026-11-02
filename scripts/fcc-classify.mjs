@@ -42,6 +42,8 @@ export const BUCKETS = [
     desc: "Filings about the radio bands between about 3.7 and 24 GHz, including the 12.2-12.7 GHz band that Starlink uses to send internet down to user dishes. In WT 20-443 the FCC weighed letting terrestrial mobile service, sought by DISH and RS Access, share the 12 GHz band, and SpaceX argued it would interfere with Starlink. The group also covers the FCC's mid-band exploration inquiry (GN 17-183), where many 12 GHz filings were also lodged, the C-band and Upper C-band (3.7-4.2 GHz) proceedings, and the 12.7-13.25 GHz band." },
   { id: "debris", label: "Orbital debris",
     desc: "Filings about keeping orbit safe: how operators limit debris, avoid collisions and dispose of satellites at the end of their life. Almost all are in IB 18-313, the FCC's 2018 rulemaking on orbital debris mitigation, plus the older IB 02-54." },
+  { id: "highcost", label: "High-Cost & Connect America Fund",
+    desc: "Filings about the FCC's high-cost Universal Service programs, which pay to bring broadband to rural areas where it is expensive to build. Most are in WC 10-90, the Connect America Fund docket, and SpaceX's 2026 filings are also in WC 26-96, the rulemaking on reforming the High-Cost Program for an all-IP future. The group includes the Connect America Fund Phase II auction (WC 17-182), and Rural Digital Opportunity Fund (WC 19-126) and Alaska Connect Fund filings only when SpaceX also lodged them in WC 10-90." },
   { id: "unknown", label: "Unknown" },
 ];
 
@@ -85,6 +87,13 @@ export const RULES = [
     re: /orbital debris|space safety|collision|conjunction|space sustainability/i },
   { bucket: "debris", why: "docket: IB 18-313 and IB 02-54 (orbital debris mitigation)",
     dockets: ["18-313", "02-54"] },
+
+  /* RDOF (WC 19-126, AU 20-34) is not a keyword here: an RDOF filing joins this group only when it is
+     also lodged in WC 10-90 or WC 26-96, so RDOF-only filings stay Unknown. */
+  { bucket: "highcost", why: "keyword: high-cost / Connect America / CAF",
+    re: /high[- ]cost|connect america|\bCAF(?: ?II)?\b/i },
+  { bucket: "highcost", why: "docket: WC 10-90 (Connect America Fund) and WC 26-96 (Reforming the High-Cost Program)",
+    dockets: ["10-90", "26-96"] },
 ];
 
 function textOf(f) {

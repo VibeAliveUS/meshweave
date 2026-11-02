@@ -35,6 +35,7 @@ const COLOR: Record<string, string> = {
   transfer: "#ffd36a",
   ghzmid: "#5fe0a8",
   debris: "#c9c3a8",
+  highcost: "#ff8fb8",
   unknown: "#6e6e74",
 };
 const LABEL: Record<string, string> = {
@@ -44,6 +45,7 @@ const LABEL: Record<string, string> = {
   transfer: "Third-party transfers",
   ghzmid: "12 GHz & mid-band spectrum",
   debris: "Orbital debris",
+  highcost: "High-Cost & Connect America Fund",
   unknown: "Unknown",
 };
 const LOOSE = "#cfc9bb";

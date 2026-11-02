@@ -39,6 +39,7 @@ const SHORT: Record<string, string> = {
   transfer: "Transfers",
   ghzmid: "12 GHz & mid-band",
   debris: "Orbital debris",
+  highcost: "High-cost & CAF",
   unknown: "Unknown",
 };
 
