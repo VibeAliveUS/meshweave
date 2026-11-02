@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-10-28T13:51:52.009Z",
+ "generatedAt": "2026-11-02T13:13:31.358Z",
  "filers": [
   "Space Exploration Technologies Corp.",
   "Space Exploration Holdings, LLC",
   "Starlink"
  ],
- "total": 547,
+ "total": 549,
  "firstDate": "2012-09-19",
  "years": [
   {
@@ -80,15 +80,11 @@
   },
   {
    "year": "2026",
-   "count": 80,
-   "cumulative": 547
+   "count": 82,
+   "cumulative": 549
   }
  ],
  "months": [
-  {
-   "month": "2025-11",
-   "count": 5
-  },
   {
    "month": "2025-12",
    "count": 5
@@ -131,10 +127,30 @@
   },
   {
    "month": "2026-10",
-   "count": 4
+   "count": 6
+  },
+  {
+   "month": "2026-11",
+   "count": 0
   }
  ],
  "recent": [
+  {
+   "date": "2026-10-29",
+   "docket": "WC 26-96, WC 10-90",
+   "kind": "ECFS",
+   "summary": "Notice of ex parte · SpaceX High-Cost Ex Parte",
+   "url": "https://www.fcc.gov/ecfs/document/26110083886/1",
+   "id": "26110083886"
+  },
+  {
+   "date": "2026-10-28",
+   "docket": "OIA 24-30",
+   "kind": "ECFS",
+   "summary": "Reply to comments · SpaceX WAC Reply Comments 10-28-2026",
+   "url": "https://www.fcc.gov/ecfs/document/26110083831/1",
+   "id": "26110083831"
+  },
   {
    "date": "2026-10-23",
    "docket": "WT 19-116, GN 23-65",
@@ -220,22 +236,6 @@
    "summary": "Notice of ex parte · SpaceX - Spectrum Abundance Ex Parte 20260921",
    "url": "https://www.fcc.gov/ecfs/document/26110077593/1",
    "id": "26110077593"
-  },
-  {
-   "date": "2026-09-17",
-   "docket": "SB 25-157",
-   "kind": "ECFS",
-   "summary": "Notice of ex parte · SpaceX Reference Link ex parte",
-   "url": "https://www.fcc.gov/ecfs/document/26110076953/1",
-   "id": "26110076953"
-  },
-  {
-   "date": "2026-09-14",
-   "docket": "ET 13-115, RM-12025",
-   "kind": "ECFS",
-   "summary": "Comment · SpaceX Launch PN Comment",
-   "url": "https://www.fcc.gov/ecfs/document/26110076656/1",
-   "id": "26110076656"
   }
  ],
  "method": "Every ECFS filing whose filer name is exactly one of the three SpaceX names, from publicapi.fcc.gov/ecfs/filings, de-duplicated by submission id and dated by receipt in U.S. Eastern time. Orders are a short hand-checked list from docs.fcc.gov.",
@@ -698,7 +698,7 @@
     "id": "intl",
     "label": "International coordination",
     "description": "Filings about how U.S. satellite policy lines up with other countries. This covers U.S. preparation for the ITU World Radiocommunication Conferences (the WRC-19, WRC-23 and WRC-27 advisory committees) and satellite market-access reciprocity with foreign regulators (GN 26-48).",
-    "count": 14,
+    "count": 15,
     "topDockets": [
      {
       "docket": "IB 16-185",
@@ -706,7 +706,7 @@
      },
      {
       "docket": "OIA 24-30",
-      "count": 4
+      "count": 5
      },
      {
       "docket": "GN 26-48",
@@ -714,6 +714,11 @@
      }
     ],
     "newest": [
+     {
+      "date": "2026-10-28",
+      "summary": "Reply to comments · SpaceX WAC Reply Comments 10-28-2026",
+      "url": "https://www.fcc.gov/ecfs/document/26110083831/1"
+     },
      {
       "date": "2026-10-06",
       "summary": "Comment · SpaceX WAC Comments (10-6-2026)",
@@ -723,11 +728,6 @@
       "date": "2026-09-01",
       "summary": "Comment · SpaceX WAC Comments 1.18 (9-1-2026)",
       "url": "https://www.fcc.gov/ecfs/document/26110074423/1"
-     },
-     {
-      "date": "2026-08-21",
-      "summary": "Letter · SpaceX - Market Access Reciprocity Response Letter 20260821",
-      "url": "https://www.fcc.gov/ecfs/document/26110072651/1"
      }
     ],
     "monthly": [
@@ -900,7 +900,7 @@
      1,
      1,
      1,
-     1
+     2
     ],
     "fronts": []
    },
@@ -1579,7 +1579,7 @@
    {
     "id": "unknown",
     "label": "Unknown",
-    "count": 257,
+    "count": 258,
     "topDockets": [
      {
       "docket": "IB 21-456",
@@ -1596,6 +1596,11 @@
     ],
     "newest": [
      {
+      "date": "2026-10-29",
+      "summary": "Notice of ex parte · SpaceX High-Cost Ex Parte",
+      "url": "https://www.fcc.gov/ecfs/document/26110083886/1"
+     },
+     {
       "date": "2026-10-13",
       "summary": "Comment · SpaceX E-Rate Comments",
       "url": "https://www.fcc.gov/ecfs/document/26110081410/1"
@@ -1604,11 +1609,6 @@
       "date": "2026-09-25",
       "summary": "Letter · SpaceX - Iridium Sept. 25 Letter",
       "url": "https://www.fcc.gov/ecfs/document/26110078312/1"
-     },
-     {
-      "date": "2026-09-25",
-      "summary": "Letter · SpaceX Spectrum Abundance RIA Ex Parte",
-      "url": "https://www.fcc.gov/ecfs/document/26110078311/1"
      }
     ],
     "monthly": [
@@ -1781,7 +1781,7 @@
      5,
      5,
      7,
-     1
+     2
     ],
     "fronts": [
      {
@@ -1823,7 +1823,7 @@
   },
   "frontRule": "New front: a month with at least 3 filings in the group and more than 3x the group's mean over the 12 months before it (months without filings count as 0).",
   "unknown": {
-   "none": 252,
+   "none": 253,
    "conflict": 5,
    "pairs": {
     "ghzmid+intl": 1,
@@ -1901,6 +1901,17 @@
   "unknownRule": "Unknown = no rule matched, or rules from two or more different buckets matched (conflict). Conflicts are never resolved by priority. 12 GHz & mid-band counts only when it is the filing's primary subject: its first docket is WT 20-443, GN 17-183, RM-11768, GN 25-59 or GN 18-122, or its own document name names 12 GHz, 12.2-12.7, 12.7-13.25, C-band, mid-band or 3.7-4.2."
  },
  "filings": [
+  {
+   "id": "26110083886",
+   "date": "2026-10-29",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110083831",
+   "date": "2026-10-28",
+   "bucket": "intl"
+  },
   {
    "id": "26110083691",
    "date": "2026-10-23",
