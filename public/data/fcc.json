@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-11-02T13:13:31.358Z",
+ "generatedAt": "2026-11-09T13:03:43.726Z",
  "filers": [
   "Space Exploration Technologies Corp.",
   "Space Exploration Holdings, LLC",
   "Starlink"
  ],
- "total": 549,
+ "total": 550,
  "firstDate": "2012-09-19",
  "years": [
   {
@@ -80,8 +80,8 @@
   },
   {
    "year": "2026",
-   "count": 82,
-   "cumulative": 549
+   "count": 83,
+   "cumulative": 550
   }
  ],
  "months": [
@@ -131,10 +131,18 @@
   },
   {
    "month": "2026-11",
-   "count": 0
+   "count": 1
   }
  ],
  "recent": [
+  {
+   "date": "2026-11-03",
+   "docket": "WC 26-96, WC 10-90",
+   "kind": "ECFS",
+   "summary": "Notice of ex parte · SpaceX High-Cost Ex Parte",
+   "url": "https://www.fcc.gov/ecfs/document/26110084040/1",
+   "id": "26110084040"
+  },
   {
    "date": "2026-10-29",
    "docket": "WC 26-96, WC 10-90",
@@ -228,14 +236,6 @@
    "summary": "Notice of ex parte · SpaceX - Spectrum Abundance Ex Parte 20260923",
    "url": "https://www.fcc.gov/ecfs/document/26110077976/1",
    "id": "26110077976"
-  },
-  {
-   "date": "2026-09-21",
-   "docket": "SB 25-180, WT 23-158",
-   "kind": "ECFS",
-   "summary": "Notice of ex parte · SpaceX - Spectrum Abundance Ex Parte 20260921",
-   "url": "https://www.fcc.gov/ecfs/document/26110077593/1",
-   "id": "26110077593"
   }
  ],
  "method": "Every ECFS filing whose filer name is exactly one of the three SpaceX names, from publicapi.fcc.gov/ecfs/filings, de-duplicated by submission id and dated by receipt in U.S. Eastern time. Orders are a short hand-checked list from docs.fcc.gov.",
@@ -448,7 +448,8 @@
      2,
      2,
      1,
-     1
+     1,
+     0
     ],
     "fronts": [
      {
@@ -684,6 +685,7 @@
      0,
      0,
      2,
+     0,
      0
     ],
     "fronts": [
@@ -900,7 +902,8 @@
      1,
      1,
      1,
-     2
+     2,
+     0
     ],
     "fronts": []
    },
@@ -1110,7 +1113,8 @@
      0,
      0,
      0,
-     1
+     1,
+     0
     ],
     "fronts": []
    },
@@ -1315,6 +1319,7 @@
      1,
      1,
      2,
+     0,
      0,
      0,
      0,
@@ -1566,6 +1571,7 @@
      0,
      0,
      0,
+     0,
      0
     ],
     "fronts": [
@@ -1580,22 +1586,27 @@
     "id": "highcost",
     "label": "High-Cost & Connect America Fund",
     "description": "Filings about the FCC's high-cost Universal Service programs, which pay to bring broadband to rural areas where it is expensive to build. Most are in WC 10-90, the Connect America Fund docket, and SpaceX's 2026 filings are also in WC 26-96, the rulemaking on reforming the High-Cost Program for an all-IP future. The group includes the Connect America Fund Phase II auction (WC 17-182), and Rural Digital Opportunity Fund (WC 19-126) and Alaska Connect Fund filings only when SpaceX also lodged them in WC 10-90.",
-    "count": 19,
+    "count": 20,
     "topDockets": [
      {
       "docket": "WC 10-90",
-      "count": 19
+      "count": 20
      },
      {
       "docket": "WC 19-126",
       "count": 10
      },
      {
-      "docket": "OEA 20-34",
-      "count": 5
+      "docket": "WC 26-96",
+      "count": 6
      }
     ],
     "newest": [
+     {
+      "date": "2026-11-03",
+      "summary": "Notice of ex parte · SpaceX High-Cost Ex Parte",
+      "url": "https://www.fcc.gov/ecfs/document/26110084040/1"
+     },
      {
       "date": "2026-10-29",
       "summary": "Notice of ex parte · SpaceX High-Cost Ex Parte",
@@ -1605,11 +1616,6 @@
       "date": "2026-09-03",
       "summary": "Reply to comments · SpaceX High-Cost Reply Comments",
       "url": "https://www.fcc.gov/ecfs/document/26110075534/1"
-     },
-     {
-      "date": "2026-08-28",
-      "summary": "Notice of ex parte · SpaceX High-Cost Ex Parte",
-      "url": "https://www.fcc.gov/ecfs/document/26110073483/1"
      }
     ],
     "monthly": [
@@ -1781,6 +1787,7 @@
      0,
      0,
      2,
+     1,
      1,
      1
     ],
@@ -1991,7 +1998,8 @@
      5,
      3,
      6,
-     1
+     1,
+     0
     ],
     "fronts": [
      {
@@ -2019,7 +2027,7 @@
   ],
   "monthRange": {
    "first": "2012-09",
-   "last": "2026-10"
+   "last": "2026-11"
   },
   "frontRule": "New front: a month with at least 3 filings in the group and more than 3x the group's mean over the 12 months before it (months without filings count as 0).",
   "unknown": {
@@ -2109,6 +2117,11 @@
   "unknownRule": "Unknown = no rule matched, or rules from two or more different buckets matched (conflict). Conflicts are never resolved by priority. 12 GHz & mid-band counts only when it is the filing's primary subject: its first docket is WT 20-443, GN 17-183, RM-11768, GN 25-59 or GN 18-122, or its own document name names 12 GHz, 12.2-12.7, 12.7-13.25, C-band, mid-band or 3.7-4.2."
  },
  "filings": [
+  {
+   "id": "26110084040",
+   "date": "2026-11-03",
+   "bucket": "highcost"
+  },
   {
    "id": "26110083886",
    "date": "2026-10-29",
