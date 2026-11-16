@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-11-09T13:03:43.726Z",
+ "generatedAt": "2026-11-16T13:17:47.407Z",
  "filers": [
   "Space Exploration Technologies Corp.",
   "Space Exploration Holdings, LLC",
   "Starlink"
  ],
- "total": 550,
+ "total": 554,
  "firstDate": "2012-09-19",
  "years": [
   {
@@ -80,8 +80,8 @@
   },
   {
    "year": "2026",
-   "count": 83,
-   "cumulative": 550
+   "count": 87,
+   "cumulative": 554
   }
  ],
  "months": [
@@ -131,10 +131,42 @@
   },
   {
    "month": "2026-11",
-   "count": 1
+   "count": 5
   }
  ],
  "recent": [
+  {
+   "date": "2026-11-13",
+   "docket": "OIA 24-30, ET 13-115",
+   "kind": "ECFS",
+   "summary": "Reply to comments · SpaceX WAC AFTRCC Reply Comments 11-13-2026",
+   "url": "https://www.fcc.gov/ecfs/document/26110084607/1",
+   "id": "26110084607"
+  },
+  {
+   "date": "2026-11-09",
+   "docket": "GN 26-257",
+   "kind": "ECFS",
+   "summary": "Reply to comments · SpaceX - Reply Comments on Iridium-Rocket Lab Transaction 20261109",
+   "url": "https://www.fcc.gov/ecfs/document/26110084323/1",
+   "id": "26110084323"
+  },
+  {
+   "date": "2026-11-09",
+   "docket": "SB 25-305",
+   "kind": "ECFS",
+   "summary": "Notice of ex parte · SpaceX UMFUS Ex Parte Letter",
+   "url": "https://www.fcc.gov/ecfs/document/26110084316/1",
+   "id": "26110084316"
+  },
+  {
+   "date": "2026-11-09",
+   "docket": "ET 26-169",
+   "kind": "ECFS",
+   "summary": "Comment · Unlicensed Spectrum Comment",
+   "url": "https://www.fcc.gov/ecfs/document/26110084314/1",
+   "id": "26110084314"
+  },
   {
    "date": "2026-11-03",
    "docket": "WC 26-96, WC 10-90",
@@ -204,38 +236,6 @@
    "kind": "Order",
    "summary": "DA 26-1078 · Space Bureau and WTB authorize the SpaceX NGSO MSS system and SCS (SAT-LOA-20250916-00282)",
    "url": "https://docs.fcc.gov/public/attachments/DA-26-1078A1.pdf"
-  },
-  {
-   "date": "2026-09-25",
-   "docket": "SB 25-180, WT 23-158",
-   "kind": "ECFS",
-   "summary": "Letter · SpaceX - Iridium Sept. 25 Letter",
-   "url": "https://www.fcc.gov/ecfs/document/26110078312/1",
-   "id": "26110078312"
-  },
-  {
-   "date": "2026-09-25",
-   "docket": "SB 25-180, WT 23-158",
-   "kind": "ECFS",
-   "summary": "Letter · SpaceX Spectrum Abundance RIA Ex Parte",
-   "url": "https://www.fcc.gov/ecfs/document/26110078311/1",
-   "id": "26110078311"
-  },
-  {
-   "date": "2026-09-24",
-   "docket": "ET 13-115, RM-12025",
-   "kind": "ECFS",
-   "summary": "Reply to comments · SpaceX Reply Comments Launch PN",
-   "url": "https://www.fcc.gov/ecfs/document/26110078211/1",
-   "id": "26110078211"
-  },
-  {
-   "date": "2026-09-23",
-   "docket": "SB 25-180, WT 23-158",
-   "kind": "ECFS",
-   "summary": "Notice of ex parte · SpaceX - Spectrum Abundance Ex Parte 20260923",
-   "url": "https://www.fcc.gov/ecfs/document/26110077976/1",
-   "id": "26110077976"
   }
  ],
  "method": "Every ECFS filing whose filer name is exactly one of the three SpaceX names, from publicapi.fcc.gov/ecfs/filings, de-duplicated by submission id and dated by receipt in U.S. Eastern time. Orders are a short hand-checked list from docs.fcc.gov.",
@@ -246,7 +246,7 @@
     "id": "d2c",
     "label": "Satellite-to-phone (Direct to Cell / SCS)",
     "description": "Filings about satellites talking straight to ordinary phones. This covers the FCC's Supplemental Coverage from Space (SCS) rules, SpaceX and T-Mobile's Direct to Cell request, Mobile Satellite Service (MSS) bands such as 2 GHz, and phone bands like AWS-3, AWS-4 and PCS. It includes SpaceX's application for its 15,000-satellite direct-to-device constellation (GN 25-340).",
-    "count": 104,
+    "count": 105,
     "topDockets": [
      {
       "docket": "GN 23-135",
@@ -263,6 +263,11 @@
     ],
     "newest": [
      {
+      "date": "2026-11-09",
+      "summary": "Comment · Unlicensed Spectrum Comment",
+      "url": "https://www.fcc.gov/ecfs/document/26110084314/1"
+     },
+     {
       "date": "2026-10-23",
       "summary": "Notice of ex parte · Ex Parte summary - SCS 2.0 pre-Sunshine",
       "url": "https://www.fcc.gov/ecfs/document/26110083691/1"
@@ -271,11 +276,6 @@
       "date": "2026-09-03",
       "summary": "Letter · SpaceX Letter re D2D Bands",
       "url": "https://www.fcc.gov/ecfs/document/26110075446/1"
-     },
-     {
-      "date": "2026-08-10",
-      "summary": "Letter · SpaceX Letter re Buildout and New Bands",
-      "url": "https://www.fcc.gov/ecfs/document/26110070253/1"
      }
     ],
     "monthly": [
@@ -449,7 +449,7 @@
      2,
      1,
      1,
-     0
+     1
     ],
     "fronts": [
      {
@@ -911,7 +911,7 @@
     "id": "transfer",
     "label": "Third-party transfers",
     "description": "Filings about licenses changing hands, which needs FCC approval of a transfer of control or an assignment. This includes SpaceX's purchase of EchoStar spectrum licenses (GN 25-302) and SpaceX's filings on other companies' deals, such as Viasat buying Inmarsat (IB 22-153) and Iridium with Rocket Lab (GN 26-257).",
-    "count": 14,
+    "count": 15,
     "topDockets": [
      {
       "docket": "IB 22-153",
@@ -923,10 +923,15 @@
      },
      {
       "docket": "GN 26-257",
-      "count": 1
+      "count": 2
      }
     ],
     "newest": [
+     {
+      "date": "2026-11-09",
+      "summary": "Reply to comments · SpaceX - Reply Comments on Iridium-Rocket Lab Transaction 20261109",
+      "url": "https://www.fcc.gov/ecfs/document/26110084323/1"
+     },
      {
       "date": "2026-10-15",
       "summary": "Letter · SpaceX - Iridium Oct. 15 Letter",
@@ -936,11 +941,6 @@
       "date": "2026-05-12",
       "summary": "Letter · SpaceX Commitments Dkt 25-302",
       "url": "https://www.fcc.gov/ecfs/document/1051290720808/1"
-     },
-     {
-      "date": "2026-04-14",
-      "summary": "Letter · AWS Licenses Waiver Request Ex Parte (4.14.2026)",
-      "url": "https://www.fcc.gov/ecfs/document/1041577036180/1"
      }
     ],
     "monthly": [
@@ -1114,7 +1114,7 @@
      0,
      0,
      1,
-     0
+     1
     ],
     "fronts": []
    },
@@ -1796,7 +1796,7 @@
    {
     "id": "unknown",
     "label": "Unknown",
-    "count": 239,
+    "count": 241,
     "topDockets": [
      {
       "docket": "IB 21-456",
@@ -1813,19 +1813,19 @@
     ],
     "newest": [
      {
+      "date": "2026-11-13",
+      "summary": "Reply to comments · SpaceX WAC AFTRCC Reply Comments 11-13-2026",
+      "url": "https://www.fcc.gov/ecfs/document/26110084607/1"
+     },
+     {
+      "date": "2026-11-09",
+      "summary": "Notice of ex parte · SpaceX UMFUS Ex Parte Letter",
+      "url": "https://www.fcc.gov/ecfs/document/26110084316/1"
+     },
+     {
       "date": "2026-10-13",
       "summary": "Comment · SpaceX E-Rate Comments",
       "url": "https://www.fcc.gov/ecfs/document/26110081410/1"
-     },
-     {
-      "date": "2026-09-25",
-      "summary": "Letter · SpaceX - Iridium Sept. 25 Letter",
-      "url": "https://www.fcc.gov/ecfs/document/26110078312/1"
-     },
-     {
-      "date": "2026-09-25",
-      "summary": "Letter · SpaceX Spectrum Abundance RIA Ex Parte",
-      "url": "https://www.fcc.gov/ecfs/document/26110078311/1"
      }
     ],
     "monthly": [
@@ -1999,7 +1999,7 @@
      3,
      6,
      1,
-     0
+     2
     ],
     "fronts": [
      {
@@ -2031,9 +2031,10 @@
   },
   "frontRule": "New front: a month with at least 3 filings in the group and more than 3x the group's mean over the 12 months before it (months without filings count as 0).",
   "unknown": {
-   "none": 234,
-   "conflict": 5,
+   "none": 235,
+   "conflict": 6,
    "pairs": {
+    "intl+launch": 1,
     "ghzmid+intl": 1,
     "d2c+intl+transfer": 1,
     "d2c+transfer": 2,
@@ -2117,6 +2118,28 @@
   "unknownRule": "Unknown = no rule matched, or rules from two or more different buckets matched (conflict). Conflicts are never resolved by priority. 12 GHz & mid-band counts only when it is the filing's primary subject: its first docket is WT 20-443, GN 17-183, RM-11768, GN 25-59 or GN 18-122, or its own document name names 12 GHz, 12.2-12.7, 12.7-13.25, C-band, mid-band or 3.7-4.2."
  },
  "filings": [
+  {
+   "id": "26110084607",
+   "date": "2026-11-13",
+   "bucket": "unknown",
+   "reason": "conflict"
+  },
+  {
+   "id": "26110084323",
+   "date": "2026-11-09",
+   "bucket": "transfer"
+  },
+  {
+   "id": "26110084316",
+   "date": "2026-11-09",
+   "bucket": "unknown",
+   "reason": "none"
+  },
+  {
+   "id": "26110084314",
+   "date": "2026-11-09",
+   "bucket": "d2c"
+  },
   {
    "id": "26110084040",
    "date": "2026-11-03",
