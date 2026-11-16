@@ -148,3 +148,107 @@ test("clusterFilings attaches monthly series and fronts to every bucket", () => 
   }
   assert.match(c.frontRule, /at least 3 filings/);
 });
+
+/* --- NGSO spectrum sharing, Upper microwave, Regulatory fees, launch co-docket trim --- */
+
+test("NGSO spectrum sharing by each mapped docket", () => {
+  assert.equal(classifyFiling(f([["21-456", "Revising Spectrum Sharing Rules for Non-Geostationary Orbit, Fixed Satellite Service Systems"]])).bucket, "sharing");
+  assert.equal(classifyFiling(f([["25-157", "Modernizing Spectrum Sharing for Satellite Broadband"]])).bucket, "sharing");
+  assert.equal(classifyFiling(f([["16-408", "Update to Parts 2 and 25 Concerning Non-geostationary, Fixed-Satellite Service Systems and Related Matters"]], "SpaceX NGSO FNPRM Comments.pdf")).bucket, "sharing");
+  assert.equal(classifyFiling(f([["RM-11990", "REVISION OF THE COMMISSION'S RULES TO ESTABLISH MORE EFFICIENT SPECTRUM SHARING BETWEEN NGSO AND GSO SATELLITE SYSTEMS"]])).bucket, "sharing");
+  assert.equal(classifyFiling(f([["RM-11855", "Revision of Section 25.261 Of The Commission's Rules To Increase Certainty In Spectrum Sharing Obligations Among Non-Geostationary Orbit Fixed-Satellite"]])).bucket, "sharing");
+});
+test("NGSO spectrum sharing: IB 22-271 Space Innovation is not mapped", () => {
+  assert.equal(classifyFiling(f([["22-271", "Space Innovation"]], "SpaceX Ex Parte.pdf")).bucket, "unknown");
+});
+test("NGSO spectrum sharing: a hit only from a co-filed docket does not count", () => {
+  const c = classifyFiling(f([["25-180", "Satellite Spectrum Abundance"], ["21-456", "Revising Spectrum Sharing Rules for NGSO FSS"]], "SpaceX Ex Parte.pdf"));
+  assert.deepEqual([c.bucket, c.reason], ["unknown", "none"]);
+});
+test("NGSO spectrum sharing: own title naming spectrum sharing keeps a secondary docket hit", () => {
+  assert.equal(classifyFiling(f([["25-180", "Satellite Spectrum Abundance"], ["21-456", "Revising Spectrum Sharing Rules for NGSO FSS"]], "SpaceX Spectrum Sharing Ex Parte.pdf")).bucket, "sharing");
+});
+test("NGSO spectrum sharing plus Orbital debris is a conflict, never a guess", () => {
+  /* 11230351722769 / 11170412807335 pattern: primary IB 21-456, also IB 18-313. */
+  const c = classifyFiling(f([
+    ["21-456", "Revising Spectrum Sharing Rules for Non-Geostationary Orbit, Fixed Satellite Service Systems"],
+    ["19-226", "Human Exposure to Radiofrequency Electromagnetic Fields"],
+    ["18-313", "Mitigation Of Orbital Debris In The New Space Age"],
+  ], "SpaceX Ex Parte (Shotwell and Commissioners 11-23-22).pdf"));
+  assert.deepEqual([c.bucket, c.reason, c.matched.sort()], ["unknown", "conflict", ["debris", "sharing"]]);
+});
+test("NGSO spectrum sharing plus 12 GHz is a conflict when both are primary subjects", () => {
+  /* 10708138947520: primary RM-11768, co-docket RM-11855, title names spectrum sharing. */
+  const c = classifyFiling(f([
+    ["RM-11768", "Petition to permit MVDDS two-way mobile"],
+    ["RM-11855", "Revision of Section 25.261 Of The Commission's Rules To Increase Certainty In Spectrum Sharing Obligations Among Non-Geostationary Orbit Fixed-Satellite"],
+  ], "SpaceX Spectrum Sharing Ex Parte (7-8-2020).pdf"));
+  assert.deepEqual([c.bucket, c.reason, c.matched.sort()], ["unknown", "conflict", ["ghzmid", "sharing"]]);
+});
+
+test("Upper microwave by each mapped docket and by keyword", () => {
+  assert.equal(classifyFiling(f([["25-305", "Facilitating More Intensive Use of Upper Microwave Spectrum "]])).bucket, "umfus");
+  assert.equal(classifyFiling(f([["20-133", "Modernizing and Expanding Access to the 70/80/90 GHz Bands"]])).bucket, "umfus");
+  assert.equal(classifyFiling(f([["14-177", "Spectrum Bands above 24 GHz"]])).bucket, "umfus");
+  assert.equal(classifyFiling(f([["24-243", "Lower 37 GHz Band"]])).bucket, "umfus");
+  assert.equal(classifyFiling(f([["99-999", ""]], "SpaceX UMFUS Ex Parte Letter.pdf")).bucket, "umfus");
+  assert.equal(classifyFiling(f([["99-999", ""]], "SpaceX 70-80-90 GHz FNPRM Comments.pdf")).bucket, "umfus");
+});
+test("Upper microwave: a hit only from a co-filed docket does not count", () => {
+  const c = classifyFiling(f([["25-180", "Satellite Spectrum Abundance"], ["25-305", "Facilitating More Intensive Use of Upper Microwave Spectrum "]], "SpaceX Ex Parte.pdf"));
+  assert.deepEqual([c.bucket, c.reason], ["unknown", "none"]);
+});
+test("Upper microwave: the 2026-11-09 SpaceX UMFUS Ex Parte Letter (ECFS 26110084316) is umfus", () => {
+  const c = classifyFiling({
+    id_submission: "26110084316",
+    date_received: "2026-11-09T23:29:10.529Z",
+    proceedings: [{ name: "25-305", description: "Facilitating More Intensive Use of Upper Microwave Spectrum ", bureau_code: "SB" }],
+    documents: [{ filename: "2026-11-09 SpaceX UMFUS Ex Parte Letter.pdf", description: "" }],
+    submissiontype: { description: "NOTICE OF EXPARTE" },
+    file_number: "",
+  });
+  assert.deepEqual([c.bucket, c.reason], ["umfus", "rule"]);
+});
+
+test("Regulatory fees by each mapped docket and by keyword", () => {
+  assert.equal(classifyFiling(f([["24-85", "Assessment and Collection of Space and Earth Station Regulatory Fees for Fiscal Year 2024"]])).bucket, "fees");
+  assert.equal(classifyFiling(f([["19-105", "Assessment and Collection of Regulatory Fees for Fiscal Year 2019"]])).bucket, "fees");
+  assert.equal(classifyFiling(f([["21-190", "Assessment and Collection of Regulatory Fees for Fiscal Year 2021"]])).bucket, "fees");
+  assert.equal(classifyFiling(f([["20-105", "Assessment and Collection of Regulatory Fees for Fiscal Year 2020"]])).bucket, "fees");
+  assert.equal(classifyFiling(f([["99-999", ""]], "SpaceX Regulatory Fees Comments.pdf")).bucket, "fees");
+});
+test("Regulatory fees: a hit only from a co-filed docket does not count", () => {
+  const c = classifyFiling(f([["25-180", "Satellite Spectrum Abundance"], ["24-85", "Assessment and Collection of Space and Earth Station Regulatory Fees for Fiscal Year 2024"]], "SpaceX Ex Parte.pdf"));
+  assert.deepEqual([c.bucket, c.reason], ["unknown", "none"]);
+});
+
+test("Launch co-docket trim: the 2026-11-13 WAC AFTRCC reply (ECFS 26110084607) is international", () => {
+  const c = classifyFiling({
+    id_submission: "26110084607",
+    date_received: "2026-11-13T08:59:05.515Z",
+    proceedings: [
+      { name: "24-30", description: "World Radiocommunication Conference Advisory Committee for WRC-27", bureau_code: "OIA" },
+      { name: "13-115", description: "Amendment of Part 2 of the Commission's Rules for Federal Earth Stations Communicating with Non-Federal Fixed Satellite Service Space Stations", bureau_code: "OET" },
+      { name: "RM-12025", description: "Ensuring Reliable Access to Spectrum for Space Launch Activities to Achieve the Goals of the President's National Space Transportation Policy", bureau_code: "WTB" },
+    ],
+    documents: [{ filename: "SpaceX WAC AFTRCC Reply Comments 11-13-2026.pdf", description: "" }],
+    submissiontype: { description: "REPLY TO COMMENTS" },
+    file_number: "",
+  });
+  assert.deepEqual([c.bucket, c.reason, c.matched], ["intl", "rule", ["intl"]]);
+});
+test("Launch co-docket trim does not un-classify a Launch-only filing whose primary docket is not 13-115", () => {
+  /* 1030237505569 pattern: primary ET 17-215, co-docket EB 13-115, title does not name launch. */
+  const c = classifyFiling(f([
+    ["17-215", "Technological Advisory Council"],
+    ["13-115", "Federal Earth Stations Communicating with Non-Federal FSS"],
+  ], "SpaceX Comments in TAC Inquiry.pdf"));
+  assert.deepEqual([c.bucket, c.reason], ["launch", "rule"]);
+});
+test("Launch stays Launch when 13-115 is the primary docket, even if another topic is co-filed", () => {
+  const c = classifyFiling(f([
+    ["13-115", "Federal Earth Stations Communicating with Non-Federal FSS"],
+    ["24-30", "World Radiocommunication Conference Advisory Committee for WRC-27"],
+  ], "SpaceX Ex Parte.pdf"));
+  assert.deepEqual([c.bucket, c.reason, c.matched.sort()], ["unknown", "conflict", ["intl", "launch"]]);
+});

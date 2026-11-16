@@ -40,6 +40,9 @@ const SHORT: Record<string, string> = {
   ghzmid: "12 GHz & mid-band",
   debris: "Orbital debris",
   highcost: "High-cost & CAF",
+  sharing: "NGSO sharing",
+  umfus: "Upper microwave",
+  fees: "Regulatory fees",
   unknown: "Unknown",
 };
 

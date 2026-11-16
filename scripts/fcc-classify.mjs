@@ -12,21 +12,75 @@
  *     is shown as a conflict rather than guessed into one of them.
  *   - "12 GHz & mid-band spectrum" is one bucket fed by two rule families (12 GHz rules and
  *     mid-band rules); matching both is not a conflict. Matching it and any other bucket still is.
- *   - Primary-subject gate, for that bucket only: its rules count only when the filing's own
- *     primary docket (the first proceeding ECFS lists) is one of GHZMID_PRIMARY_DOCKETS, or the
- *     filing's own document file names name the band (GHZMID_OWN_TITLE). A hit that comes only from
- *     a co-filed docket's description (e.g. 22-352 "12.7-13.25 GHz" riding on GN 25-180) is dropped,
- *     and the filing is then classified as if that bucket had not matched.
+ *   - Primary-subject gate, for "12 GHz & mid-band", "NGSO spectrum sharing",
+ *     "Upper microwave (UMFUS / 70-80-90 GHz)" and "Regulatory fees": a bucket's rules count only
+ *     when the filing's own primary docket (the first proceeding ECFS lists) is one of that
+ *     bucket's PRIMARY_DOCKETS, or the filing's own document file names name the subject
+ *     (the bucket's OWN_TITLE). A hit that comes only from a co-filed docket's description
+ *     (e.g. 22-352 "12.7-13.25 GHz" riding on GN 25-180) is dropped, and the filing is then
+ *     classified as if that bucket had not matched.
+ *   - Launch co-docket trim: if Launch matched only because ET 13-115 or RM-12025 is a co-docket
+ *     (not the primary docket, and the filing's own document names and primary-docket text do not
+ *     themselves use launch keywords), and another bucket also matches, Launch is dropped. This
+ *     does not resolve other conflicts, and a Launch-only filing stays Launch even when 13-115 is
+ *     only a co-docket.
  */
 
 export const GHZMID_PRIMARY_DOCKETS = ["20-443", "17-183", "RM-11768", "25-59", "18-122"];
 export const GHZMID_OWN_TITLE = /(?<![\d.])12 ?GHz|12\.2[- ]12\.7|12\.7[- ]13\.25|\bC[- ]band|mid[- ]band|3\.7[- ]4\.2/i;
 
+export const SHARING_PRIMARY_DOCKETS = ["21-456", "25-157", "16-408", "RM-11990", "RM-11855"];
+export const SHARING_OWN_TITLE = /spectrum sharing/i;
+
+export const UMFUS_PRIMARY_DOCKETS = ["25-305", "20-133", "14-177", "24-243"];
+export const UMFUS_OWN_TITLE = /\bUMFUS\b|upper microwave|70[\/\- ]80[\/\- ]90/i;
+
+export const FEES_PRIMARY_DOCKETS = ["24-85", "19-105", "21-190", "20-105"];
+export const FEES_OWN_TITLE = /regulatory fees/i;
+
+export const LAUNCH_DOCKETS = ["13-115", "RM-12025"];
+export const LAUNCH_OWN_TITLE = /space launch|launch[ _-](spectrum|vehicle|activit|operation|service|pn\b)/i;
+
+/** True when the given primary-docket list or own-title regex makes this the filing's own subject. */
+export function isPrimarySubject(f, dockets, ownTitle) {
+  const primary = f.proceedings?.[0]?.name;
+  if (primary && dockets.includes(primary)) return true;
+  return (f.documents ?? []).some((d) => ownTitle.test(`${d.filename ?? ""} ${d.description ?? ""}`));
+}
+
 /** True when 12 GHz / mid-band is the filing's own primary subject (see the gate above). */
 export function ghzMidIsPrimary(f) {
+  return isPrimarySubject(f, GHZMID_PRIMARY_DOCKETS, GHZMID_OWN_TITLE);
+}
+
+export function sharingIsPrimary(f) {
+  return isPrimarySubject(f, SHARING_PRIMARY_DOCKETS, SHARING_OWN_TITLE);
+}
+
+export function umfusIsPrimary(f) {
+  return isPrimarySubject(f, UMFUS_PRIMARY_DOCKETS, UMFUS_OWN_TITLE);
+}
+
+export function feesIsPrimary(f) {
+  return isPrimarySubject(f, FEES_PRIMARY_DOCKETS, FEES_OWN_TITLE);
+}
+
+/** Text the launch co-docket trim may treat as the filing's own (primary docket + documents + type + file number). */
+function launchOwnText(f) {
+  const p = f.proceedings?.[0];
+  const parts = [p?.name ?? "", p?.description ?? ""];
+  for (const d of f.documents ?? []) parts.push(d.filename ?? "", d.description ?? "");
+  parts.push(f.submissiontype?.description ?? "", f.file_number ?? "");
+  return parts.join(" \u2022 ");
+}
+
+/** True when Launch is in the match set only because 13-115 or RM-12025 is a co-docket. */
+export function launchMatchedOnlyViaCoDocket(f) {
   const primary = f.proceedings?.[0]?.name;
-  if (primary && GHZMID_PRIMARY_DOCKETS.includes(primary)) return true;
-  return (f.documents ?? []).some((d) => GHZMID_OWN_TITLE.test(`${d.filename ?? ""} ${d.description ?? ""}`));
+  if (primary && LAUNCH_DOCKETS.includes(primary)) return false;
+  if (LAUNCH_OWN_TITLE.test(launchOwnText(f))) return false;
+  const dockets = new Set((f.proceedings ?? []).map((p) => p.name));
+  return LAUNCH_DOCKETS.some((d) => dockets.has(d));
 }
 
 export const BUCKETS = [
@@ -44,6 +98,12 @@ export const BUCKETS = [
     desc: "Filings about keeping orbit safe: how operators limit debris, avoid collisions and dispose of satellites at the end of their life. Almost all are in IB 18-313, the FCC's 2018 rulemaking on orbital debris mitigation, plus the older IB 02-54." },
   { id: "highcost", label: "High-Cost & Connect America Fund",
     desc: "Filings about the FCC's high-cost Universal Service programs, which pay to bring broadband to rural areas where it is expensive to build. Most are in WC 10-90, the Connect America Fund docket, and SpaceX's 2026 filings are also in WC 26-96, the rulemaking on reforming the High-Cost Program for an all-IP future. The group includes the Connect America Fund Phase II auction (WC 17-182), and Rural Digital Opportunity Fund (WC 19-126) and Alaska Connect Fund filings only when SpaceX also lodged them in WC 10-90." },
+  { id: "sharing", label: "NGSO spectrum sharing",
+    desc: "Filings about how non-geostationary satellite systems share radio spectrum with each other and with geostationary systems. Most are in IB 21-456, the FCC's revision of NGSO fixed-satellite sharing rules, and SB 25-157, on modernizing spectrum sharing for satellite broadband, plus the older IB 16-408 update to the Part 25 NGSO rules, RM-11990 (NGSO-GSO sharing) and RM-11855 (certainty in NGSO sharing obligations). Filings whose primary docket is IB 22-271 (Space Innovation) are not placed here automatically." },
+  { id: "umfus", label: "Upper microwave (UMFUS / 70-80-90 GHz)",
+    desc: "Filings about upper microwave and millimeter-wave bands used or sought for satellite and terrestrial service, including the Upper Microwave Flexible Use Service (UMFUS). This covers SB 25-305, on more intensive use of upper microwave spectrum, WT 20-133 on the 70/80/90 GHz bands, GN 14-177 on spectrum bands above 24 GHz, and WT 24-243 on the lower 37 GHz band." },
+  { id: "fees", label: "Regulatory fees",
+    desc: "Filings about the FCC's annual assessment and collection of regulatory fees, including the space- and earth-station fee proceeding OMD 24-85 and the agency-wide fee dockets OMD 19-105, OMD 20-105 and OMD 21-190." },
   { id: "unknown", label: "Unknown" },
 ];
 
@@ -94,6 +154,22 @@ export const RULES = [
     re: /high[- ]cost|connect america|\bCAF(?: ?II)?\b/i },
   { bucket: "highcost", why: "docket: WC 10-90 (Connect America Fund) and WC 26-96 (Reforming the High-Cost Program)",
     dockets: ["10-90", "26-96"] },
+
+  /* IB 22-271 (Space Innovation) is not mapped here: many of those filings already belong to other groups. */
+  { bucket: "sharing", why: "keyword: spectrum sharing",
+    re: /spectrum sharing/i },
+  { bucket: "sharing", why: "docket: IB 21-456, SB 25-157, IB 16-408, RM-11990 and RM-11855 (NGSO / satellite spectrum sharing)",
+    dockets: ["21-456", "25-157", "16-408", "RM-11990", "RM-11855"] },
+
+  { bucket: "umfus", why: "keyword: UMFUS / upper microwave / 70/80/90 GHz",
+    re: /\bUMFUS\b|upper microwave|70[\/\- ]80[\/\- ]90/i },
+  { bucket: "umfus", why: "docket: SB 25-305 (upper microwave), WT 20-133 (70/80/90 GHz), GN 14-177 (bands above 24 GHz) and WT 24-243 (lower 37 GHz)",
+    dockets: ["25-305", "20-133", "14-177", "24-243"] },
+
+  { bucket: "fees", why: "keyword: regulatory fees",
+    re: /regulatory fees/i },
+  { bucket: "fees", why: "docket: OMD 24-85, OMD 19-105, OMD 21-190 and OMD 20-105 (regulatory fees)",
+    dockets: ["24-85", "19-105", "21-190", "20-105"] },
 ];
 
 function textOf(f) {
@@ -113,10 +189,17 @@ export function classifyFiling(f) {
     if (r.re ? r.re.test(text) : r.dockets.some((d) => dockets.has(d))) hit.push(k);
   });
   let matched = [...new Set(hit.map((k) => RULES[k].bucket))];
-  if (matched.includes("ghzmid") && !ghzMidIsPrimary(f)) {
-    matched = matched.filter((b) => b !== "ghzmid");
-    hit.splice(0, hit.length, ...hit.filter((k) => RULES[k].bucket !== "ghzmid"));
-  }
+  const drop = (id) => {
+    if (!matched.includes(id)) return;
+    matched = matched.filter((b) => b !== id);
+    hit.splice(0, hit.length, ...hit.filter((k) => RULES[k].bucket !== id));
+  };
+  if (matched.includes("ghzmid") && !ghzMidIsPrimary(f)) drop("ghzmid");
+  if (matched.includes("sharing") && !sharingIsPrimary(f)) drop("sharing");
+  if (matched.includes("umfus") && !umfusIsPrimary(f)) drop("umfus");
+  if (matched.includes("fees") && !feesIsPrimary(f)) drop("fees");
+  /* Launch co-docket trim: drop Launch only when it came in as a co-docket and another bucket remains. */
+  if (matched.includes("launch") && matched.length > 1 && launchMatchedOnlyViaCoDocket(f)) drop("launch");
   if (matched.length === 1) return { bucket: matched[0], reason: "rule", matched, rules: hit };
   return { bucket: "unknown", reason: matched.length ? "conflict" : "none", matched, rules: hit };
 }
@@ -210,7 +293,7 @@ export function clusterFilings(filings, { eastern, docket, title, newestPerBucke
     unknown,
     rules: RULES.map((r) => ({ bucket: r.bucket, why: r.why })),
     unknownRule:
-      "Unknown = no rule matched, or rules from two or more different buckets matched (conflict). Conflicts are never resolved by priority. 12 GHz & mid-band counts only when it is the filing's primary subject: its first docket is WT 20-443, GN 17-183, RM-11768, GN 25-59 or GN 18-122, or its own document name names 12 GHz, 12.2-12.7, 12.7-13.25, C-band, mid-band or 3.7-4.2.",
+      "Unknown = no rule matched, or rules from two or more different buckets matched (conflict). Conflicts are never resolved by priority. 12 GHz & mid-band, NGSO spectrum sharing, Upper microwave (UMFUS / 70-80-90 GHz) and Regulatory fees count only when each is the filing's primary subject: its first docket is one of that group's mapped dockets, or its own document name names the subject (12 GHz, 12.2-12.7, 12.7-13.25, C-band, mid-band or 3.7-4.2; spectrum sharing; UMFUS, upper microwave or 70/80/90; regulatory fees). Launch is dropped from a conflict when it matched only because ET 13-115 or RM-12025 is a co-docket.",
     perFiling,
   };
 }
