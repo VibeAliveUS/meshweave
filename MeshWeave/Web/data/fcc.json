@@ -700,7 +700,7 @@
     "id": "intl",
     "label": "International coordination",
     "description": "Filings about how U.S. satellite policy lines up with other countries. This covers U.S. preparation for the ITU World Radiocommunication Conferences (the WRC-19, WRC-23 and WRC-27 advisory committees) and satellite market-access reciprocity with foreign regulators (GN 26-48).",
-    "count": 15,
+    "count": 16,
     "topDockets": [
      {
       "docket": "IB 16-185",
@@ -708,7 +708,7 @@
      },
      {
       "docket": "OIA 24-30",
-      "count": 5
+      "count": 6
      },
      {
       "docket": "GN 26-48",
@@ -716,6 +716,11 @@
      }
     ],
     "newest": [
+     {
+      "date": "2026-11-13",
+      "summary": "Reply to comments · SpaceX WAC AFTRCC Reply Comments 11-13-2026",
+      "url": "https://www.fcc.gov/ecfs/document/26110084607/1"
+     },
      {
       "date": "2026-10-28",
       "summary": "Reply to comments · SpaceX WAC Reply Comments 10-28-2026",
@@ -725,11 +730,6 @@
       "date": "2026-10-06",
       "summary": "Comment · SpaceX WAC Comments (10-6-2026)",
       "url": "https://www.fcc.gov/ecfs/document/26110079690/1"
-     },
-     {
-      "date": "2026-09-01",
-      "summary": "Comment · SpaceX WAC Comments 1.18 (9-1-2026)",
-      "url": "https://www.fcc.gov/ecfs/document/26110074423/1"
      }
     ],
     "monthly": [
@@ -903,7 +903,7 @@
      1,
      1,
      2,
-     0
+     1
     ],
     "fronts": []
    },
@@ -1122,7 +1122,7 @@
     "id": "ghzmid",
     "label": "12 GHz & mid-band spectrum",
     "description": "Filings about the radio bands between about 3.7 and 24 GHz, including the 12.2-12.7 GHz band that Starlink uses to send internet down to user dishes. In WT 20-443 the FCC weighed letting terrestrial mobile service, sought by DISH and RS Access, share the 12 GHz band, and SpaceX argued it would interfere with Starlink. The group also covers the FCC's mid-band exploration inquiry (GN 17-183), where many 12 GHz filings were also lodged, the C-band and Upper C-band (3.7-4.2 GHz) proceedings, and the 12.7-13.25 GHz band.",
-    "count": 94,
+    "count": 93,
     "topDockets": [
      {
       "docket": "WT 20-443",
@@ -1134,7 +1134,7 @@
      },
      {
       "docket": "RM-11768",
-      "count": 25
+      "count": 24
      }
     ],
     "newest": [
@@ -1249,7 +1249,7 @@
      0,
      1,
      1,
-     5,
+     4,
      1,
      3,
      5,
@@ -1330,18 +1330,18 @@
     "fronts": [
      {
       "month": "2020-07",
-      "count": 5,
+      "count": 4,
       "mean": 0.17
      },
      {
       "month": "2020-09",
       "count": 3,
-      "mean": 0.67
+      "mean": 0.58
      },
      {
       "month": "2020-10",
       "count": 5,
-      "mean": 0.92
+      "mean": 0.83
      },
      {
       "month": "2022-05",
@@ -1369,18 +1369,18 @@
     "id": "debris",
     "label": "Orbital debris",
     "description": "Filings about keeping orbit safe: how operators limit debris, avoid collisions and dispose of satellites at the end of their life. Almost all are in IB 18-313, the FCC's 2018 rulemaking on orbital debris mitigation, plus the older IB 02-54.",
-    "count": 33,
+    "count": 31,
     "topDockets": [
      {
       "docket": "IB 18-313",
-      "count": 31
+      "count": 29
      },
      {
       "docket": "IB 02-54",
       "count": 4
      },
      {
-      "docket": "ET 19-226",
+      "docket": "IB 22-271",
       "count": 2
      }
     ],
@@ -1524,7 +1524,7 @@
      0,
      5,
      0,
-     2,
+     0,
      0,
      1,
      0,
@@ -1794,9 +1794,10 @@
     "fronts": []
    },
    {
-    "id": "unknown",
-    "label": "Unknown",
-    "count": 241,
+    "id": "sharing",
+    "label": "NGSO spectrum sharing",
+    "description": "Filings about how non-geostationary satellite systems share radio spectrum with each other and with geostationary systems. Most are in IB 21-456, the FCC's revision of NGSO fixed-satellite sharing rules, and SB 25-157, on modernizing spectrum sharing for satellite broadband, plus the older IB 16-408 update to the Part 25 NGSO rules, RM-11990 (NGSO-GSO sharing) and RM-11855 (certainty in NGSO sharing obligations). Filings whose primary docket is IB 22-271 (Space Innovation) are not placed here automatically.",
+    "count": 72,
     "topDockets": [
      {
       "docket": "IB 21-456",
@@ -1807,25 +1808,690 @@
       "count": 21
      },
      {
-      "docket": "WT 20-133",
-      "count": 20
+      "docket": "IB 16-408",
+      "count": 16
      }
     ],
     "newest": [
      {
-      "date": "2026-11-13",
-      "summary": "Reply to comments · SpaceX WAC AFTRCC Reply Comments 11-13-2026",
-      "url": "https://www.fcc.gov/ecfs/document/26110084607/1"
+      "date": "2026-09-17",
+      "summary": "Notice of ex parte · SpaceX Reference Link ex parte",
+      "url": "https://www.fcc.gov/ecfs/document/26110076953/1"
      },
+     {
+      "date": "2026-08-18",
+      "summary": "Notice of ex parte · SpaceX Reference Link ex parte",
+      "url": "https://www.fcc.gov/ecfs/document/26110072093/1"
+     },
+     {
+      "date": "2026-07-21",
+      "summary": "Opposition to petition for reconsideration · SpaceX Opposition to DIRECTV Recon Petition",
+      "url": "https://www.fcc.gov/ecfs/document/26110039599/1"
+     }
+    ],
+    "monthly": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     2,
+     0,
+     2,
+     5,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     2,
+     1,
+     0,
+     2,
+     2,
+     1,
+     0,
+     0,
+     0,
+     1,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     2,
+     5,
+     1,
+     4,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     3,
+     0,
+     1,
+     0,
+     2,
+     2,
+     3,
+     3,
+     1,
+     0,
+     1,
+     2,
+     1,
+     1,
+     0,
+     0
+    ],
+    "fronts": [
+     {
+      "month": "2017-09",
+      "count": 5,
+      "mean": 0.5
+     },
+     {
+      "month": "2024-08",
+      "count": 5,
+      "mean": 0.5
+     },
+     {
+      "month": "2024-10",
+      "count": 4,
+      "mean": 0.75
+     },
+     {
+      "month": "2026-02",
+      "count": 3,
+      "mean": 0.75
+     }
+    ]
+   },
+   {
+    "id": "umfus",
+    "label": "Upper microwave (UMFUS / 70-80-90 GHz)",
+    "description": "Filings about upper microwave and millimeter-wave bands used or sought for satellite and terrestrial service, including the Upper Microwave Flexible Use Service (UMFUS). This covers SB 25-305, on more intensive use of upper microwave spectrum, WT 20-133 on the 70/80/90 GHz bands, GN 14-177 on spectrum bands above 24 GHz, and WT 24-243 on the lower 37 GHz band.",
+    "count": 33,
+    "topDockets": [
+     {
+      "docket": "WT 20-133",
+      "count": 20
+     },
+     {
+      "docket": "GN 14-177",
+      "count": 8
+     },
+     {
+      "docket": "WT 10-153",
+      "count": 7
+     }
+    ],
+    "newest": [
      {
       "date": "2026-11-09",
       "summary": "Notice of ex parte · SpaceX UMFUS Ex Parte Letter",
       "url": "https://www.fcc.gov/ecfs/document/26110084316/1"
      },
      {
+      "date": "2026-09-09",
+      "summary": "Letter · SpaceX UMFUS Letter",
+      "url": "https://www.fcc.gov/ecfs/document/26110076139/1"
+     },
+     {
+      "date": "2026-02-18",
+      "summary": "Reply to comments · SpaceX Upper Microwave Reply Comments (2-18-2026)",
+      "url": "https://www.fcc.gov/ecfs/document/10219288981736/1"
+     }
+    ],
+    "monthly": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     3,
+     0,
+     0,
+     0,
+     2,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1
+    ],
+    "fronts": [
+     {
+      "month": "2022-01",
+      "count": 3,
+      "mean": 0.25
+     }
+    ]
+   },
+   {
+    "id": "fees",
+    "label": "Regulatory fees",
+    "description": "Filings about the FCC's annual assessment and collection of regulatory fees, including the space- and earth-station fee proceeding OMD 24-85 and the agency-wide fee dockets OMD 19-105, OMD 20-105 and OMD 21-190.",
+    "count": 16,
+    "topDockets": [
+     {
+      "docket": "OMD 20-105",
+      "count": 6
+     },
+     {
+      "docket": "OMD 24-85",
+      "count": 6
+     },
+     {
+      "docket": "OMD 19-105",
+      "count": 5
+     }
+    ],
+    "newest": [
+     {
+      "date": "2025-05-12",
+      "summary": "Notice of ex parte · SpaceX Reg Fees Ex Parte",
+      "url": "https://www.fcc.gov/ecfs/document/1051234790904/1"
+     },
+     {
+      "date": "2025-04-14",
+      "summary": "Reply to comments · SpaceX Reg Fees Reply Comments",
+      "url": "https://www.fcc.gov/ecfs/document/10411462827401/1"
+     },
+     {
+      "date": "2025-03-28",
+      "summary": "Comment · SpaceX Reg Fees Comments",
+      "url": "https://www.fcc.gov/ecfs/document/1032769230215/1"
+     }
+    ],
+    "monthly": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fronts": [
+     {
+      "month": "2021-06",
+      "count": 3,
+      "mean": 0.17
+     }
+    ]
+   },
+   {
+    "id": "unknown",
+    "label": "Unknown",
+    "count": 122,
+    "topDockets": [
+     {
+      "docket": "IB 22-271",
+      "count": 17
+     },
+     {
+      "docket": "IB 22-411",
+      "count": 12
+     },
+     {
+      "docket": "GN 22-352",
+      "count": 9
+     }
+    ],
+    "newest": [
+     {
       "date": "2026-10-13",
       "summary": "Comment · SpaceX E-Rate Comments",
       "url": "https://www.fcc.gov/ecfs/document/26110081410/1"
+     },
+     {
+      "date": "2026-09-25",
+      "summary": "Letter · SpaceX - Iridium Sept. 25 Letter",
+      "url": "https://www.fcc.gov/ecfs/document/26110078312/1"
+     },
+     {
+      "date": "2026-09-25",
+      "summary": "Letter · SpaceX Spectrum Abundance RIA Ex Parte",
+      "url": "https://www.fcc.gov/ecfs/document/26110078311/1"
      }
     ],
     "monthly": [
@@ -1874,6 +2540,31 @@
      0,
      0,
      0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
      1,
      1,
      0,
@@ -1882,145 +2573,125 @@
      0,
      0,
      0,
-     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
      0,
      1,
      0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
      2,
      0,
-     3,
-     5,
-     0,
-     1,
-     0,
-     3,
-     2,
-     0,
-     1,
-     1,
-     0,
-     1,
-     1,
-     2,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
      1,
      0,
      0,
-     0,
-     1,
      0,
      2,
-     1,
-     1,
-     0,
-     2,
-     2,
-     2,
-     0,
-     2,
-     3,
-     0,
-     1,
-     2,
-     1,
-     0,
-     2,
-     1,
-     3,
-     5,
-     3,
-     0,
-     2,
-     1,
-     1,
      1,
      3,
+     2,
+     3,
      0,
-     2,
-     2,
-     2,
+     0,
+     0,
+     0,
+     0,
+     0,
      0,
      1,
-     2,
-     3,
-     3,
-     4,
-     3,
+     1,
+     0,
+     0,
+     0,
+     1,
      1,
      2,
      4,
      2,
+     1,
      0,
      2,
+     1,
+     0,
+     2,
+     0,
+     0,
+     3,
+     2,
+     1,
+     2,
+     3,
+     6,
+     1,
+     3,
+     1,
+     1,
      0,
      1,
-     5,
      2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     2,
+     1,
+     6,
+     3,
+     5,
+     0,
+     1,
+     0,
+     3,
+     4,
+     3,
+     0,
+     3,
+     4,
      3,
      2,
      4,
-     6,
      1,
-     5,
-     4,
-     1,
-     3,
-     6,
-     3,
-     5,
-     2,
-     1,
-     0,
-     0,
-     2,
-     3,
-     3,
-     1,
-     9,
-     6,
-     5,
-     2,
-     1,
-     2,
-     6,
-     8,
-     6,
-     1,
-     3,
-     5,
-     5,
-     3,
-     6,
-     1,
-     2
+     0
     ],
     "fronts": [
      {
-      "month": "2017-08",
+      "month": "2021-05",
       "count": 3,
-      "mean": 0.33
+      "mean": 0.75
      },
      {
-      "month": "2017-09",
-      "count": 5,
-      "mean": 0.58
+      "month": "2022-11",
+      "count": 4,
+      "mean": 0.5
      },
      {
-      "month": "2021-06",
-      "count": 5,
-      "mean": 1.42
+      "month": "2024-02",
+      "count": 6,
+      "mean": 1.33
      },
      {
       "month": "2025-07",
-      "count": 9,
-      "mean": 2.42
+      "count": 6,
+      "mean": 0.83
+     },
+     {
+      "month": "2025-09",
+      "count": 5,
+      "mean": 1.5
      }
     ]
    }
@@ -2031,14 +2702,15 @@
   },
   "frontRule": "New front: a month with at least 3 filings in the group and more than 3x the group's mean over the 12 months before it (months without filings count as 0).",
   "unknown": {
-   "none": 235,
-   "conflict": 6,
+   "none": 114,
+   "conflict": 8,
    "pairs": {
-    "intl+launch": 1,
     "ghzmid+intl": 1,
     "d2c+intl+transfer": 1,
     "d2c+transfer": 2,
-    "d2c+intl": 1
+    "d2c+intl": 1,
+    "debris+sharing": 2,
+    "ghzmid+sharing": 1
    }
   },
   "rules": [
@@ -2113,16 +2785,39 @@
    {
     "bucket": "highcost",
     "why": "docket: WC 10-90 (Connect America Fund) and WC 26-96 (Reforming the High-Cost Program)"
+   },
+   {
+    "bucket": "sharing",
+    "why": "keyword: spectrum sharing"
+   },
+   {
+    "bucket": "sharing",
+    "why": "docket: IB 21-456, SB 25-157, IB 16-408, RM-11990 and RM-11855 (NGSO / satellite spectrum sharing)"
+   },
+   {
+    "bucket": "umfus",
+    "why": "keyword: UMFUS / upper microwave / 70/80/90 GHz"
+   },
+   {
+    "bucket": "umfus",
+    "why": "docket: SB 25-305 (upper microwave), WT 20-133 (70/80/90 GHz), GN 14-177 (bands above 24 GHz) and WT 24-243 (lower 37 GHz)"
+   },
+   {
+    "bucket": "fees",
+    "why": "keyword: regulatory fees"
+   },
+   {
+    "bucket": "fees",
+    "why": "docket: OMD 24-85, OMD 19-105, OMD 21-190 and OMD 20-105 (regulatory fees)"
    }
   ],
-  "unknownRule": "Unknown = no rule matched, or rules from two or more different buckets matched (conflict). Conflicts are never resolved by priority. 12 GHz & mid-band counts only when it is the filing's primary subject: its first docket is WT 20-443, GN 17-183, RM-11768, GN 25-59 or GN 18-122, or its own document name names 12 GHz, 12.2-12.7, 12.7-13.25, C-band, mid-band or 3.7-4.2."
+  "unknownRule": "Unknown = no rule matched, or rules from two or more different buckets matched (conflict). Conflicts are never resolved by priority. 12 GHz & mid-band, NGSO spectrum sharing, Upper microwave (UMFUS / 70-80-90 GHz) and Regulatory fees count only when each is the filing's primary subject: its first docket is one of that group's mapped dockets, or its own document name names the subject (12 GHz, 12.2-12.7, 12.7-13.25, C-band, mid-band or 3.7-4.2; spectrum sharing; UMFUS, upper microwave or 70/80/90; regulatory fees). Launch is dropped from a conflict when it matched only because ET 13-115 or RM-12025 is a co-docket."
  },
  "filings": [
   {
    "id": "26110084607",
    "date": "2026-11-13",
-   "bucket": "unknown",
-   "reason": "conflict"
+   "bucket": "intl"
   },
   {
    "id": "26110084323",
@@ -2132,8 +2827,7 @@
   {
    "id": "26110084316",
    "date": "2026-11-09",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "26110084314",
@@ -2208,8 +2902,7 @@
   {
    "id": "26110076953",
    "date": "2026-09-17",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "26110076656",
@@ -2219,8 +2912,7 @@
   {
    "id": "26110076139",
    "date": "2026-09-09",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "26110075534",
@@ -2256,8 +2948,7 @@
   {
    "id": "26110072093",
    "date": "2026-08-18",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "26110070258",
@@ -2298,8 +2989,7 @@
   {
    "id": "26110039599",
    "date": "2026-07-21",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "26110024626",
@@ -2322,14 +3012,12 @@
   {
    "id": "26110016162",
    "date": "2026-07-13",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "26109956122",
    "date": "2026-06-29",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "26109925665",
@@ -2406,8 +3094,7 @@
   {
    "id": "10428302598695",
    "date": "2026-04-27",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10424150549773",
@@ -2458,8 +3145,7 @@
   {
    "id": "1032193545599",
    "date": "2026-03-20",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10309260294165",
@@ -2475,14 +3161,12 @@
   {
    "id": "10306062857261",
    "date": "2026-03-06",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10305969012904",
    "date": "2026-03-05",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "103030787912888",
@@ -2498,14 +3182,12 @@
   {
    "id": "102262452011831",
    "date": "2026-02-25",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10219288981736",
    "date": "2026-02-18",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "1021901338308",
@@ -2521,14 +3203,12 @@
   {
    "id": "10214025639783",
    "date": "2026-02-17",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1020658516938",
    "date": "2026-02-06",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "102062971706239",
@@ -2551,14 +3231,12 @@
   {
    "id": "10130194015722",
    "date": "2026-01-30",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1012973490450",
    "date": "2026-01-29",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1012205320609",
@@ -2575,8 +3253,7 @@
   {
    "id": "1012194974711",
    "date": "2026-01-20",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "10121052152521",
@@ -2612,14 +3289,12 @@
   {
    "id": "1222105268272",
    "date": "2025-12-22",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1216151675925",
    "date": "2025-12-15",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "121078930848",
@@ -2655,14 +3330,12 @@
   {
    "id": "10292487815632",
    "date": "2025-10-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10220181201985",
    "date": "2025-10-22",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "10930111799375",
@@ -2702,8 +3375,7 @@
   {
    "id": "108270923000618",
    "date": "2025-08-27",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1082610415516",
@@ -2714,8 +3386,7 @@
   {
    "id": "10820764121485",
    "date": "2025-08-20",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10818736523611",
@@ -2737,8 +3408,7 @@
   {
    "id": "1080729556280",
    "date": "2025-08-07",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10730270085434",
@@ -2755,8 +3425,7 @@
   {
    "id": "107292787118345",
    "date": "2025-07-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "107290555708199",
@@ -2773,8 +3442,7 @@
   {
    "id": "10728154054804",
    "date": "2025-07-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "1072227291575",
@@ -2790,8 +3458,7 @@
   {
    "id": "10714398224649",
    "date": "2025-07-14",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "10701975827708",
@@ -2875,8 +3542,7 @@
   {
    "id": "1051234790904",
    "date": "2025-05-12",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "105121426001658",
@@ -2922,8 +3588,7 @@
   {
    "id": "10411462827401",
    "date": "2025-04-14",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "104112370030898",
@@ -2944,8 +3609,7 @@
   {
    "id": "1032769230215",
    "date": "2025-03-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "1032142811849",
@@ -3001,8 +3665,7 @@
   {
    "id": "121023345528",
    "date": "2024-12-10",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "11260307220263",
@@ -3022,8 +3685,7 @@
   {
    "id": "1118939413693",
    "date": "2024-11-18",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1105347320209",
@@ -3038,14 +3700,12 @@
   {
    "id": "1101269309930",
    "date": "2024-11-01",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "102879706374",
    "date": "2024-10-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1025246840501",
@@ -3055,14 +3715,12 @@
   {
    "id": "1025672531017",
    "date": "2024-10-25",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "102503381367",
    "date": "2024-10-24",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "102409889998",
@@ -3072,8 +3730,7 @@
   {
    "id": "1023240327611",
    "date": "2024-10-22",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10180057328917",
@@ -3114,8 +3771,7 @@
   {
    "id": "109301609001604",
    "date": "2024-09-30",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10930996206911",
@@ -3177,14 +3833,12 @@
   {
    "id": "1083069172357",
    "date": "2024-08-29",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "108261031925486",
    "date": "2024-08-26",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10823734607010",
@@ -3204,8 +3858,7 @@
   {
    "id": "108142722408935",
    "date": "2024-08-14",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "108120613402687",
@@ -3221,8 +3874,7 @@
   {
    "id": "1105426223793",
    "date": "2024-08-09",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "108062414306482",
@@ -3232,26 +3884,22 @@
   {
    "id": "1080126463832",
    "date": "2024-08-01",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1073029300423",
    "date": "2024-07-30",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "107260078416008",
    "date": "2024-07-25",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10720522306463",
    "date": "2024-07-21",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1071516335170",
@@ -3327,8 +3975,7 @@
   {
    "id": "1053038197396",
    "date": "2024-05-30",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "105300608714136",
@@ -3339,14 +3986,12 @@
   {
    "id": "105240580928449",
    "date": "2024-05-24",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10524243647860",
    "date": "2024-05-23",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "10523697220317",
@@ -3402,8 +4047,7 @@
   {
    "id": "1043097122233",
    "date": "2024-04-29",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "1042939738628",
@@ -3420,8 +4064,7 @@
   {
    "id": "10413129469578",
    "date": "2024-04-14",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "1040802425291",
@@ -3574,8 +4217,7 @@
   {
    "id": "10118497228943",
    "date": "2024-01-17",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "10117285500070",
@@ -3624,8 +4266,7 @@
   {
    "id": "112980561356",
    "date": "2023-11-29",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "1124721905106",
@@ -3661,8 +4302,7 @@
   {
    "id": "110911459774",
    "date": "2023-11-08",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "1106935610128",
@@ -3731,8 +4371,7 @@
   {
    "id": "109121436314323",
    "date": "2023-09-12",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "109120623813950",
@@ -3753,8 +4392,7 @@
   {
    "id": "10905870516177",
    "date": "2023-09-05",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1090122756283",
@@ -3779,8 +4417,7 @@
   {
    "id": "10807029201217",
    "date": "2023-08-07",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1072636568866",
@@ -3867,8 +4504,7 @@
   {
    "id": "104121400108463",
    "date": "2023-04-12",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10403673615286",
@@ -3884,8 +4520,7 @@
   {
    "id": "10321276685758",
    "date": "2023-03-21",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10316130807857",
@@ -3895,8 +4530,7 @@
   {
    "id": "1031543709662",
    "date": "2023-03-15",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "103082477514522",
@@ -3918,14 +4552,12 @@
   {
    "id": "10228212129069",
    "date": "2023-02-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1020758359191",
    "date": "2023-02-07",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10124277455697",
@@ -3957,8 +4589,7 @@
   {
    "id": "1216875729651",
    "date": "2022-12-16",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1214923020370",
@@ -3980,24 +4611,24 @@
   {
    "id": "11230351722769",
    "date": "2022-11-23",
-   "bucket": "debris"
+   "bucket": "unknown",
+   "reason": "conflict"
   },
   {
    "id": "11222079017660",
    "date": "2022-11-22",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1122079587386",
    "date": "2022-11-22",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "11170412807335",
    "date": "2022-11-17",
-   "bucket": "debris"
+   "bucket": "unknown",
+   "reason": "conflict"
   },
   {
    "id": "1108007906176",
@@ -4014,8 +4645,7 @@
   {
    "id": "10210434923506",
    "date": "2022-10-21",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "101734175376",
@@ -4042,8 +4672,7 @@
   {
    "id": "10928294974970",
    "date": "2022-09-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "109233023027307",
@@ -4073,8 +4702,7 @@
   {
    "id": "109071270500320",
    "date": "2022-09-07",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10901303522396",
@@ -4084,8 +4712,7 @@
   {
    "id": "108231708405448",
    "date": "2022-08-22",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "108012923324722",
@@ -4101,8 +4728,7 @@
   {
    "id": "1072573267147",
    "date": "2022-07-25",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "107251368700932",
@@ -4167,8 +4793,7 @@
   {
    "id": "1060106925372",
    "date": "2022-05-31",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "1052573667506",
@@ -4183,8 +4808,7 @@
   {
    "id": "10524126425814",
    "date": "2022-05-23",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "10523296317102",
@@ -4210,8 +4834,7 @@
   {
    "id": "1042577786375",
    "date": "2022-04-25",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "104113105921265",
@@ -4221,8 +4844,7 @@
   {
    "id": "10325455206505",
    "date": "2022-03-25",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10318219011384",
@@ -4248,26 +4870,22 @@
   {
    "id": "10131084826212",
    "date": "2022-01-31",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "10106298019117",
    "date": "2022-01-06",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "10103157374741",
    "date": "2022-01-03",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "120679083634",
    "date": "2021-12-06",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "11292774525804",
@@ -4277,8 +4895,7 @@
   {
    "id": "11081837010748",
    "date": "2021-11-08",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "1029032116928",
@@ -4293,14 +4910,12 @@
   {
    "id": "1012450926354",
    "date": "2021-10-12",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "109301029302475",
    "date": "2021-09-30",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "10927284447550",
@@ -4310,8 +4925,7 @@
   {
    "id": "10922254860403",
    "date": "2021-09-22",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "109101992903603",
@@ -4376,20 +4990,17 @@
   {
    "id": "10616075707722",
    "date": "2021-06-16",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "10603057950834",
    "date": "2021-06-03",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "1060313520613",
    "date": "2021-06-03",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "10528812222769",
@@ -4485,8 +5096,7 @@
   {
    "id": "101220897228398",
    "date": "2021-01-22",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10106261557127",
@@ -4516,14 +5126,12 @@
   {
    "id": "1210142339859",
    "date": "2020-12-10",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "120734335781",
    "date": "2020-12-07",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "1204311607587",
@@ -4609,8 +5217,7 @@
   {
    "id": "10904057738143",
    "date": "2020-09-04",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "109041365616217",
@@ -4643,8 +5250,7 @@
   {
    "id": "1080571538794",
    "date": "2020-08-05",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "10731117401624",
@@ -4669,7 +5275,8 @@
   {
    "id": "10708138947520",
    "date": "2020-07-08",
-   "bucket": "ghzmid"
+   "bucket": "unknown",
+   "reason": "conflict"
   },
   {
    "id": "10706003157598",
@@ -4679,8 +5286,7 @@
   {
    "id": "10629638621304",
    "date": "2020-06-29",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "1060479869727",
@@ -4690,8 +5296,7 @@
   {
    "id": "106021658914551",
    "date": "2020-06-02",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "106012288627473",
@@ -4717,8 +5322,7 @@
   {
    "id": "105222076904306",
    "date": "2020-05-22",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "1051359686223",
@@ -4728,8 +5332,7 @@
   {
    "id": "10430247220467",
    "date": "2020-04-30",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1042776072810",
@@ -4771,20 +5374,17 @@
   {
    "id": "1010622200302",
    "date": "2020-01-06",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "1206177688292",
    "date": "2019-12-06",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "12061590210199",
    "date": "2019-12-06",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "12042779217348",
@@ -4815,8 +5415,7 @@
   {
    "id": "10607264996547",
    "date": "2019-06-07",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "fees"
   },
   {
    "id": "10506180178936",
@@ -4846,14 +5445,12 @@
   {
    "id": "10928600725631",
    "date": "2018-09-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "10910347103480",
    "date": "2018-09-10",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "1080778940255",
@@ -4870,8 +5467,7 @@
   {
    "id": "105161698104167",
    "date": "2018-05-16",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10508902428357",
@@ -4881,8 +5477,7 @@
   {
    "id": "104162254024645",
    "date": "2018-04-16",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10228635924692",
@@ -4892,8 +5487,7 @@
   {
    "id": "10220039340858",
    "date": "2018-02-20",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10202962604893",
@@ -4910,14 +5504,12 @@
   {
    "id": "10129219317471",
    "date": "2018-01-29",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1010264455002",
    "date": "2018-01-02",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1220142321682",
@@ -4927,8 +5519,7 @@
   {
    "id": "110877711006",
    "date": "2017-11-08",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "1030237505569",
@@ -4943,20 +5534,17 @@
   {
    "id": "1091908723286",
    "date": "2017-09-19",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "109192175404696",
    "date": "2017-09-19",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10919285120933",
    "date": "2017-09-19",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "109180523418521",
@@ -4966,32 +5554,27 @@
   {
    "id": "109150380100672",
    "date": "2017-09-15",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1091516830344",
    "date": "2017-09-15",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "108280568224816",
    "date": "2017-08-28",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "10817028488410",
    "date": "2017-08-17",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10803139018694",
    "date": "2017-08-03",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10627815618448",
@@ -5001,14 +5584,12 @@
   {
    "id": "10615198425646",
    "date": "2017-06-15",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "10614272336785",
    "date": "2017-06-14",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "105303042704142",
@@ -5023,8 +5604,7 @@
   {
    "id": "1041089436756",
    "date": "2017-04-10",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "1033004910823",
@@ -5049,8 +5629,7 @@
   {
    "id": "10227070890381",
    "date": "2017-02-27",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "sharing"
   },
   {
    "id": "121596847744",
@@ -5060,14 +5639,12 @@
   {
    "id": "107011739607406",
    "date": "2016-07-01",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "1062355941346",
    "date": "2016-06-24",
-   "bucket": "unknown",
-   "reason": "none"
+   "bucket": "umfus"
   },
   {
    "id": "60001990644",

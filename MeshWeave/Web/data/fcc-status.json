@@ -1,10 +1,10 @@
 {
- "lastRun": "2026-11-16T13:17:47.407Z",
+ "lastRun": "2026-11-16T20:34:41.714Z",
  "status": "ok",
- "newFilings": 4,
- "unknownCount": 241,
+ "newFilings": 0,
+ "unknownCount": 122,
  "dataAsOf": "2026-11-16T13:17:47.407Z",
  "total": 554,
  "key": "FCC_API_KEY",
- "source": "ECFS public API"
+ "source": "saved ECFS pull"
 }

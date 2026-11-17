@@ -36,6 +36,9 @@ const COLOR: Record<string, string> = {
   ghzmid: "#5fe0a8",
   debris: "#c9c3a8",
   highcost: "#ff8fb8",
+  sharing: "#4ad4c8",
+  umfus: "#e07070",
+  fees: "#a0b4ff",
   unknown: "#6e6e74",
 };
 const LABEL: Record<string, string> = {
@@ -46,6 +49,9 @@ const LABEL: Record<string, string> = {
   ghzmid: "12 GHz & mid-band spectrum",
   debris: "Orbital debris",
   highcost: "High-Cost & Connect America Fund",
+  sharing: "NGSO spectrum sharing",
+  umfus: "Upper microwave (UMFUS / 70-80-90 GHz)",
+  fees: "Regulatory fees",
   unknown: "Unknown",
 };
 const LOOSE = "#cfc9bb";

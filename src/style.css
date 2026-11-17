@@ -1722,6 +1722,12 @@ a.home-star {
 .fcc-seg.b-debris { background: var(--fcc-c); }
 .b-highcost { --fcc-c: #ff8fb8; }
 .fcc-seg.b-highcost { background: var(--fcc-c); }
+.b-sharing { --fcc-c: #4ad4c8; }
+.fcc-seg.b-sharing { background: var(--fcc-c); }
+.b-umfus { --fcc-c: #e07070; }
+.fcc-seg.b-umfus { background: var(--fcc-c); }
+.b-fees { --fcc-c: #a0b4ff; }
+.fcc-seg.b-fees { background: var(--fcc-c); }
 .b-unknown { --fcc-c: #6e6e74; }
 .fcc-seg.b-unknown { background: var(--fcc-c); }
 .fcc-updated { font-size: 0.78em; opacity: 0.5; margin-top: 4px; }
