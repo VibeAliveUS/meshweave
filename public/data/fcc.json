@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-11-16T13:17:47.407Z",
+ "generatedAt": "2026-11-23T13:21:25.860Z",
  "filers": [
   "Space Exploration Technologies Corp.",
   "Space Exploration Holdings, LLC",
   "Starlink"
  ],
- "total": 554,
+ "total": 555,
  "firstDate": "2012-09-19",
  "years": [
   {
@@ -80,8 +80,8 @@
   },
   {
    "year": "2026",
-   "count": 87,
-   "cumulative": 554
+   "count": 88,
+   "cumulative": 555
   }
  ],
  "months": [
@@ -131,10 +131,18 @@
   },
   {
    "month": "2026-11",
-   "count": 5
+   "count": 6
   }
  ],
  "recent": [
+  {
+   "date": "2026-11-13",
+   "docket": "IB 18-315, IB 17-95",
+   "kind": "ECFS",
+   "summary": "Notice of ex parte · SpaceX Ex Parte Letter",
+   "url": "https://www.fcc.gov/ecfs/document/26110084648/1",
+   "id": "26110084648"
+  },
   {
    "date": "2026-11-13",
    "docket": "OIA 24-30, ET 13-115",
@@ -229,13 +237,6 @@
    "summary": "Comment · SpaceX WAC Comments (10-6-2026)",
    "url": "https://www.fcc.gov/ecfs/document/26110079690/1",
    "id": "26110079690"
-  },
-  {
-   "date": "2026-10-06",
-   "docket": "GN 25-340",
-   "kind": "Order",
-   "summary": "DA 26-1078 · Space Bureau and WTB authorize the SpaceX NGSO MSS system and SCS (SAT-LOA-20250916-00282)",
-   "url": "https://docs.fcc.gov/public/attachments/DA-26-1078A1.pdf"
   }
  ],
  "method": "Every ECFS filing whose filer name is exactly one of the three SpaceX names, from publicapi.fcc.gov/ecfs/filings, de-duplicated by submission id and dated by receipt in U.S. Eastern time. Orders are a short hand-checked list from docs.fcc.gov.",
@@ -2462,7 +2463,7 @@
    {
     "id": "unknown",
     "label": "Unknown",
-    "count": 122,
+    "count": 123,
     "topDockets": [
      {
       "docket": "IB 22-271",
@@ -2479,6 +2480,11 @@
     ],
     "newest": [
      {
+      "date": "2026-11-13",
+      "summary": "Notice of ex parte · SpaceX Ex Parte Letter",
+      "url": "https://www.fcc.gov/ecfs/document/26110084648/1"
+     },
+     {
       "date": "2026-10-13",
       "summary": "Comment · SpaceX E-Rate Comments",
       "url": "https://www.fcc.gov/ecfs/document/26110081410/1"
@@ -2487,11 +2493,6 @@
       "date": "2026-09-25",
       "summary": "Letter · SpaceX - Iridium Sept. 25 Letter",
       "url": "https://www.fcc.gov/ecfs/document/26110078312/1"
-     },
-     {
-      "date": "2026-09-25",
-      "summary": "Letter · SpaceX Spectrum Abundance RIA Ex Parte",
-      "url": "https://www.fcc.gov/ecfs/document/26110078311/1"
      }
     ],
     "monthly": [
@@ -2665,7 +2666,7 @@
      2,
      4,
      1,
-     0
+     1
     ],
     "fronts": [
      {
@@ -2702,7 +2703,7 @@
   },
   "frontRule": "New front: a month with at least 3 filings in the group and more than 3x the group's mean over the 12 months before it (months without filings count as 0).",
   "unknown": {
-   "none": 114,
+   "none": 115,
    "conflict": 8,
    "pairs": {
     "ghzmid+intl": 1,
@@ -2814,6 +2815,12 @@
   "unknownRule": "Unknown = no rule matched, or rules from two or more different buckets matched (conflict). Conflicts are never resolved by priority. 12 GHz & mid-band, NGSO spectrum sharing, Upper microwave (UMFUS / 70-80-90 GHz) and Regulatory fees count only when each is the filing's primary subject: its first docket is one of that group's mapped dockets, or its own document name names the subject (12 GHz, 12.2-12.7, 12.7-13.25, C-band, mid-band or 3.7-4.2; spectrum sharing; UMFUS, upper microwave or 70/80/90; regulatory fees). Launch is dropped from a conflict when it matched only because ET 13-115 or RM-12025 is a co-docket."
  },
  "filings": [
+  {
+   "id": "26110084648",
+   "date": "2026-11-13",
+   "bucket": "unknown",
+   "reason": "none"
+  },
   {
    "id": "26110084607",
    "date": "2026-11-13",
