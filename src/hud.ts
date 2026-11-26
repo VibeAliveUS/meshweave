@@ -1119,7 +1119,8 @@ export function createHud(
     let split = false;
     const apply = () => {
       const html = document.documentElement;
-      const on = html.dataset.duoPosture === "open" && window.innerWidth > window.innerHeight;
+      /* Hinge: the family comes from src/routing.ts (Duo fully open landscape, or iPad landscape; never an iPhone). */
+      const on = html.classList.contains("duo-split");
       if (on === split) return;
       split = on;
       html.classList.toggle("duo-split", on);
@@ -1135,6 +1136,7 @@ export function createHud(
     };
     apply();
     window.addEventListener("duoposture", apply);
+    window.addEventListener("mwlayout", apply);
     window.addEventListener("resize", apply);
     window.addEventListener("orientationchange", () => window.setTimeout(apply, 350));
   }
