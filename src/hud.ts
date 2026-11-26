@@ -34,7 +34,8 @@ function satGlyph(badge: string): string {
 }
 
 function badgeText(t: string): string {
-  return `<text x="13" y="24.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.2" font-weight="700" font-family="-apple-system, system-ui, sans-serif">${t}</text>`;
+  /* 10.9 viewBox units = 11pt on a 45pt Equipment button (Mo, Hinge Q2: badges grow to fit) */
+  return `<text x="13" y="25.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="10.9" font-weight="700" font-family="-apple-system, system-ui, sans-serif">${t}</text>`;
 }
 
 const ICONS: Record<LayerId, string> = {

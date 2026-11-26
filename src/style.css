@@ -989,7 +989,7 @@ html.web .data-sheet .info-body {
 
 .info-body h2 {
   margin: 14px 0 6px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #f2c64f;
@@ -1052,7 +1052,7 @@ html.web .data-sheet .info-body {
   margin: 0 0 10px;
   padding: 4px 0;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.03em;
   line-height: 1.25;
   color: var(--muted);
@@ -1080,7 +1080,7 @@ html.web .data-sheet .info-body {
   margin: 4px calc(8px + env(safe-area-inset-right)) 3px calc(8px + env(safe-area-inset-left));
   padding: 0 1px;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
   line-height: 1.3;
@@ -1685,8 +1685,9 @@ a.home-star {
 .fcc-chart { display: block; width: 100%; max-width: 360px; margin: 4px 0; }
 .fcc-chart .bars rect { fill: rgba(159, 180, 255, 0.55); }
 .fcc-chart .cum { fill: none; stroke: #ffd36a; stroke-width: 1.4; opacity: 0.85; }
-.fcc-chart text { fill: currentColor; opacity: 0.6; font-size: 7px; }
-.fcc-chart text.v { opacity: 0.8; font-size: 6.5px; }
+/* chart text in viewBox units: the charts draw at 1.12-1.2x, so 10 units is >= 11pt on screen (Mo, Hinge Q2) */
+.fcc-chart text { fill: currentColor; opacity: 0.6; font-size: 10px; }
+.fcc-chart text.v { opacity: 0.8; font-size: 10px; }
 .fcc-note { font-size: 0.84em; opacity: 0.7; }
 .fcc-list { padding-left: 1.2em; margin: 6px 0; }
 .fcc-list li { margin: 0 0 7px; line-height: 1.35; }
@@ -2248,7 +2249,7 @@ html.duo-split #hud .copy-pane .layer-info {
   bottom: calc(4px + env(safe-area-inset-bottom));
   z-index: 3;
   margin: 0;
-  font-size: 9.5px;
+  font-size: 11px;
   line-height: 1.2;
   letter-spacing: 0.02em;
   color: #ece8dc;
@@ -2388,4 +2389,43 @@ html.pad-edge #ui-sheet .ui-bg-credit {
 html.pad-edge #starlink-sheet .info-body {
   padding-left: calc(20px + env(safe-area-inset-left));
   padding-right: calc(20px + env(safe-area-inset-right));
+}
+
+/* Every text at least 11pt (Mo, Hinge card Q2, 2026-11-26; the same answer as EarthquakeRadar). Relative sizes
+   keep their ratio and never drop under 11pt. */
+.fcc-note { font-size: max(11px, 0.84em); }
+.fcc-docket, .fcc-order { font-size: max(11px, 0.82em); }
+.fcc-bucket summary, .fcc-rules summary { font-size: max(11px, 0.84em); }
+.fcc-updated { font-size: max(11px, 0.78em); }
+.fcc-desc { font-size: max(11px, 0.86em); }
+.fcc-spark-axis { font-size: max(11px, 0.7em); }
+.fcc-conc-tl { font-size: max(11px, 0.78em); }
+.fcc-conc-why { font-size: max(11px, 0.9em); }
+#starlink-sheet small, #ui-sheet small { font-size: max(11px, 0.83em); }
+
+/* S page timeline: Play, Today, the scrubber and Reset are 44pt targets; the drawn 32pt rings are unchanged. */
+.fcc-conc-play,
+.fcc-conc-reset {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-color: transparent;
+}
+.fcc-conc-play::before,
+.fcc-conc-reset::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-line);
+  pointer-events: none;
+}
+.fcc-conc-play.on { border-color: transparent; }
+.fcc-conc-play.on::before { border-color: rgba(231, 228, 220, 0.3); }
+.fcc-conc-today { min-height: 44px; min-width: 44px; }
+.fcc-conc-scrub { height: 44px; }
+/* The held layer mark draws its icon at 46%: grow it so the count badge (10.9 units) is still >= 11pt. */
+.hold-split.sheet-mark svg {
+  width: max(46%, 26.5px);
+  height: max(46%, 26.5px);
 }
