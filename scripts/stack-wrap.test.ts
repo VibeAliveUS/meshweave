@@ -54,3 +54,11 @@ test("the 44pt floor wins over a smaller drawn button", () => {
   const ys = p.slots.filter((s) => s.col === 0).map((s) => s.y);
   assert.ok(ys[1] - ys[0] >= STACK_MIN_BTN + STACK_GAP - 0.01);
 });
+
+test("force: a column that fits but whose groups squeeze some gaps comes back as one even column", () => {
+  const p = packStack(16, 0, 1000, BTN, null, STACK_GAP, true)!;
+  assert.equal(p.cols, 1);
+  const ys = p.slots.map((s) => s.y);
+  for (let i = 1; i < ys.length; i++) assert.ok(ys[i] - ys[i - 1] - p.btn >= STACK_GAP - 0.01);
+  assert.ok(ys[15] + p.btn <= 1000 + 0.01);
+});

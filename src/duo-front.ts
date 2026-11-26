@@ -8,7 +8,8 @@
  * - duo-split: the Equipment stack in two edge columns (Duo fully open or book held sideways, Mo aaa8a98 + Hinge Q5;
  *   iPad landscape, Mo Hinge Q4).
  * - fold-v / fold-h: a physical crease; the toolbar keeps FOLD_CLEAR (26pt) off it. CSS vars --fold-x0/x1/y0/y1.
- * - pad: iPad (portrait, landscape, multitasking ≥ 600pt): 20pt in from the rounded corners.
+ * - pad: iPad layout family (portrait, landscape, multitasking ≥ 600pt).
+ * - pad-edge: every iPad window (also the narrow ones that use the iPhone layout): 20pt in from the rounded corners.
  *
  * Native iOS shell only, so a small desktop browser window never loses its controls. Fires "mwlayout".
  */
@@ -50,7 +51,7 @@ export function watchDuoFrontScreen(hudRoot: HTMLElement, chrome: HTMLElement): 
     const fam = family(facts);
     const band = foldBand(fam, facts);
     current = fam;
-    for (const [k, on] of Object.entries(classesFor(fam))) html.classList.toggle(k, on);
+    for (const [k, on] of Object.entries(classesFor(fam, facts.device))) html.classList.toggle(k, on);
     const front = fam === "duoClosed";
     if (front) {
       if (chrome.isConnected) chrome.remove();

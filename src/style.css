@@ -2264,12 +2264,21 @@ html.duo-split #hud .copy-pane .layer-info {
   --top-btn: max(44px, 11.6mm);
 }
 
-/* iPad (portrait, landscape and multitasking >= 600pt): 20pt in from the rounded corners (AC-SAFE-03). */
-html.pad .toolbar,
-html.pad .tray,
-html.pad .floor {
+/* iPad, every window (full screen, Split View, Slide Over, Stage Manager; html.pad-edge comes from the device,
+   not the layout family): 20pt in from the rounded corners (AC-SAFE-03). */
+html.pad-edge .toolbar,
+html.pad-edge .tray,
+html.pad-edge .floor {
   margin-left: calc(20px + env(safe-area-inset-left));
   margin-right: calc(20px + env(safe-area-inset-right));
+}
+
+/* Narrow iPad windows on the iPhone layout (Slide Over 375, Split View 383/438/639): the 7 top tools are
+   spread evenly (space-evenly), so their outer edge is margin + gap. Keep every gap >= 8pt first, then get
+   as close to 20pt off the edge as the width allows: 20pt+ from 404pt up, 13.5pt at 383, 9.5pt at 375. */
+html.pad-edge:not(.pad) .toolbar {
+  margin-left: calc(clamp(0px, (100vw - 7 * var(--top-btn) - 64px) / 2, 12px) + env(safe-area-inset-left));
+  margin-right: calc(clamp(0px, (100vw - 7 * var(--top-btn) - 64px) / 2, 12px) + env(safe-area-inset-right));
 }
 
 /* Duo, vertical crease (fully open or partly open, held sideways): 4 top tools on the left screen and
@@ -2345,4 +2354,26 @@ html.fold-v #ui-sheet .ui-pick-desc {
 html.fold-v #ui-sheet.ui-wrap .ui-scroll,
 html.fold-v #ui-sheet.ui-wrap .ui-pick-desc {
   right: calc(var(--ui-stack-w) + 34px);
+}
+
+/* iPad, every window: the Ui and S pages keep their controls and text 20pt in from the side edges; the Ui pick
+   column ends 24pt above the bottom edge (AC-SAFE-03, AC-SAFE-04). Scrolling text still runs to the bottom. The Ui text still runs edge to stack, from the 20pt line. */
+html.pad-edge #ui-sheet .ui-stack {
+  right: calc(20px + env(safe-area-inset-right));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+}
+html.pad-edge #ui-sheet .ui-scroll {
+  left: calc(14px + env(safe-area-inset-left));
+  right: calc(var(--ui-stack-w, var(--dock-btn)) + 28px + env(safe-area-inset-right));
+}
+html.pad-edge #ui-sheet .ui-pick-desc {
+  right: calc(var(--ui-stack-w, var(--dock-btn)) + 28px + env(safe-area-inset-right));
+}
+html.pad-edge #ui-sheet .ui-bg-credit {
+  left: calc(20px + env(safe-area-inset-left));
+  bottom: calc(4px + env(safe-area-inset-bottom));
+}
+html.pad-edge #starlink-sheet .info-body {
+  padding-left: calc(20px + env(safe-area-inset-left));
+  padding-right: calc(20px + env(safe-area-inset-right));
 }

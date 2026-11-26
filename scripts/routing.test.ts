@@ -86,3 +86,12 @@ test("Duo front size gate", () => {
   assert.ok(!isDuoFrontSize(402, 874));
   assert.ok(!isDuoFrontSize(669, 951));
 });
+
+test("every iPad window gets the 20pt edges, also the narrow ones on the iPhone layout; never an iPhone or Duo", () => {
+  for (const [w, h, regular] of [[1032, 1376, true], [639, 1376, false], [438, 1032, false], [375, 960, false], [500, 700, false]] as const) {
+    const fam = family({ w, h, device: "pad", posture: "single", regular });
+    assert.equal(classesFor(fam, "pad")["pad-edge"], true, `${w}x${h}`);
+  }
+  assert.equal(classesFor("phone", "phone")["pad-edge"], false);
+  assert.equal(classesFor("duoOpenV", "duo")["pad-edge"], false);
+});

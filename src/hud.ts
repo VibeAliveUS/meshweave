@@ -206,6 +206,16 @@ const UI_GRID_ICONS: Record<LayerId, string> = {
   galaxy: GRID_SVG(`<circle cx="12" cy="12" r="7.6" stroke-width="2.2"/><circle cx="12" cy="12" r="5.6" fill="#000" stroke="none"/><circle cx="12" cy="12" r="10.4" stroke-width="0.8" opacity="0.4"/><path d="M1.6 12h3M19.4 12h3" stroke-width="0.8" opacity="0.5"/>`),
 };
 
+/** Hinge: does a column of buttons, as laid out now, break the 44pt size or 8pt gap floor? */
+function breaksFloor(els: HTMLElement[]): boolean {
+  const rs = els.map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0.5);
+  for (let i = 0; i < rs.length; i++) {
+    if (Math.min(rs[i].width, rs[i].height) < 43.99) return true;
+    if (i && rs[i].top - rs[i - 1].bottom < 7.99) return true;
+  }
+  return false;
+}
+
 /** Hinge: the horizontal crease band (viewport y, widened by FOLD_CLEAR) from html's --fold-y0/y1, or null. */
 function foldBandY(): Band | null {
   const html = document.documentElement;
@@ -1183,10 +1193,12 @@ export function createHud(
       const fb = foldBandY();
       const band = fb ? { y0: fb.y0 - d.top, y1: fb.y1 - d.top } : null;
       const list = [...tiles.querySelectorAll<HTMLElement>(":scope > .chip"), ...globeTiles.querySelectorAll<HTMLElement>(":scope > .chip")];
-      const p = packStack(list.length, 0, d.height, btn, band);
-      const k = p ? `${d.height}|${btn}|${band ? band.y0 + "," + band.y1 : ""}|${list.length}` : "";
-      if (k === key) return;
+      const k0 = `${d.height}|${btn}|${band ? band.y0 + "," + band.y1 : ""}|${list.length}`;
+      if (key && k0 === key) return;
       clear();
+      const force = breaksFloor(list.map((c) => c.querySelector<HTMLElement>(".layer") ?? c));
+      const p = packStack(list.length, 0, d.height, btn, band, STACK_GAP, force);
+      const k = p ? k0 : "";
       key = k;
       if (!p) return;
       html.classList.add("stack-wrap");
@@ -1459,10 +1471,12 @@ export function createHud(
       const fb = foldBandY();
       const band = fb ? { y0: fb.y0 - r.top, y1: fb.y1 - r.top } : null;
       const picks = [...uiStack.querySelectorAll<HTMLElement>(".ui-pick")];
-      const p = packStack(picks.length, 0, r.height, btn, band);
-      const k = p ? `${r.height}|${btn}|${band ? band.y0 + "," + band.y1 : ""}` : "";
-      if (k === key) return;
+      const k0 = `${r.height}|${btn}|${band ? band.y0 + "," + band.y1 : ""}`;
+      if (key && k0 === key) return;
       clear();
+      const force = breaksFloor(picks);
+      const p = packStack(picks.length, 0, r.height, btn, band, STACK_GAP, force);
+      const k = p ? k0 : "";
       key = k;
       if (!p) return;
       const b = p.btn;

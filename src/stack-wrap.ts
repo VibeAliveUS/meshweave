@@ -47,14 +47,21 @@ export function fitsOneColumn(n: number, height: number, btn = STACK_MIN_BTN, ga
 }
 
 /**
- * Slots for n buttons, or null when one plain column fits (keep the existing layout).
+ * Slots for n buttons, or null when one plain column fits (keep the existing layout). With `force` (the
+ * existing layout already breaks the 44pt / 8pt floor, e.g. the 4 globe buttons squeezed into their group),
+ * a column that fits comes back as one column at one even pitch instead of null.
  * With a band the column is always packed, so nothing lands in the crease.
  */
-export function packStack(n: number, top: number, bottom: number, btn: number, band: Band | null, gap = STACK_GAP): Packed | null {
+export function packStack(n: number, top: number, bottom: number, btn: number, band: Band | null, gap = STACK_GAP, force = false): Packed | null {
   // pitch on a 0.5px grid, rounded up, so the gaps never fall under 8pt after the positions are rounded
   const b = Math.ceil(Math.max(btn, STACK_MIN_BTN) * 2) / 2;
   const crosses = band && band.y1 > top && band.y0 < bottom;
-  if (!crosses && fitsOneColumn(n, bottom - top, b, gap)) return null;
+  if (!crosses && fitsOneColumn(n, bottom - top, b, gap)) {
+    if (!force) return null;
+    // one column, one even pitch top to bottom (the flex groups gave some pairs under 8pt)
+    const step = n > 1 ? Math.floor(((bottom - top - b) / (n - 1)) * 2) / 2 : 0;
+    return { cols: 1, perCol: n, slots: Array.from({ length: n }, (_, j) => ({ col: 0, y: top + j * step })), btn: b };
+  }
   const tops = columnTops(top, bottom, b, gap, crosses ? band : null);
   if (tops.length === 0) return null;
   const cols = Math.ceil(n / tops.length);

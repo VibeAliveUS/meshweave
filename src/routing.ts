@@ -86,8 +86,10 @@ export function foldBand(fam: Family, f: ShellFacts): Fold | null {
 
 /** html classes per family. `duo-split` = the Equipment stack in two edge columns, 8 left | 9 right
     (Duo fully open sideways, Mo aaa8a98; Duo partly open sideways = book, Mo Hinge Q5 2026-11-26; iPad sideways, Mo Q4). */
-export function classesFor(fam: Family): Record<string, boolean> {
+export function classesFor(fam: Family, device?: string): Record<string, boolean> {
   return {
+    /* every iPad window, whatever its layout family: 20pt off the side edges (AC-SAFE-03) */
+    "pad-edge": device === "pad",
     "duo-front": fam === "duoClosed",
     "duo-split": fam === "duoOpenV" || fam === "duoBook" || fam === "padSplit",
     "fold-v": fam === "duoOpenV" || fam === "duoBook",
