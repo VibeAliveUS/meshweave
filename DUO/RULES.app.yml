@@ -1,8 +1,9 @@
 # Hinge per-app rules: MeshWeave. Never re-ask a question answered here.
 # Lookup key: (question, archetype, pose, app). Scope "app" unless Mo ticked "all apps".
-# Round 1 (2026-11-26): no answers from Mo yet. /workspace/duo-adaptation/GLOBAL_RULES.yml does not exist,
-# so there are no all-apps rules; EarthquakeRadar's answers are app-scoped and are shown only as
-# recommendations on this round's cards, never applied.
+# Round 1 (2026-11-26): signed history + defaults; cards Q1-Q5 asked.
+# Round 2 (2026-11-26): Mo answered Q1-Q5 at 4:15 PM Central (all recommended options), scope this app.
+# /workspace/duo-adaptation/GLOBAL_RULES.yml does not exist, so there are no all-apps rules. Q2 matches Mo's
+# EarthquakeRadar answer (2 apps): a promotion candidate for all apps, NOT promoted (needs Mo's tick).
 app: MeshWeave
 rules:
   # ---- Signed history (main-branch commits = signed decisions; never reverted or "corrected") ----
@@ -59,9 +60,9 @@ rules:
     confidence: inferred
   - id: R-MW-DEFAULT-PAGE-ONE-SIDE
     question: Q-LAY-01
-    answer: "Duo with a vertical crease: the Ui and S pages take the left screen (under their buttons); the globe stays live on the right. Horizontal crease: unchanged (pages scroll through it); the Ui reference column is parked on card Q1"
+    answer: "Duo with a vertical crease: the Ui and S pages take the left screen (under their buttons); the globe stays live on the right. Horizontal crease (round 2, after Q1 let the Ui column wrap): the Ui and S pages and the notes text take the top screen, ending 26pt above the crease"
     scope: app
-    applies_to: {archetype: A5, poses: [DF-L, DP-L]}
+    applies_to: {archetype: [A5, A1], poses: [DF-L, DP-L, DF-P, DP-P]}
     decided_by: hinge-default
     decided_at: 2026-11-26T15:30-06:00
     source: "Hinge core rule 'Library, Notes and Info can be on one side or the other, never both' (PaleoScroll)"
@@ -77,4 +78,56 @@ rules:
     source: "HARD floor AC-FOLD-01 (Equipment sat inside the 40pt crease); split point offered on card Q3"
     supersedes: []
     confidence: inferred
-pending_cards: [Q1, Q2, Q3, Q4, Q5]   # see /workspace/hinge/meshweave/round-1/QUESTIONS.md
+  # ---- Mo's answers to the round-1 cards (2026-11-26 4:15 PM Central, all recommended options) ----
+  - id: R-MW-Q1-STACK-WRAP
+    question: Q-HIT-02
+    answer: "Equipment stack and Ui pick column (16 buttons; the card said 17): one column whenever 44pt buttons with 8pt gaps fit; otherwise wrap into more columns inboard of the edge column; on a horizontal crease the columns skip 26pt either side of it and continue below"
+    scope: app
+    applies_to: {archetype: [A6, A5], poses: [PH-P, PH-L, PHMAX-L, DF-P, DP-P, IPD-MT-compact, SO]}
+    decided_by: Mo
+    decided_at: 2026-11-26T16:15-06:00
+    source: "Hinge round-1 card Q1, option A"
+    supersedes: []
+    confidence: signed
+  - id: R-MW-Q2-TEXT-11
+    question: Q-TYPE-01
+    answer: "Raise every text to at least 11pt; badges and charts grow to fit"
+    scope: app
+    applies_to: {archetype: [all], poses: [all]}
+    decided_by: Mo
+    decided_at: 2026-11-26T16:15-06:00
+    source: "Hinge round-1 card Q2, option A"
+    supersedes: []
+    confidence: signed
+    promotion_candidate: {apps: [EarthquakeRadar, MeshWeave], same_answer: true, promoted: false, note: "2 apps answered the same; ask Mo before writing GLOBAL_RULES.yml"}
+  - id: R-MW-Q3-TOOLBAR-4-3
+    question: Q-SPC-01
+    answer: "Duo vertical crease: keep the top row 4 left (V, Ui, S, Location) | 3 right (Equipment, Scintillate, Capture)"
+    scope: app
+    applies_to: {archetype: A6, poses: [DF-L, DP-L]}
+    decided_by: Mo
+    decided_at: 2026-11-26T16:15-06:00
+    source: "Hinge round-1 card Q3, option A"
+    supersedes: [R-MW-DEFAULT-TOOLBAR-FOLD]
+    confidence: signed
+  - id: R-MW-Q4-IPAD-L-TWO-EDGES
+    question: Q-LAY-02
+    answer: "iPad held sideways: keep the Equipment stack in two edge columns (unchanged look)"
+    scope: app
+    applies_to: {archetype: A6, poses: [IPD-L]}
+    decided_by: Mo
+    decided_at: 2026-11-26T16:15-06:00
+    source: "Hinge round-1 card Q4, option A"
+    supersedes: []
+    confidence: signed
+  - id: R-MW-Q5-BOOK-SPLIT
+    question: Q-LAY-02
+    answer: "Duo partly open held sideways (book): split the Equipment stack across the two screen edges like fully open (8 | 8 with 16 buttons; the card said 8 | 9)"
+    scope: app
+    applies_to: {archetype: A6, poses: [DP-L]}
+    decided_by: Mo
+    decided_at: 2026-11-26T16:15-06:00
+    source: "Hinge round-1 card Q5, option A"
+    supersedes: []
+    confidence: signed
+pending_cards: [Q6, Q7, Q8]   # round 2: /workspace/hinge/meshweave/round-2/QUESTIONS.md (held off/on mark; narrow iPad top-row edges; floor line ellipsis)
