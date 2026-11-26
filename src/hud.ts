@@ -6,6 +6,8 @@ import { tintStarlinkPage } from "./s-tint";
 import { factoryState } from "./factory-reset";
 import { clearConcordanceSelection, concordanceMayHave, ecfsFilingId, focusConcordance, mountConcordance } from "./fcc-concordance";
 import { RESET_ICON } from "./icons";
+import { FOLD_CLEAR } from "./routing";
+import { packStack, STACK_GAP, type Band } from "./stack-wrap";
 import {
   FLEET_LAYERS,
   GLOBE_LAYERS,
@@ -203,6 +205,16 @@ const UI_GRID_ICONS: Record<LayerId, string> = {
   /* Galactic center: Sagittarius A*, a black shadow inside a bright lensed ring. */
   galaxy: GRID_SVG(`<circle cx="12" cy="12" r="7.6" stroke-width="2.2"/><circle cx="12" cy="12" r="5.6" fill="#000" stroke="none"/><circle cx="12" cy="12" r="10.4" stroke-width="0.8" opacity="0.4"/><path d="M1.6 12h3M19.4 12h3" stroke-width="0.8" opacity="0.5"/>`),
 };
+
+/** Hinge: the horizontal crease band (viewport y, widened by FOLD_CLEAR) from html's --fold-y0/y1, or null. */
+function foldBandY(): Band | null {
+  const html = document.documentElement;
+  if (!html.classList.contains("fold-h")) return null;
+  const y0 = parseFloat(html.style.getPropertyValue("--fold-y0"));
+  const y1 = parseFloat(html.style.getPropertyValue("--fold-y1"));
+  if (!Number.isFinite(y0) || !Number.isFinite(y1)) return null;
+  return { y0: y0 - FOLD_CLEAR, y1: y1 + FOLD_CLEAR };
+}
 
 function uiGridHtml(lit: LayerId): string {
   return `<div class="ui-grid" aria-hidden="true">${[...FLEET_LAYERS, ...GLOBE_LAYERS]
@@ -700,7 +712,8 @@ export function createHud(
       const d = dock.getBoundingClientRect();
       const col = dock.querySelector<HTMLElement>(".dock-icons")?.getBoundingClientRect().width ?? 0;
       const wide = dock.classList.contains("expanded") || brightPanel.classList.contains("open");
-      const dockLeft = col ? d.right - (wide ? 2 : 1) * col : d.left;
+      const extra = parseFloat(chromeEl.style.getPropertyValue("--stack-extra")) || 0;
+      const dockLeft = (col ? d.right - (wide ? 2 : 1) * col : d.left) - extra;
       if (d.width && cx + w / 2 > dockLeft - 6) cx = dockLeft - 6 - w / 2;
       chromeEl.style.setProperty("--hold-x", `${Math.round(cx - c.left)}px`);
     }
@@ -1141,6 +1154,59 @@ export function createHud(
     window.addEventListener("orientationchange", () => window.setTimeout(apply, 350));
   }
 
+  /* Hinge (Mo, card Q1): when one Equipment column can't hold 17 buttons at 44pt with 8pt gaps (iPhone held
+     sideways or upright, small iPad windows), or a horizontal crease runs through it (Duo held upright, open
+     or tabletop), the same buttons are placed in more columns inboard of the edge column, skipping the crease.
+     Layout only: the buttons are positioned, never moved or copied. Off whenever one column fits, and off in
+     the two-edge split (Duo held sideways, iPad sideways). */
+  {
+    const trayEl = root.querySelector<HTMLElement>("#tray")!;
+    let key = "";
+    const clear = () => {
+      for (const c of dock.querySelectorAll<HTMLElement>(".chip.wrapped")) {
+        c.classList.remove("wrapped");
+        c.style.removeProperty("top");
+        c.style.removeProperty("right");
+      }
+      document.documentElement.classList.remove("stack-wrap");
+      chromeEl.style.removeProperty("--stack-extra");
+    };
+    const wrap = () => {
+      const html = document.documentElement;
+      if (html.classList.contains("duo-split") || !trayEl.classList.contains("open")) {
+        if (key) { clear(); key = ""; }
+        return;
+      }
+      const d = dock.getBoundingClientRect();
+      if (d.height < 1) return;
+      const btn = dock.querySelector<HTMLElement>(".dock-icons")!.getBoundingClientRect().width || 45.35;
+      const fb = foldBandY();
+      const band = fb ? { y0: fb.y0 - d.top, y1: fb.y1 - d.top } : null;
+      const list = [...tiles.querySelectorAll<HTMLElement>(":scope > .chip"), ...globeTiles.querySelectorAll<HTMLElement>(":scope > .chip")];
+      const p = packStack(list.length, 0, d.height, btn, band);
+      const k = p ? `${d.height}|${btn}|${band ? band.y0 + "," + band.y1 : ""}|${list.length}` : "";
+      if (k === key) return;
+      clear();
+      key = k;
+      if (!p) return;
+      html.classList.add("stack-wrap");
+      list.forEach((c, i) => {
+        const sl = p.slots[i];
+        c.classList.add("wrapped");
+        c.style.top = `${sl.y.toFixed(1)}px`;
+        c.style.right = sl.col === 0 ? "0px" : `calc(100% + ${((sl.col - 1) * (p.btn + STACK_GAP) + STACK_GAP).toFixed(1)}px)`;
+      });
+      chromeEl.style.setProperty("--stack-extra", `${((p.cols - 1) * (p.btn + STACK_GAP)).toFixed(1)}px`);
+      placeCopyPane();
+    };
+    wrap();
+    for (const ev of ["mwlayout", "duoposture", "resize"]) window.addEventListener(ev, wrap);
+    window.addEventListener("orientationchange", () => window.setTimeout(wrap, 350));
+    new MutationObserver(wrap).observe(trayEl, { attributes: true, attributeFilter: ["class"] });
+    /* the tray settles after it opens (and the dock height follows the window): re-pack on any size change */
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(wrap).observe(dock);
+  }
+
   const tFromPointer = (slide: HTMLElement, clientY: number) => {
     const r = slide.querySelector(".bright-track")!.getBoundingClientRect();
     if (r.height <= 0) return 0;
@@ -1369,6 +1435,54 @@ export function createHud(
   /* Ui page picker: shows a layer's description; toggles nothing. */
   const uiStack = root.querySelector<HTMLElement>("#ui-stack")!;
   const uiDesc = root.querySelector<HTMLElement>("#ui-pick-desc")!;
+  /* Hinge (Mo, card Q1): the Ui pick column wraps like the Equipment stack (44pt picks, 8pt gaps, more columns
+     inboard only when one column can't hold them; a horizontal crease is skipped). Picks are positioned, not moved. */
+  {
+    let key = "";
+    let wasOpen = false;
+    const clear = () => {
+      uiSheet.classList.remove("ui-wrap");
+      uiSheet.style.removeProperty("--ui-stack-w");
+      uiSheet.style.removeProperty("--ui-btn");
+      for (const b of uiStack.querySelectorAll<HTMLElement>(".ui-pick")) { b.style.removeProperty("top"); b.style.removeProperty("right"); }
+    };
+    const wrapUi = () => {
+      const open = uiSheet.classList.contains("open");
+      if (!open) { if (key) { clear(); key = ""; } wasOpen = false; return; }
+      wasOpen = true;
+      const wasWrapped = uiSheet.classList.contains("ui-wrap");
+      if (wasWrapped) uiSheet.classList.remove("ui-wrap");
+      const r = uiStack.getBoundingClientRect();
+      const btn = r.width || 45.35;
+      if (wasWrapped) uiSheet.classList.add("ui-wrap");
+      if (r.height < 1) return;
+      const fb = foldBandY();
+      const band = fb ? { y0: fb.y0 - r.top, y1: fb.y1 - r.top } : null;
+      const picks = [...uiStack.querySelectorAll<HTMLElement>(".ui-pick")];
+      const p = packStack(picks.length, 0, r.height, btn, band);
+      const k = p ? `${r.height}|${btn}|${band ? band.y0 + "," + band.y1 : ""}` : "";
+      if (k === key) return;
+      clear();
+      key = k;
+      if (!p) return;
+      const b = p.btn;
+      uiSheet.style.setProperty("--ui-btn", `${Math.max(btn, 44).toFixed(2)}px`);
+      uiSheet.style.setProperty("--ui-stack-w", `${(p.cols * b + (p.cols - 1) * STACK_GAP).toFixed(1)}px`);
+      uiSheet.classList.add("ui-wrap");
+      picks.forEach((el, i) => {
+        const sl = p.slots[i];
+        el.style.top = `${sl.y.toFixed(1)}px`;
+        el.style.right = `${(sl.col * (b + STACK_GAP)).toFixed(1)}px`;
+      });
+    };
+    for (const ev of ["mwlayout", "duoposture", "resize"]) window.addEventListener(ev, wrapUi);
+    window.addEventListener("orientationchange", () => window.setTimeout(wrapUi, 350));
+    new MutationObserver(() => {
+      if (uiSheet.classList.contains("open") !== wasOpen) wrapUi();
+    }).observe(uiSheet, { attributes: true, attributeFilter: ["class"] });
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { if (wasOpen) wrapUi(); }).observe(uiStack);
+  }
+
   let uiPicked: LayerId | null = null;
   /** Notes use one fixed size (18px, the stack note size). The icon grid below takes 4 columns (8 when the
       pane is wide enough for 8 with at least 24px gaps), with one gap between icons, at both sides and

@@ -2292,9 +2292,37 @@ html.fold-v .toolbar > :nth-child(5) { grid-column: 6; }
 html.fold-v .toolbar > :nth-child(6) { grid-column: 7; }
 html.fold-v .toolbar > :nth-child(7) { grid-column: 8; }
 
-/* Duo, horizontal crease (fully open upright, or tabletop): the Equipment column still runs across the
-   crease. Keeping 17 targets at 44pt with 8pt gaps AND 26pt off the crease needs a second column, which is a
-   design change: parked on Hinge round-1 card Q1 (BLOCKED in the scorecard until Mo answers). */
+/* Equipment stack and Ui pick column (Mo, Hinge card Q1): when one column can't hold 17 buttons at 44pt with
+   8pt gaps, or a horizontal crease runs through it, hud.ts positions the same buttons in more columns inboard
+   of the edge column (top/right inline), skipping 26pt either side of the crease. One column whenever it fits. */
+html.stack-wrap .dock {
+  position: relative;
+}
+html.stack-wrap .dock .chip.wrapped {
+  position: absolute;
+  width: var(--dock-btn);
+  height: var(--dock-btn);
+  max-height: none;
+  flex: none;
+}
+#ui-sheet.ui-wrap .ui-stack {
+  width: var(--ui-stack-w);
+}
+#ui-sheet.ui-wrap .ui-pick {
+  position: absolute;
+  width: var(--ui-btn);
+  height: var(--ui-btn);
+  max-height: none;
+  flex: none;
+  margin: 0;
+}
+#ui-sheet.ui-wrap .ui-stack-globe {
+  padding-top: 0;
+}
+#ui-sheet.ui-wrap .ui-scroll,
+#ui-sheet.ui-wrap .ui-pick-desc {
+  right: calc(var(--ui-stack-w) + 16px + env(safe-area-inset-right));
+}
 
 /* Duo, vertical crease: the Ui and Starlink pages take the left screen (under their buttons) and the globe
    stays live on the right (core rule: a page is on one side or the other, never across the crease).
@@ -2313,4 +2341,8 @@ html.fold-v #ui-sheet .ui-scroll {
 }
 html.fold-v #ui-sheet .ui-pick-desc {
   right: calc(var(--dock-btn) + 34px);
+}
+html.fold-v #ui-sheet.ui-wrap .ui-scroll,
+html.fold-v #ui-sheet.ui-wrap .ui-pick-desc {
+  right: calc(var(--ui-stack-w) + 34px);
 }
