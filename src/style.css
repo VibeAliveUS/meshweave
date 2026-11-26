@@ -2271,3 +2271,46 @@ html.pad .floor {
   margin-left: calc(20px + env(safe-area-inset-left));
   margin-right: calc(20px + env(safe-area-inset-right));
 }
+
+/* Duo, vertical crease (fully open or partly open, held sideways): 4 top tools on the left screen and
+   3 on the right, in equal cells either side; nothing within 26pt of the crease (AC-FOLD-01). */
+html.fold-v .toolbar {
+  display: grid;
+  grid-template-columns: repeat(4, var(--tb-l, 1fr)) var(--tb-gap, 92px) repeat(3, var(--tb-r, 1fr));
+  justify-content: start;
+  justify-items: center;
+  align-items: center;
+}
+html.fold-v .toolbar > * {
+  grid-row: 1;
+}
+html.fold-v .toolbar > :nth-child(1) { grid-column: 1; }
+html.fold-v .toolbar > :nth-child(2) { grid-column: 2; }
+html.fold-v .toolbar > :nth-child(3) { grid-column: 3; }
+html.fold-v .toolbar > :nth-child(4) { grid-column: 4; }
+html.fold-v .toolbar > :nth-child(5) { grid-column: 6; }
+html.fold-v .toolbar > :nth-child(6) { grid-column: 7; }
+html.fold-v .toolbar > :nth-child(7) { grid-column: 8; }
+
+/* Duo, horizontal crease (fully open upright, or tabletop): the Equipment column still runs across the
+   crease. Keeping 17 targets at 44pt with 8pt gaps AND 26pt off the crease needs a second column, which is a
+   design change: parked on Hinge round-1 card Q1 (BLOCKED in the scorecard until Mo answers). */
+
+/* Duo, vertical crease: the Ui and Starlink pages take the left screen (under their buttons) and the globe
+   stays live on the right (core rule: a page is on one side or the other, never across the crease).
+   Horizontal crease: the pages stay full height (they scroll through the crease); the Ui page's 17-button
+   reference column is parked with the Equipment column on card Q1. */
+html.fold-v .data-sheet {
+  right: calc(100% - var(--fold-x0, 50%));
+  padding-right: 6px;
+}
+/* The Ui page's reference stack sits on the crease side of its screen: keep it 26pt off the crease. */
+html.fold-v #ui-sheet .ui-stack {
+  right: 26px;
+}
+html.fold-v #ui-sheet .ui-scroll {
+  right: calc(var(--dock-btn) + 34px);
+}
+html.fold-v #ui-sheet .ui-pick-desc {
+  right: calc(var(--dock-btn) + 34px);
+}
