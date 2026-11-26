@@ -2263,3 +2263,11 @@ html.duo-split #hud .copy-pane .layer-info {
 :root {
   --top-btn: max(44px, 11.6mm);
 }
+
+/* iPad (portrait, landscape and multitasking >= 600pt): 20pt in from the rounded corners (AC-SAFE-03). */
+html.pad .toolbar,
+html.pad .tray,
+html.pad .floor {
+  margin-left: calc(20px + env(safe-area-inset-left));
+  margin-right: calc(20px + env(safe-area-inset-right));
+}
