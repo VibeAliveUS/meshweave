@@ -1,0 +1,80 @@
+# Hinge per-app rules: MeshWeave. Never re-ask a question answered here.
+# Lookup key: (question, archetype, pose, app). Scope "app" unless Mo ticked "all apps".
+# Round 1 (2026-11-26): no answers from Mo yet. /workspace/duo-adaptation/GLOBAL_RULES.yml does not exist,
+# so there are no all-apps rules; EarthquakeRadar's answers are app-scoped and are shown only as
+# recommendations on this round's cards, never applied.
+app: MeshWeave
+rules:
+  # ---- Signed history (main-branch commits = signed decisions; never reverted or "corrected") ----
+  - id: R-MW-DUO-FRONT-GLOBE-ONLY
+    question: Q-LAY-05
+    answer: "Duo closed front: no controls at all, only the globe (drag + pinch still work); the HUD chrome is removed from the DOM and put back as-is on open"
+    scope: app
+    applies_to: {archetype: [A8, A6], poses: [DC-P, DC-L, DC-LD]}
+    decided_by: Mo
+    decided_at: 2026-10-28T18:49-05:00
+    source: "MeshWeave f4d642c"
+    supersedes: []
+    confidence: signed
+  - id: R-MW-DUO-OPEN-L-SPLIT-STACK
+    question: Q-LAY-02
+    answer: "Duo fully open landscape: the first 8 of 17 Equipment buttons move to a matching left-edge column; the rest stay on the right; one button pitch in both"
+    scope: app
+    applies_to: {archetype: A6, poses: [DF-L]}
+    decided_by: Mo
+    decided_at: 2026-10-28T20:31-05:00
+    source: "MeshWeave aaa8a98"
+    supersedes: []
+    confidence: signed
+  - id: R-MW-STACK-RIGHT-EDGE
+    question: Q-NAV-01
+    answer: "Equipment stack on the right edge, notes window docked left of it (full height)"
+    scope: app
+    applies_to: {archetype: [A6, A1], poses: [PH-P, PH-L, DF-P, DP-L, DP-P, IPD-P]}
+    decided_by: Mo
+    decided_at: 2026-10-28T18:49-05:00
+    source: "MeshWeave f4d642c, 8b0a3e4"
+    supersedes: []
+    confidence: signed
+  - id: R-MW-UI-PAGE
+    question: Q-NAV-03
+    answer: "Ui and S are full pages under the top row (no Done); Ui text runs screen edge to stack, justified; Ui notes 18px; icon grid 4 columns, 8 on wide panes; Webb backdrop under a 0.7 veil (body ~6.6:1)"
+    scope: app
+    applies_to: {archetype: A5, poses: [all]}
+    decided_by: Mo
+    decided_at: 2026-10-29T00:41-05:00
+    source: "MeshWeave cb764a0, 765fbf5, 7f546f2, d40e1f6, a039f62"
+    supersedes: []
+    confidence: signed
+  # ---- Core learned rules applied as defaults in round 1 (PaleoScroll; default until Mo decides they apply to every app) ----
+  - id: R-MW-DEFAULT-NO-INVENTED-HINGE
+    question: Q-PLT-03
+    answer: "Only the Duo ever gets a crease. iPad landscape keeps today's two-column Equipment stack, now routed as an iPad layout (padSplit), not a hinge. iPhone Pro Max landscape goes back to the iPhone layout (the invented fold gave it the Duo split)."
+    scope: app
+    applies_to: {archetype: [A6, A8], poses: [IPD-L, IPD-MT, PHMAX-L]}
+    decided_by: hinge-default
+    decided_at: 2026-11-26T15:30-06:00
+    source: "Hinge core rule (fix 2 fe79655); routing bug, auto-fix"
+    supersedes: []
+    confidence: inferred
+  - id: R-MW-DEFAULT-PAGE-ONE-SIDE
+    question: Q-LAY-01
+    answer: "Duo with a vertical crease: the Ui and S pages take the left screen (under their buttons); the globe stays live on the right. Horizontal crease: unchanged (pages scroll through it); the Ui reference column is parked on card Q1"
+    scope: app
+    applies_to: {archetype: A5, poses: [DF-L, DP-L]}
+    decided_by: hinge-default
+    decided_at: 2026-11-26T15:30-06:00
+    source: "Hinge core rule 'Library, Notes and Info can be on one side or the other, never both' (PaleoScroll)"
+    supersedes: []
+    confidence: inferred
+  - id: R-MW-DEFAULT-TOOLBAR-FOLD
+    question: Q-SPC-01
+    answer: "Duo vertical crease: top row in two groups, 4 on the left screen (V, Ui, S, Location) and 3 on the right (Equipment, Scintillate, Capture), equal cells each side, 26pt off the crease"
+    scope: app
+    applies_to: {archetype: A6, poses: [DF-L, DP-L]}
+    decided_by: hinge-default
+    decided_at: 2026-11-26T15:30-06:00
+    source: "HARD floor AC-FOLD-01 (Equipment sat inside the 40pt crease); split point offered on card Q3"
+    supersedes: []
+    confidence: inferred
+pending_cards: [Q1, Q2, Q3, Q4, Q5]   # see /workspace/hinge/meshweave/round-1/QUESTIONS.md
