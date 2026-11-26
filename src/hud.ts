@@ -704,7 +704,14 @@ export function createHud(
     const floor = floorEl.getBoundingClientRect();
     if (ui.width) chromeEl.style.setProperty("--pane-w", `${Math.round(ui.right + 10)}px`);
     if (bar.height) chromeEl.style.setProperty("--pane-top", `${Math.round(bar.bottom - c.top + 8)}px`);
-    if (floor.height) chromeEl.style.setProperty("--pane-bottom", `${Math.round(c.bottom - floor.top + 6)}px`);
+    if (floor.height) {
+      let pb = c.bottom - floor.top + 6;
+      /* Hinge core rule (a page is on one side, never across): Duo held upright, the notes text stays on the
+         top screen, 26pt above the horizontal crease. */
+      const fb = foldBandY();
+      if (fb) pb = Math.max(pb, c.bottom - fb.y0);
+      chromeEl.style.setProperty("--pane-bottom", `${Math.round(pb)}px`);
+    }
     /* Holding area: a column directly under the Capture button (split mark, then Save, then Reset),
        kept just inboard of the equipment stack and its sliders and above the floor line. */
     const cap = captureBtn.getBoundingClientRect();
@@ -724,7 +731,7 @@ export function createHud(
       const wide = dock.classList.contains("expanded") || brightPanel.classList.contains("open");
       const extra = parseFloat(chromeEl.style.getPropertyValue("--stack-extra")) || 0;
       const dockLeft = (col ? d.right - (wide ? 2 : 1) * col : d.left) - extra;
-      if (d.width && cx + w / 2 > dockLeft - 6) cx = dockLeft - 6 - w / 2;
+      if (d.width && cx + w / 2 > dockLeft - 8) cx = dockLeft - 8 - w / 2;
       chromeEl.style.setProperty("--hold-x", `${Math.round(cx - c.left)}px`);
     }
   };
@@ -1192,6 +1199,8 @@ export function createHud(
       const btn = dock.querySelector<HTMLElement>(".dock-icons")!.getBoundingClientRect().width || 45.35;
       const fb = foldBandY();
       const band = fb ? { y0: fb.y0 - d.top, y1: fb.y1 - d.top } : null;
+      if (band) dock.style.setProperty("--dock-fold-cut", `${Math.max(0, band.y0).toFixed(1)}px`);
+      else dock.style.removeProperty("--dock-fold-cut");
       const list = [...tiles.querySelectorAll<HTMLElement>(":scope > .chip"), ...globeTiles.querySelectorAll<HTMLElement>(":scope > .chip")];
       const k0 = `${d.height}|${btn}|${band ? band.y0 + "," + band.y1 : ""}|${list.length}`;
       if (key && k0 === key) return;
