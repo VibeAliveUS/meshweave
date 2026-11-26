@@ -2257,3 +2257,9 @@ html.duo-split #hud .copy-pane .layer-info {
   -webkit-user-select: none;
   user-select: none;
 }
+
+/* ==== Hinge (Nov 26 2026): iPad and iPhone Duo floors. Families come from src/routing.ts (html classes). ==== */
+/* Every top tool is at least a 44pt target (11.6 mm is 43.8pt in CSS px). */
+:root {
+  --top-btn: max(44px, 11.6mm);
+}
