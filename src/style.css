@@ -2429,3 +2429,7 @@ html.pad-edge #starlink-sheet .info-body {
   width: max(46%, 26.5px);
   height: max(46%, 26.5px);
 }
+/* Narrow windows (Slide Over 375): the timeline row fits inside the 20pt page edges; the date label gives way
+   first (ellipsis), then the scrubber down to a 44pt target. */
+.fcc-conc-when { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fcc-conc-scrub { min-width: 44px; }
