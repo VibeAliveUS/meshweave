@@ -54,7 +54,7 @@ test("Duo-only classes need the Duo; iPad landscape split is not a hinge", () =>
   assert.equal(classesFor("padSplit")["fold-h"], false);
   assert.equal(foldBand("padSplit", { w: 1376, h: 1032 }), null);
   assert.equal(foldBand("phone", { w: 956, h: 440 }), null);
-  assert.equal(classesFor("duoBook")["duo-split"], false, "book keeps the single right-edge stack (no stored answer)");
+  assert.equal(classesFor("duoBook")["duo-split"], true, "book splits the Equipment stack 8 | 9 like fully open (Mo, Hinge Q5)");
 });
 
 test("fold band falls back to the centre crease", () => {

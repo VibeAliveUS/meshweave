@@ -5,7 +5,8 @@
  *   still drags and pinch-zooms. The whole HUD chrome (top marks, Equipment tray, notes, sheets, floor line)
  *   is taken out of the DOM there, not hidden, and put back as-is when the Duo opens (Mo, f4d642c).
  *   Duo only: an iPad Stage Manager window of the same size keeps its controls.
- * - duo-split: the Equipment stack in two edge columns (Duo fully open landscape, Mo aaa8a98; iPad landscape).
+ * - duo-split: the Equipment stack in two edge columns (Duo fully open or book held sideways, Mo aaa8a98 + Hinge Q5;
+ *   iPad landscape, Mo Hinge Q4).
  * - fold-v / fold-h: a physical crease; the toolbar keeps FOLD_CLEAR (26pt) off it. CSS vars --fold-x0/x1/y0/y1.
  * - pad: iPad (portrait, landscape, multitasking ≥ 600pt): 20pt in from the rounded corners.
  *

@@ -84,11 +84,12 @@ export function foldBand(fam: Family, f: ShellFacts): Fold | null {
   return null;
 }
 
-/** html classes per family. `duo-split` = the Equipment stack in two edge columns (Mo, aaa8a98). */
+/** html classes per family. `duo-split` = the Equipment stack in two edge columns, 8 left | 9 right
+    (Duo fully open sideways, Mo aaa8a98; Duo partly open sideways = book, Mo Hinge Q5 2026-11-26; iPad sideways, Mo Q4). */
 export function classesFor(fam: Family): Record<string, boolean> {
   return {
     "duo-front": fam === "duoClosed",
-    "duo-split": fam === "duoOpenV" || fam === "padSplit",
+    "duo-split": fam === "duoOpenV" || fam === "duoBook" || fam === "padSplit",
     "fold-v": fam === "duoOpenV" || fam === "duoBook",
     "fold-h": fam === "duoOpenH" || fam === "duoTabletop",
     pad: fam === "padPortrait" || fam === "padSplit",

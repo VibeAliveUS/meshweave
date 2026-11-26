@@ -1104,7 +1104,7 @@ export function createHud(
   for (const id of FLEET_LAYERS) mountTile(tiles, id);
   for (const id of GLOBE_LAYERS) mountTile(globeTiles, id);
 
-  /* Duo fully open, landscape only: the first half of the equipment stack moves to a matching
+  /* Duo fully open or book held sideways, and iPad sideways: the first half of the equipment stack moves to a matching
      column on the left screen edge; the rest stays on the right as before. Layout only: the same buttons
      (and handlers) are moved, never copied. Posture comes from the native shell (html[data-duo-posture]). */
   {
