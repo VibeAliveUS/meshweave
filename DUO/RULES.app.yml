@@ -2,6 +2,7 @@
 # Lookup key: (question, archetype, pose, app). Scope "app" unless Mo ticked "all apps".
 # Round 1 (2026-11-26): signed history + defaults; cards Q1-Q5 asked.
 # Round 2 (2026-11-26): Mo answered Q1-Q5 at 4:15 PM Central (all recommended options), scope this app.
+# Round 3 (2026-11-26): Mo answered Q6-Q8 at 7:34 PM Central (all option A), scope this app.
 # /workspace/duo-adaptation/GLOBAL_RULES.yml does not exist, so there are no all-apps rules. Q2 matches Mo's
 # EarthquakeRadar answer (2 apps): a promotion candidate for all apps, NOT promoted (needs Mo's tick).
 app: MeshWeave
@@ -130,4 +131,35 @@ rules:
     source: "Hinge round-1 card Q5, option A"
     supersedes: []
     confidence: signed
-pending_cards: [Q6, Q7, Q8]   # round 2: /workspace/hinge/meshweave/round-2/QUESTIONS.md (held off/on mark; narrow iPad top-row edges; floor line ellipsis)
+  - id: R-MW-Q6-HELD-PILL
+    question: Q-HIT-01
+    answer: "The held layer's off | on mark becomes a 96pt pill: two 44pt halves with an 8pt gap, same colours and icon, same place in the holding column"
+    scope: app
+    applies_to: {archetype: A6, poses: [all]}
+    decided_by: Mo
+    decided_at: 2026-11-26T19:34-06:00
+    source: "Hinge round-2 card Q6, option A"
+    supersedes: []
+    confidence: signed
+  - id: R-MW-Q7-NARROW-IPAD-EDGES
+    question: Q-SAFE-03
+    answer: "iPad windows under 404pt (Split View 383, Slide Over 375): keep the 7-tool top row as built, gaps first (>= 8pt) and edges as wide as fit (13.5pt at 383, 9.5pt at 375). Signed exception to the iPad safe + 20pt edge rule for this row only"
+    scope: app
+    applies_to: {archetype: A6, poses: [MT-383, SO-375]}
+    exception_to: AC-SAFE-03
+    decided_by: Mo
+    decided_at: 2026-11-26T19:34-06:00
+    source: "Hinge round-2 card Q7, option A"
+    supersedes: []
+    confidence: signed
+  - id: R-MW-Q8-FLOOR-LINE-ELLIPSIS
+    question: Q-TYPE-01
+    answer: "Narrow windows (iPhone upright and similar): the 11pt floor line stays one line, middle cut with an ellipsis; the date at the right stays whole"
+    scope: app
+    applies_to: {archetype: A6, poses: [PH-P, narrow]}
+    decided_by: Mo
+    decided_at: 2026-11-26T19:34-06:00
+    source: "Hinge round-2 card Q8, option A"
+    supersedes: []
+    confidence: signed
+pending_cards: []
