@@ -2433,3 +2433,24 @@ html.pad-edge #starlink-sheet .info-body {
    first (ellipsis), then the scrubber down to a 44pt target. */
 .fcc-conc-when { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .fcc-conc-scrub { min-width: 44px; }
+
+/* Held layer mark as a pill (Mo, Hinge card Q6, 2026-11-26 7:34 PM): 96pt wide, two 44pt halves (off | on) with an
+   8pt gap between them; same colours, tint halves and icon, same place in the holding column (AC-HIT-01, AC-SPC-02). */
+.layer-hold .hold-split.sheet-mark {
+  box-sizing: content-box; /* the 1px ring sits outside, so the halves are exactly 44 | 8 | 44 */
+  width: 96px;
+  height: max(var(--hold-btn), 44px);
+  border-radius: 999px;
+}
+.layer-hold .hold-split::before,
+.layer-hold .hold-split::after {
+  width: 48px;
+}
+.layer-hold .hold-split .half {
+  width: 44px;
+}
+.layer-hold .hold-split.sheet-mark svg {
+  width: max(calc(var(--hold-btn) * 0.46), 26.5px);
+  height: max(calc(var(--hold-btn) * 0.46), 26.5px);
+}
+
