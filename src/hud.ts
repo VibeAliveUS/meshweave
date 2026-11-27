@@ -6,6 +6,8 @@ import { tintStarlinkPage } from "./s-tint";
 import { factoryState } from "./factory-reset";
 import { clearConcordanceSelection, concordanceMayHave, ecfsFilingId, focusConcordance, mountConcordance } from "./fcc-concordance";
 import { RESET_ICON } from "./icons";
+import { FOLD_CLEAR } from "./routing";
+import { packStack, STACK_GAP, type Band } from "./stack-wrap";
 import {
   FLEET_LAYERS,
   GLOBE_LAYERS,
@@ -32,7 +34,8 @@ function satGlyph(badge: string): string {
 }
 
 function badgeText(t: string): string {
-  return `<text x="13" y="24.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.2" font-weight="700" font-family="-apple-system, system-ui, sans-serif">${t}</text>`;
+  /* 10.9 viewBox units = 11pt on a 45pt Equipment button (Mo, Hinge Q2: badges grow to fit) */
+  return `<text x="13" y="25.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="10.9" font-weight="700" font-family="-apple-system, system-ui, sans-serif">${t}</text>`;
 }
 
 const ICONS: Record<LayerId, string> = {
@@ -203,6 +206,26 @@ const UI_GRID_ICONS: Record<LayerId, string> = {
   /* Galactic center: Sagittarius A*, a black shadow inside a bright lensed ring. */
   galaxy: GRID_SVG(`<circle cx="12" cy="12" r="7.6" stroke-width="2.2"/><circle cx="12" cy="12" r="5.6" fill="#000" stroke="none"/><circle cx="12" cy="12" r="10.4" stroke-width="0.8" opacity="0.4"/><path d="M1.6 12h3M19.4 12h3" stroke-width="0.8" opacity="0.5"/>`),
 };
+
+/** Hinge: does a column of buttons, as laid out now, break the 44pt size or 8pt gap floor? */
+function breaksFloor(els: HTMLElement[]): boolean {
+  const rs = els.map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0.5);
+  for (let i = 0; i < rs.length; i++) {
+    if (Math.min(rs[i].width, rs[i].height) < 43.99) return true;
+    if (i && rs[i].top - rs[i - 1].bottom < 7.99) return true;
+  }
+  return false;
+}
+
+/** Hinge: the horizontal crease band (viewport y, widened by FOLD_CLEAR) from html's --fold-y0/y1, or null. */
+function foldBandY(): Band | null {
+  const html = document.documentElement;
+  if (!html.classList.contains("fold-h")) return null;
+  const y0 = parseFloat(html.style.getPropertyValue("--fold-y0"));
+  const y1 = parseFloat(html.style.getPropertyValue("--fold-y1"));
+  if (!Number.isFinite(y0) || !Number.isFinite(y1)) return null;
+  return { y0: y0 - FOLD_CLEAR, y1: y1 + FOLD_CLEAR };
+}
 
 function uiGridHtml(lit: LayerId): string {
   return `<div class="ui-grid" aria-hidden="true">${[...FLEET_LAYERS, ...GLOBE_LAYERS]
@@ -682,7 +705,14 @@ export function createHud(
     const floor = floorEl.getBoundingClientRect();
     if (ui.width) chromeEl.style.setProperty("--pane-w", `${Math.round(ui.right + 10)}px`);
     if (bar.height) chromeEl.style.setProperty("--pane-top", `${Math.round(bar.bottom - c.top + 8)}px`);
-    if (floor.height) chromeEl.style.setProperty("--pane-bottom", `${Math.round(c.bottom - floor.top + 6)}px`);
+    if (floor.height) {
+      let pb = c.bottom - floor.top + 6;
+      /* Hinge core rule (a page is on one side, never across): Duo held upright, the notes text stays on the
+         top screen, 26pt above the horizontal crease. */
+      const fb = foldBandY();
+      if (fb) pb = Math.max(pb, c.bottom - fb.y0);
+      chromeEl.style.setProperty("--pane-bottom", `${Math.round(pb)}px`);
+    }
     /* Holding area: a column directly under the Capture button (split mark, then Save, then Reset),
        kept just inboard of the equipment stack and its sliders and above the floor line. */
     const cap = captureBtn.getBoundingClientRect();
@@ -700,8 +730,9 @@ export function createHud(
       const d = dock.getBoundingClientRect();
       const col = dock.querySelector<HTMLElement>(".dock-icons")?.getBoundingClientRect().width ?? 0;
       const wide = dock.classList.contains("expanded") || brightPanel.classList.contains("open");
-      const dockLeft = col ? d.right - (wide ? 2 : 1) * col : d.left;
-      if (d.width && cx + w / 2 > dockLeft - 6) cx = dockLeft - 6 - w / 2;
+      const extra = parseFloat(chromeEl.style.getPropertyValue("--stack-extra")) || 0;
+      const dockLeft = (col ? d.right - (wide ? 2 : 1) * col : d.left) - extra;
+      if (d.width && cx + w / 2 > dockLeft - 8) cx = dockLeft - 8 - w / 2;
       chromeEl.style.setProperty("--hold-x", `${Math.round(cx - c.left)}px`);
     }
   };
@@ -1104,7 +1135,7 @@ export function createHud(
   for (const id of FLEET_LAYERS) mountTile(tiles, id);
   for (const id of GLOBE_LAYERS) mountTile(globeTiles, id);
 
-  /* Duo fully open, landscape only: the first half of the equipment stack moves to a matching
+  /* Duo fully open or book held sideways, and iPad sideways: the first half of the equipment stack moves to a matching
      column on the left screen edge; the rest stays on the right as before. Layout only: the same buttons
      (and handlers) are moved, never copied. Posture comes from the native shell (html[data-duo-posture]). */
   {
@@ -1119,7 +1150,8 @@ export function createHud(
     let split = false;
     const apply = () => {
       const html = document.documentElement;
-      const on = html.dataset.duoPosture === "open" && window.innerWidth > window.innerHeight;
+      /* Hinge: the family comes from src/routing.ts (Duo fully open landscape, or iPad landscape; never an iPhone). */
+      const on = html.classList.contains("duo-split");
       if (on === split) return;
       split = on;
       html.classList.toggle("duo-split", on);
@@ -1135,8 +1167,66 @@ export function createHud(
     };
     apply();
     window.addEventListener("duoposture", apply);
+    window.addEventListener("mwlayout", apply);
     window.addEventListener("resize", apply);
     window.addEventListener("orientationchange", () => window.setTimeout(apply, 350));
+  }
+
+  /* Hinge (Mo, card Q1): when one Equipment column can't hold 17 buttons at 44pt with 8pt gaps (iPhone held
+     sideways or upright, small iPad windows), or a horizontal crease runs through it (Duo held upright, open
+     or tabletop), the same buttons are placed in more columns inboard of the edge column, skipping the crease.
+     Layout only: the buttons are positioned, never moved or copied. Off whenever one column fits, and off in
+     the two-edge split (Duo held sideways, iPad sideways). */
+  {
+    const trayEl = root.querySelector<HTMLElement>("#tray")!;
+    let key = "";
+    const clear = () => {
+      for (const c of dock.querySelectorAll<HTMLElement>(".chip.wrapped")) {
+        c.classList.remove("wrapped");
+        c.style.removeProperty("top");
+        c.style.removeProperty("right");
+      }
+      document.documentElement.classList.remove("stack-wrap");
+      chromeEl.style.removeProperty("--stack-extra");
+    };
+    const wrap = () => {
+      const html = document.documentElement;
+      if (html.classList.contains("duo-split") || !trayEl.classList.contains("open")) {
+        if (key) { clear(); key = ""; }
+        return;
+      }
+      const d = dock.getBoundingClientRect();
+      if (d.height < 1) return;
+      const btn = dock.querySelector<HTMLElement>(".dock-icons")!.getBoundingClientRect().width || 45.35;
+      const fb = foldBandY();
+      const band = fb ? { y0: fb.y0 - d.top, y1: fb.y1 - d.top } : null;
+      if (band) dock.style.setProperty("--dock-fold-cut", `${Math.max(0, band.y0).toFixed(1)}px`);
+      else dock.style.removeProperty("--dock-fold-cut");
+      const list = [...tiles.querySelectorAll<HTMLElement>(":scope > .chip"), ...globeTiles.querySelectorAll<HTMLElement>(":scope > .chip")];
+      const k0 = `${d.height}|${btn}|${band ? band.y0 + "," + band.y1 : ""}|${list.length}`;
+      if (key && k0 === key) return;
+      clear();
+      const force = breaksFloor(list.map((c) => c.querySelector<HTMLElement>(".layer") ?? c));
+      const p = packStack(list.length, 0, d.height, btn, band, STACK_GAP, force);
+      const k = p ? k0 : "";
+      key = k;
+      if (!p) return;
+      html.classList.add("stack-wrap");
+      list.forEach((c, i) => {
+        const sl = p.slots[i];
+        c.classList.add("wrapped");
+        c.style.top = `${sl.y.toFixed(1)}px`;
+        c.style.right = sl.col === 0 ? "0px" : `calc(100% + ${((sl.col - 1) * (p.btn + STACK_GAP) + STACK_GAP).toFixed(1)}px)`;
+      });
+      chromeEl.style.setProperty("--stack-extra", `${((p.cols - 1) * (p.btn + STACK_GAP)).toFixed(1)}px`);
+      placeCopyPane();
+    };
+    wrap();
+    for (const ev of ["mwlayout", "duoposture", "resize"]) window.addEventListener(ev, wrap);
+    window.addEventListener("orientationchange", () => window.setTimeout(wrap, 350));
+    new MutationObserver(wrap).observe(trayEl, { attributes: true, attributeFilter: ["class"] });
+    /* the tray settles after it opens (and the dock height follows the window): re-pack on any size change */
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(wrap).observe(dock);
   }
 
   const tFromPointer = (slide: HTMLElement, clientY: number) => {
@@ -1367,6 +1457,56 @@ export function createHud(
   /* Ui page picker: shows a layer's description; toggles nothing. */
   const uiStack = root.querySelector<HTMLElement>("#ui-stack")!;
   const uiDesc = root.querySelector<HTMLElement>("#ui-pick-desc")!;
+  /* Hinge (Mo, card Q1): the Ui pick column wraps like the Equipment stack (44pt picks, 8pt gaps, more columns
+     inboard only when one column can't hold them; a horizontal crease is skipped). Picks are positioned, not moved. */
+  {
+    let key = "";
+    let wasOpen = false;
+    const clear = () => {
+      uiSheet.classList.remove("ui-wrap");
+      uiSheet.style.removeProperty("--ui-stack-w");
+      uiSheet.style.removeProperty("--ui-btn");
+      for (const b of uiStack.querySelectorAll<HTMLElement>(".ui-pick")) { b.style.removeProperty("top"); b.style.removeProperty("right"); }
+    };
+    const wrapUi = () => {
+      const open = uiSheet.classList.contains("open");
+      if (!open) { if (key) { clear(); key = ""; } wasOpen = false; return; }
+      wasOpen = true;
+      const wasWrapped = uiSheet.classList.contains("ui-wrap");
+      if (wasWrapped) uiSheet.classList.remove("ui-wrap");
+      const r = uiStack.getBoundingClientRect();
+      const btn = r.width || 45.35;
+      if (wasWrapped) uiSheet.classList.add("ui-wrap");
+      if (r.height < 1) return;
+      const fb = foldBandY();
+      const band = fb ? { y0: fb.y0 - r.top, y1: fb.y1 - r.top } : null;
+      const picks = [...uiStack.querySelectorAll<HTMLElement>(".ui-pick")];
+      const k0 = `${r.height}|${btn}|${band ? band.y0 + "," + band.y1 : ""}`;
+      if (key && k0 === key) return;
+      clear();
+      const force = breaksFloor(picks);
+      const p = packStack(picks.length, 0, r.height, btn, band, STACK_GAP, force);
+      const k = p ? k0 : "";
+      key = k;
+      if (!p) return;
+      const b = p.btn;
+      uiSheet.style.setProperty("--ui-btn", `${Math.max(btn, 44).toFixed(2)}px`);
+      uiSheet.style.setProperty("--ui-stack-w", `${(p.cols * b + (p.cols - 1) * STACK_GAP).toFixed(1)}px`);
+      uiSheet.classList.add("ui-wrap");
+      picks.forEach((el, i) => {
+        const sl = p.slots[i];
+        el.style.top = `${sl.y.toFixed(1)}px`;
+        el.style.right = `${(sl.col * (b + STACK_GAP)).toFixed(1)}px`;
+      });
+    };
+    for (const ev of ["mwlayout", "duoposture", "resize"]) window.addEventListener(ev, wrapUi);
+    window.addEventListener("orientationchange", () => window.setTimeout(wrapUi, 350));
+    new MutationObserver(() => {
+      if (uiSheet.classList.contains("open") !== wasOpen) wrapUi();
+    }).observe(uiSheet, { attributes: true, attributeFilter: ["class"] });
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { if (wasOpen) wrapUi(); }).observe(uiStack);
+  }
+
   let uiPicked: LayerId | null = null;
   /** Notes use one fixed size (18px, the stack note size). The icon grid below takes 4 columns (8 when the
       pane is wide enough for 8 with at least 24px gaps), with one gap between icons, at both sides and

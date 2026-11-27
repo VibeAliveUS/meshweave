@@ -989,7 +989,7 @@ html.web .data-sheet .info-body {
 
 .info-body h2 {
   margin: 14px 0 6px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #f2c64f;
@@ -1052,7 +1052,7 @@ html.web .data-sheet .info-body {
   margin: 0 0 10px;
   padding: 4px 0;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.03em;
   line-height: 1.25;
   color: var(--muted);
@@ -1080,7 +1080,7 @@ html.web .data-sheet .info-body {
   margin: 4px calc(8px + env(safe-area-inset-right)) 3px calc(8px + env(safe-area-inset-left));
   padding: 0 1px;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
   line-height: 1.3;
@@ -1685,8 +1685,9 @@ a.home-star {
 .fcc-chart { display: block; width: 100%; max-width: 360px; margin: 4px 0; }
 .fcc-chart .bars rect { fill: rgba(159, 180, 255, 0.55); }
 .fcc-chart .cum { fill: none; stroke: #ffd36a; stroke-width: 1.4; opacity: 0.85; }
-.fcc-chart text { fill: currentColor; opacity: 0.6; font-size: 7px; }
-.fcc-chart text.v { opacity: 0.8; font-size: 6.5px; }
+/* chart text in viewBox units: the charts draw at 1.12-1.2x, so 10 units is >= 11pt on screen (Mo, Hinge Q2) */
+.fcc-chart text { fill: currentColor; opacity: 0.6; font-size: 10px; }
+.fcc-chart text.v { opacity: 0.8; font-size: 10px; }
 .fcc-note { font-size: 0.84em; opacity: 0.7; }
 .fcc-list { padding-left: 1.2em; margin: 6px 0; }
 .fcc-list li { margin: 0 0 7px; line-height: 1.35; }
@@ -2248,7 +2249,7 @@ html.duo-split #hud .copy-pane .layer-info {
   bottom: calc(4px + env(safe-area-inset-bottom));
   z-index: 3;
   margin: 0;
-  font-size: 9.5px;
+  font-size: 11px;
   line-height: 1.2;
   letter-spacing: 0.02em;
   color: #ece8dc;
@@ -2256,4 +2257,211 @@ html.duo-split #hud .copy-pane .layer-info {
   pointer-events: none;
   -webkit-user-select: none;
   user-select: none;
+}
+
+/* ==== Hinge (Nov 26 2026): iPad and iPhone Duo floors. Families come from src/routing.ts (html classes). ==== */
+/* Every top tool is at least a 44pt target (11.6 mm is 43.8pt in CSS px). */
+:root {
+  --top-btn: max(44px, 11.6mm);
+}
+
+/* iPad, every window (full screen, Split View, Slide Over, Stage Manager; html.pad-edge comes from the device,
+   not the layout family): 20pt in from the rounded corners (AC-SAFE-03). */
+html.pad-edge .toolbar,
+html.pad-edge .tray,
+html.pad-edge .floor {
+  margin-left: calc(20px + env(safe-area-inset-left));
+  margin-right: calc(20px + env(safe-area-inset-right));
+}
+
+/* Narrow iPad windows on the iPhone layout (Slide Over 375, Split View 383/438/639): the 7 top tools are
+   spread evenly (space-evenly), so their outer edge is margin + gap. Keep every gap >= 8pt first, then get
+   as close to 20pt off the edge as the width allows: 20pt+ from 404pt up, 13.5pt at 383, 9.5pt at 375. */
+html.pad-edge:not(.pad) .toolbar {
+  margin-left: calc(clamp(0px, (100vw - 7 * var(--top-btn) - 64px) / 2, 12px) + env(safe-area-inset-left));
+  margin-right: calc(clamp(0px, (100vw - 7 * var(--top-btn) - 64px) / 2, 12px) + env(safe-area-inset-right));
+}
+
+/* Duo, vertical crease (fully open or partly open, held sideways): 4 top tools on the left screen and
+   3 on the right, in equal cells either side; nothing within 26pt of the crease (AC-FOLD-01). */
+html.fold-v .toolbar {
+  display: grid;
+  grid-template-columns: repeat(4, var(--tb-l, 1fr)) var(--tb-gap, 92px) repeat(3, var(--tb-r, 1fr));
+  justify-content: start;
+  justify-items: center;
+  align-items: center;
+}
+html.fold-v .toolbar > * {
+  grid-row: 1;
+}
+html.fold-v .toolbar > :nth-child(1) { grid-column: 1; }
+html.fold-v .toolbar > :nth-child(2) { grid-column: 2; }
+html.fold-v .toolbar > :nth-child(3) { grid-column: 3; }
+html.fold-v .toolbar > :nth-child(4) { grid-column: 4; }
+html.fold-v .toolbar > :nth-child(5) { grid-column: 6; }
+html.fold-v .toolbar > :nth-child(6) { grid-column: 7; }
+html.fold-v .toolbar > :nth-child(7) { grid-column: 8; }
+
+/* Equipment stack and Ui pick column (Mo, Hinge card Q1): when one column can't hold 17 buttons at 44pt with
+   8pt gaps, or a horizontal crease runs through it, hud.ts positions the same buttons in more columns inboard
+   of the edge column (top/right inline), skipping 26pt either side of the crease. One column whenever it fits. */
+html.stack-wrap .dock {
+  position: relative;
+}
+html.stack-wrap .dock .chip.wrapped {
+  position: absolute;
+  width: var(--dock-btn);
+  height: var(--dock-btn);
+  max-height: none;
+  flex: none;
+}
+#ui-sheet.ui-wrap .ui-stack {
+  width: var(--ui-stack-w);
+}
+#ui-sheet.ui-wrap .ui-pick {
+  position: absolute;
+  width: var(--ui-btn);
+  height: var(--ui-btn);
+  max-height: none;
+  flex: none;
+  margin: 0;
+}
+#ui-sheet.ui-wrap .ui-stack-globe {
+  padding-top: 0;
+}
+#ui-sheet.ui-wrap .ui-scroll,
+#ui-sheet.ui-wrap .ui-pick-desc {
+  right: calc(var(--ui-stack-w) + 16px + env(safe-area-inset-right));
+}
+
+/* Duo, horizontal crease (held upright, fully open or tabletop): the Ui and S pages take the top screen and end
+   26pt above the crease; the globe stays live on the bottom screen (core rule: a page is on one side or the
+   other, never across). The Ui pick column wraps to fit the top screen (card Q1). */
+html.fold-h .data-sheet,
+html.fold-h #ui-sheet,
+html.fold-h #starlink-sheet {
+  bottom: calc(100% - var(--fold-y0, 50%) + 26px);
+}
+/* ...and a held layer's hue / opacity / brightness rails stop 26pt above the crease (hud.ts sets the cut). */
+html.fold-h .dock-sliders {
+  max-height: var(--dock-fold-cut, none);
+}
+
+/* Duo, vertical crease: the Ui and Starlink pages take the left screen (under their buttons) and the globe
+   stays live on the right (core rule: a page is on one side or the other, never across the crease).
+   Horizontal crease: see the top-screen rule above. */
+html.fold-v .data-sheet {
+  right: calc(100% - var(--fold-x0, 50%));
+  padding-right: 6px;
+}
+/* The Ui page's reference stack sits on the crease side of its screen: keep it 26pt off the crease. */
+html.fold-v #ui-sheet .ui-stack {
+  right: 26px;
+}
+html.fold-v #ui-sheet .ui-scroll {
+  right: calc(var(--dock-btn) + 34px);
+}
+html.fold-v #ui-sheet .ui-pick-desc {
+  right: calc(var(--dock-btn) + 34px);
+}
+html.fold-v #ui-sheet.ui-wrap .ui-scroll,
+html.fold-v #ui-sheet.ui-wrap .ui-pick-desc {
+  right: calc(var(--ui-stack-w) + 34px);
+}
+
+/* iPad, every window: the Ui and S pages keep their controls and text 20pt in from the side edges; the Ui pick
+   column ends 24pt above the bottom edge (AC-SAFE-03, AC-SAFE-04). Scrolling text still runs to the bottom. The Ui text still runs edge to stack, from the 20pt line. */
+html.pad-edge #ui-sheet .ui-stack {
+  right: calc(20px + env(safe-area-inset-right));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+}
+html.pad-edge #ui-sheet .ui-scroll {
+  left: calc(14px + env(safe-area-inset-left));
+  right: calc(var(--ui-stack-w, var(--dock-btn)) + 28px + env(safe-area-inset-right));
+}
+html.pad-edge #ui-sheet .ui-pick-desc {
+  right: calc(var(--ui-stack-w, var(--dock-btn)) + 28px + env(safe-area-inset-right));
+}
+html.pad-edge #ui-sheet .ui-bg-credit {
+  left: calc(20px + env(safe-area-inset-left));
+  bottom: calc(4px + env(safe-area-inset-bottom));
+}
+html.pad-edge #starlink-sheet .info-body {
+  padding-left: calc(20px + env(safe-area-inset-left));
+  padding-right: calc(20px + env(safe-area-inset-right));
+}
+
+/* Every text at least 11pt (Mo, Hinge card Q2, 2026-11-26; the same answer as EarthquakeRadar). Relative sizes
+   keep their ratio and never drop under 11pt. */
+.fcc-note { font-size: max(11px, 0.84em); }
+.fcc-docket, .fcc-order { font-size: max(11px, 0.82em); }
+.fcc-bucket summary, .fcc-rules summary { font-size: max(11px, 0.84em); }
+.fcc-updated { font-size: max(11px, 0.78em); }
+.fcc-desc { font-size: max(11px, 0.86em); }
+.fcc-spark-axis { font-size: max(11px, 0.7em); }
+.fcc-conc-tl { font-size: max(11px, 0.78em); }
+.fcc-conc-why { font-size: max(11px, 0.9em); }
+#starlink-sheet small, #ui-sheet small { font-size: max(11px, 0.83em); }
+
+/* S page timeline: Play, Today, the scrubber and Reset are 44pt targets; the drawn 32pt rings are unchanged. */
+.fcc-conc-play,
+.fcc-conc-reset {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-color: transparent;
+}
+.fcc-conc-play::before,
+.fcc-conc-reset::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-line);
+  pointer-events: none;
+}
+.fcc-conc-play.on { border-color: transparent; }
+.fcc-conc-play.on::before { border-color: rgba(231, 228, 220, 0.3); }
+.fcc-conc-today { min-height: 44px; min-width: 44px; }
+.fcc-conc-scrub { height: 44px; }
+/* The held layer mark draws its icon at 46%: grow it so the count badge (10.9 units) is still >= 11pt. */
+.hold-split.sheet-mark svg {
+  width: max(46%, 26.5px);
+  height: max(46%, 26.5px);
+}
+/* Narrow windows (Slide Over 375): the timeline row fits inside the 20pt page edges; the date label gives way
+   first (ellipsis), then the scrubber down to a 44pt target. */
+.fcc-conc-when { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fcc-conc-scrub { min-width: 44px; }
+
+/* Held layer mark as a pill (Mo, Hinge card Q6, 2026-11-26 7:34 PM): 96pt wide, two 44pt halves (off | on) with an
+   8pt gap between them; same colours, tint halves and icon, same place in the holding column (AC-HIT-01, AC-SPC-02). */
+.layer-hold .hold-split.sheet-mark {
+  box-sizing: content-box; /* the 1px ring sits outside, so the halves are exactly 44 | 8 | 44 */
+  width: 96px;
+  height: max(var(--hold-btn), 44px);
+  border-radius: 999px;
+}
+.layer-hold .hold-split::before,
+.layer-hold .hold-split::after {
+  width: 48px;
+}
+.layer-hold .hold-split .half {
+  width: 44px;
+}
+.layer-hold .hold-split.sheet-mark svg {
+  width: max(calc(var(--hold-btn) * 0.46), 26.5px);
+  height: max(calc(var(--hold-btn) * 0.46), 26.5px);
+}
+
+/* iPad, every window: the Ui and S pages stop scrolling 24pt above the bottom safe edge, and the band below is
+   painted in the page colour, so no link or control rests over the home indicator (AC-SAFE-01, AC-SAFE-04;
+   the iPad edge rule, safe + 24). The page itself still reaches the bottom edge visually. */
+html.pad-edge #starlink-sheet {
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
+  box-shadow: 0 calc(env(safe-area-inset-bottom) + 24px) 0 0 rgba(7, 7, 8, 0.94);
+}
+html.pad-edge #ui-sheet .ui-pick-desc,
+html.pad-edge #ui-sheet .ui-scroll {
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
 }

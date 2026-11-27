@@ -5,8 +5,8 @@ import UIKit
 import WebKit
 
 struct GlobeWebView: UIViewRepresentable {
-    /// Duo posture from ContentView, mirrored into the page as `html[data-duo-posture]`.
-    var posture: String = "single"
+    /// Device family, Duo posture and crease from ContentView (MWRouting), mirrored into the page.
+    var shell = MWShell()
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -51,6 +51,25 @@ struct GlobeWebView: UIViewRepresentable {
             )
         )
 
+        // First frame: the page starts with the right device / posture (Hinge AC-STATE-04).
+        config.userContentController.addUserScript(
+            WKUserScript(source: shell.js, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        )
+        #if DEBUG
+        // Hinge captures on bot-owned sims: `-HingeOpen equipment|note|ui|starlink` opens that page after load.
+        if let open = UserDefaults.standard.string(forKey: "HingeOpen"), ["equipment", "note", "ui", "starlink"].contains(open) {
+            let js = """
+            (function(){const go=()=>{const q=s=>document.querySelector(s);
+            if('\(open)'==='ui')q('#ui-toggle')?.click();
+            else if('\(open)'==='starlink')q('#starlink-toggle')?.click();
+            else{q('#net-toggle')?.click();if('\(open)'==='note')setTimeout(()=>q('.dock-tiles .layer')?.click(),900);}};
+            const wait=()=>{const l=document.querySelector('#load');if(l&&getComputedStyle(l).display!=='none'&&!l.classList.contains('done')&&!l.classList.contains('hide')){setTimeout(wait,500);}else setTimeout(go,1500);};
+            window.addEventListener('load',()=>setTimeout(wait,500));})();
+            """
+            config.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        }
+        #endif
+
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
@@ -74,14 +93,14 @@ struct GlobeWebView: UIViewRepresentable {
             webView.isInspectable = true
         }
         context.coordinator.webView = webView
-        context.coordinator.posture = posture
+        context.coordinator.shell = shell
         context.coordinator.installZoomGestures(on: webView)
         webView.load(URLRequest(url: WebSchemeHandler.rootURL))
         return webView
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
-        context.coordinator.setPosture(posture)
+        context.coordinator.setShell(shell)
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, UIGestureRecognizerDelegate {
@@ -96,16 +115,16 @@ struct GlobeWebView: UIViewRepresentable {
                 self?.shareCapture(data: data, rect: rect, globe: CGPoint(x: q["gx"] ?? 0.5, y: q["gy"] ?? 0.5))
             }
         }
-        var posture = "single"
+        var shell = MWShell()
 
-        func setPosture(_ p: String) {
-            guard p != posture else { return }
-            posture = p
+        func setShell(_ s: MWShell) {
+            guard s != shell else { return }
+            shell = s
             pushPosture()
         }
 
         func pushPosture() {
-            let js = "document.documentElement.dataset.duoPosture='\(posture)';window.dispatchEvent(new Event('duoposture'))"
+            let js = shell.js + "window.dispatchEvent(new Event('duoposture'))"
             webView?.evaluateJavaScript(js, completionHandler: nil)
         }
         private let log = Logger(subsystem: "com.anthonytaves.starlink", category: "web")

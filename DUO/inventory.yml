@@ -1,0 +1,70 @@
+# Hinge phase 1 inventory: MeshWeave (round 1, 2026-11-26 Central). Read-only scan of ad70edc.
+# The iOS app is a SwiftUI shell (ContentView -> GlobeWebView, a WKWebView) around one web page (src/*.ts, src/style.css).
+# "Screens" are page layers toggled in place; there is no NavigationStack, TabView or SwiftUI sheet.
+app: MeshWeave
+commit: ad70edc
+native:
+  root: ContentView (GeometryReader -> GlobeWebView; status bar + home indicator hidden; ignoresSafeArea)
+  sheets: [UIActivityViewController (Capture share; WatchFacePhotoActivity)]
+  posture_bridge: "html[data-duo-posture] (ContentView.posture) -> page event 'duoposture'"
+screens:
+  - id: globe
+    what: "three.js globe, satellites, laser mesh, gateways, stars; drag / pinch / two-finger roll"
+    archetype: A8
+    confidence: 0.95
+    file: src/globe.ts, src/main.ts
+  - id: toolbar
+    what: "top row of 7 circles: V (vibealive.us link), Ui, S (Starlink), Location, Equipment, Scintillate, Capture"
+    archetype: A6
+    confidence: 0.95
+    file: src/hud.ts:354-373, src/style.css .toolbar (space-evenly)
+  - id: equipment
+    what: "Equipment tray: icon column on the right edge, 13 fleet/network tiles + 4 globe tiles (Earth, Continents, FCC shells, Galactic center); look sliders (hue / opacity / luminosity, SgrA* scale) open inboard; Duo fully open landscape splits the column to both edges (aaa8a98)"
+    archetype: A6
+    confidence: 0.9
+    file: src/hud.ts:534-612, 1080-1140
+  - id: note
+    what: "layer note (copy-pane): docked on the left, full height, scrolls vertically; layer-hold column (split off/on, Save, Reset) under Capture"
+    archetype: A1
+    confidence: 0.75
+    file: src/hud.ts:614-617, 680-712
+  - id: inspect
+    what: "satellite card on tap (NORAD id, altitude, trail); tap to dismiss"
+    archetype: A5
+    confidence: 0.85
+    file: src/hud.ts:533, src/main.ts
+  - id: hold-card
+    what: "long-press tooltip card (control title)"
+    archetype: A5
+    confidence: 0.85
+    file: src/hud.ts:618, 714-760
+  - id: starlink
+    what: "S page: capacity, shells, FCC concordance chart + filings (full cover below the toolbar)"
+    archetype: A5   # contains A7 charts (fcc-conc canvas, sparklines)
+    confidence: 0.8
+    file: src/hud.ts:375-437, src/fcc-concordance.ts, src/fcc.ts
+  - id: ui
+    what: "Ui page: gestures and controls guide + 16-icon grid; reference stack of 17 pick buttons on the right; Webb Chamaeleon I backdrop"
+    archetype: A5   # contains A1 text and an A6 picker column
+    confidence: 0.8
+    file: src/hud.ts:200-230, 439-531, src/style.css #ui-sheet
+  - id: load
+    what: "loading bar overlay"
+    archetype: A5
+    confidence: 0.9
+  - id: floor
+    what: "bottom status line: data source, clock, catalog status (9pt mono, no controls)"
+    archetype: A6
+    confidence: 0.9
+  - id: umbrella-intake
+    what: "private Debug builds only (build/web-private): review-queue intake panel inside the S page"
+    archetype: A9
+    confidence: 0.7
+    note: "not in Release / TestFlight; not adapted"
+  - id: duo-front
+    what: "Duo closed front: HUD chrome removed from the DOM, globe only (Mo, f4d642c)"
+    archetype: A8
+    confidence: 0.95
+    file: src/duo-front.ts
+toolbars_custom_bars: [toolbar, equipment dock column, ui-stack picker column, floor line]
+primary_visuals: [globe canvas (WebGL), FCC concordance canvas chart, Ui backdrop image]
