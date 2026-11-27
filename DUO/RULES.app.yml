@@ -3,6 +3,7 @@
 # Round 1 (2026-11-26): signed history + defaults; cards Q1-Q5 asked.
 # Round 2 (2026-11-26): Mo answered Q1-Q5 at 4:15 PM Central (all recommended options), scope this app.
 # Round 3 (2026-11-26): Mo answered Q6-Q8 at 7:34 PM Central (all option A), scope this app.
+# Round 3 (2026-11-26): Mo answered Q9 at 9:00 PM Central (option A), scope this app.
 # /workspace/duo-adaptation/GLOBAL_RULES.yml does not exist, so there are no all-apps rules. Q2 matches Mo's
 # EarthquakeRadar answer (2 apps): a promotion candidate for all apps, NOT promoted (needs Mo's tick).
 app: MeshWeave
@@ -162,4 +163,15 @@ rules:
     source: "Hinge round-2 card Q8, option A"
     supersedes: []
     confidence: signed
-pending_cards: [Q9]   # round 3: /workspace/hinge/meshweave/round-3/QUESTIONS.md (inline links in the Ui text: 20pt tall, 3.3pt apart)
+  - id: R-MW-Q9-INLINE-LINKS
+    question: Q-HIT-01
+    answer: "Links inside running text (the Ui page's source links) stay as they are: links inside running text may be text-height. Signed exception to AC-HIT-01 (44pt) and AC-SPC-02 (8pt) for inline links only"
+    scope: app
+    applies_to: {archetype: A1, poses: [all]}
+    exception_to: [AC-HIT-01, AC-SPC-02]
+    decided_by: Mo
+    decided_at: 2026-11-26T21:00-06:00
+    source: "Hinge round-3 card Q9, option A"
+    supersedes: []
+    confidence: signed
+pending_cards: []
