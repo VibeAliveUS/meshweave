@@ -162,4 +162,4 @@ rules:
     source: "Hinge round-2 card Q8, option A"
     supersedes: []
     confidence: signed
-pending_cards: []
+pending_cards: [Q9]   # round 3: /workspace/hinge/meshweave/round-3/QUESTIONS.md (inline links in the Ui text: 20pt tall, 3.3pt apart)
