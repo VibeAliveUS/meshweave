@@ -2454,3 +2454,14 @@ html.pad-edge #starlink-sheet .info-body {
   height: max(calc(var(--hold-btn) * 0.46), 26.5px);
 }
 
+/* iPad, every window: the Ui and S pages stop scrolling 24pt above the bottom safe edge, and the band below is
+   painted in the page colour, so no link or control rests over the home indicator (AC-SAFE-01, AC-SAFE-04;
+   the iPad edge rule, safe + 24). The page itself still reaches the bottom edge visually. */
+html.pad-edge #starlink-sheet {
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
+  box-shadow: 0 calc(env(safe-area-inset-bottom) + 24px) 0 0 rgba(7, 7, 8, 0.94);
+}
+html.pad-edge #ui-sheet .ui-pick-desc,
+html.pad-edge #ui-sheet .ui-scroll {
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
+}
