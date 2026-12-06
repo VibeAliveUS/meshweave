@@ -26,7 +26,7 @@ EMAIL = "support@vibealive.us"
 FIRST = "Anthony"
 LAST = "Taves"
 
-SUBTITLE = "Live Starlink globe"
+SUBTITLE = "Live satellite mesh globe"
 PROMO = (
     "A live SGP4 globe of every published Starlink spacecraft, gateways, and a geometric laser mesh. "
     "Optional lock to your dish on the local network."
@@ -41,7 +41,7 @@ Gold laser lines are a geometric model, not live Starlink traffic. This is not a
 
 Designed by Anthony Taves. Made with Grok, from xAI."""
 KEYWORDS = "starlink,satellite,globe,orbit,constellation,space,leo,dish,earth,gps"
-WHATS_NEW = "First release. Live Starlink globe, optional dish lock, pinch to zoom."
+WHATS_NEW = "First release. Live satellite mesh globe, optional dish lock, pinch to zoom."
 REVIEW = """MeshWeave is a visualization of public Starlink orbital data.
 
 The globe works without a dish: CelesTrak Supplemental GP / GP over HTTPS, bundled snapshot fallback, public gateway list.
