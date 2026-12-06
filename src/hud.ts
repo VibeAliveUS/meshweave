@@ -379,8 +379,8 @@ export function createHud(
         <button type="button" class="tool ui-btn" id="ui-toggle" aria-expanded="false" aria-controls="ui-sheet" title="Ui — gestures and controls">
           <span class="tool-letters" aria-hidden="true">Ui</span><span class="sr">Ui</span>
         </button>
-        <button type="button" class="tool starlink-btn" id="starlink-toggle" aria-expanded="false" aria-controls="starlink-sheet" title="Starlink — capacity, shells and FCC filings">
-          <span class="tool-letters" aria-hidden="true">S</span><span class="sr">Starlink</span>
+        <button type="button" class="tool starlink-btn" id="starlink-toggle" aria-expanded="false" aria-controls="starlink-sheet" title="Capacity — shells, power and FCC filings">
+          <span class="tool-letters" aria-hidden="true">S</span><span class="sr">Capacity</span>
         </button>
         <button type="button" class="tool dish-btn" id="dish-toggle" aria-pressed="false" title="Location — this dish">
           ${DISH_ICON}<span class="sr">Location</span>
@@ -398,7 +398,7 @@ export function createHud(
       <section class="data-sheet" id="starlink-sheet">
         <article class="info-body">
           <div id="fcc-conc" class="fcc-conc" data-notint></div>
-          <p class="brand">Starlink</p>
+          <p class="brand">MeshWeave</p>
           <h2>Capacity and power</h2>
           <p>
             SpaceX figures, not measured here: a V2 Mini serves about 96 Gbps of downlink, and a
@@ -466,6 +466,7 @@ export function createHud(
           <p>
             Live positions of every published Starlink spacecraft on a black Earth,
             propagated with SGP4 from public orbital data. Version 1.0.
+            Not an official SpaceX, Starlink, or xAI product.
           </p>
           <h2>Sky</h2>
           <p>
@@ -682,7 +683,7 @@ export function createHud(
   const chromeEl = root.querySelector<HTMLElement>(".chrome")!;
   const toolbarEl = root.querySelector<HTMLElement>(".toolbar")!;
   const floorEl = root.querySelector<HTMLElement>("#floor")!;
-  /** Starlink pages (capacity, shells, new birds, FCC filings and concordance): their own top-bar mark. */
+  /** Capacity page (shells, new birds, FCC filings and concordance): its own top-bar mark. */
   const slSheet = root.querySelector<HTMLElement>("#starlink-sheet")!;
   tintStarlinkPage(slSheet.querySelector<HTMLElement>(".info-body")!);
   /* Concordance first on the S page: its text, the matrix with playback, then (when a filing is selected)

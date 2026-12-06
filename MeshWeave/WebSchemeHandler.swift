@@ -2,8 +2,8 @@ import Foundation
 import WebKit
 
 final class WebSchemeHandler: NSObject, WKURLSchemeHandler {
-    static let scheme = "starlinkweb"
-    static let rootURL = URL(string: "starlinkweb://localhost/index.html")!
+    static let scheme = "meshweaveweb"
+    static let rootURL = URL(string: "meshweaveweb://localhost/index.html")!
 
     /// Capture hand-off: the page POSTs the JPEG bytes to /__capture (no base64); query = globe centre,
     /// image size and the Capture button rect. Set by the web view coordinator.

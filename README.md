@@ -2,6 +2,8 @@
 
 Black-Earth view of every published Starlink spacecraft, plus gateway earth stations and a geometric laser/feeder mesh.
 
+Not an official SpaceX, Starlink, or xAI product.
+
 ## Run
 
 ```bash
@@ -9,7 +11,7 @@ npm install
 npm run dev
 ```
 
-iOS: `open MeshWeave.xcodeproj` then Run. After web changes, `npm run ios:web` first.
+iOS: `open MeshWeave.xcodeproj` then Run. After web changes, `npm run ios:web` first. The WKWebView loads the bundled page on the internal `meshweaveweb://` scheme (not a public URL type).
 
 Open http://localhost:5173
 

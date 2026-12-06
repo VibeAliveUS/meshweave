@@ -1,5 +1,5 @@
 /*
- * S (Starlink) page term tint: words and terms are tinted by what they are about, in soft pastels
+ * S (capacity) page term tint: words and terms are tinted by what they are about, in soft pastels
  * that read well on the dark sheet. Terms only (a number counts only together with its unit or °);
  * bare numbers, links, headings, controls and [data-notint] blocks stay as they are. Other pages are not touched.
  *

@@ -127,7 +127,7 @@ struct GlobeWebView: UIViewRepresentable {
             let js = shell.js + "window.dispatchEvent(new Event('duoposture'))"
             webView?.evaluateJavaScript(js, completionHandler: nil)
         }
-        private let log = Logger(subsystem: "com.anthonytaves.starlink", category: "web")
+        private let log = Logger(subsystem: "us.vibealive.meshweave", category: "web")
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
             log.error("nav fail \(error.localizedDescription, privacy: .public)")
@@ -414,7 +414,7 @@ struct GlobeWebView: UIViewRepresentable {
 /// Share-sheet action: hand the capture on as an upright portrait picture for a Photos watch face.
 /// (Apps cannot create a watch face themselves; Create Watch Face on the picture makes a Photos face.)
 final class WatchFacePhotoActivity: UIActivity {
-    static let kind = UIActivity.ActivityType("com.anthonytaves.starlink.watchFacePhoto")
+    static let kind = UIActivity.ActivityType("us.vibealive.meshweave.watchFacePhoto")
     override class var activityCategory: UIActivity.Category { .action }
     override var activityType: UIActivity.ActivityType? { Self.kind }
     override var activityTitle: String? { "Watch Face Photo" }
