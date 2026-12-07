@@ -2524,26 +2524,40 @@ html.pad-edge #ui-sheet .ui-scroll {
   bottom: calc(env(safe-area-inset-bottom) + 24px);
 }
 
-/* Duo landscape: the FCC concordance fills both screens. Text and controls stay in the two panes,
-   26pt off the crease (src/duo-landscape.ts). Back returns to the S article on the left screen.
-   The S toolbar button still closes the sheet. Portrait and every other family keep the in-flow chart. */
+/* Duo landscape: the FCC concordance fills both screens from #conc-overlay, a sibling of the
+   S sheet, so WebKit can paint the right half (a fixed descendant of the sheet's overflow was
+   clipped). Opaque #070708. Text and controls stay in the two panes, 26pt off the crease
+   (src/duo-landscape.ts). Back docks the chart into the article. The S button still closes both.
+   Portrait and every other family keep the in-flow chart. */
 .fcc-conc-back { display: none; }
-html.fold-v #starlink-sheet.open:not(.conc-docked) {
-  pointer-events: none;
-}
-html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc {
+#conc-overlay { display: none; }
+html.conc-full #conc-overlay {
+  display: block;
   position: fixed;
-  z-index: 5;
   left: 0;
   right: 0;
-  top: calc(env(safe-area-inset-top) + 10px + var(--top-btn) + 8px);
   bottom: 0;
+  top: calc(env(safe-area-inset-top) + 10px + var(--top-btn) + 8px);
+  /* Above the sheet (50). Toolbar and the equipment tray sit higher while this is up,
+     and the overlay's top line is the sheet's, so it does not cover them. */
+  z-index: 55;
+  background: #070708;
+  overflow: hidden;
+  pointer-events: auto;
+}
+html.conc-full .toolbar,
+html.conc-full .tray {
+  z-index: 60;
+}
+html.conc-full #starlink-sheet { visibility: hidden; }
+html.conc-full #conc-overlay #fcc-conc {
+  position: absolute;
+  inset: 0;
   margin: 0;
   padding: 0 8px 12px 8px;
   box-sizing: border-box;
-  pointer-events: auto;
+  background: transparent;
   overflow: hidden;
-  background: rgba(7, 7, 8, 0.94);
   display: grid;
   grid-template-columns: calc(var(--fold-x0, 50%) - 26px - 8px) minmax(0, 1fr);
   grid-template-rows: auto auto auto minmax(0, 1fr);
@@ -2551,29 +2565,31 @@ html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc {
   row-gap: 8px;
   align-content: start;
 }
-html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > * {
+html.conc-full #conc-overlay #fcc-conc > * {
   min-width: 0;
   max-width: 100%;
 }
-html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-sub { grid-column: 1; grid-row: 1; margin-top: 0; }
-html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-note:not(.fcc-conc-counts) { grid-column: 1; grid-row: 2; }
-html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-conc-counts { grid-column: 1; grid-row: 3; }
-html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-conc-wrap {
+html.conc-full #conc-overlay #fcc-conc > .fcc-sub { grid-column: 1; grid-row: 1; margin-top: 0; }
+html.conc-full #conc-overlay #fcc-conc > .fcc-note:not(.fcc-conc-counts) { grid-column: 1; grid-row: 2; }
+html.conc-full #conc-overlay #fcc-conc > .fcc-conc-counts { grid-column: 1; grid-row: 3; }
+html.conc-full #conc-overlay #fcc-conc > .fcc-conc-wrap {
   grid-column: 1;
   grid-row: 4;
   min-height: 0;
   margin: 0;
   overflow: auto;
 }
-html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-conc-back {
+html.conc-full #conc-overlay #fcc-conc > .fcc-conc-back {
   display: inline-flex;
   grid-column: 2;
   grid-row: 1;
   justify-self: start;
-  align-self: center;
+  align-self: start;
   align-items: center;
   justify-content: center;
   min-width: 44px;
+  min-height: 44px;
+  width: auto;
   height: 44px;
   margin: 0;
   padding: 0 12px;
@@ -2585,12 +2601,13 @@ html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-conc-back {
   font-size: 15px;
   cursor: pointer;
 }
-html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-conc-tl {
+html.conc-full #conc-overlay #fcc-conc > .fcc-conc-tl {
   grid-column: 2;
   grid-row: 2;
+  align-self: start;
   margin: 0;
 }
-html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-conc-readout {
+html.conc-full #conc-overlay #fcc-conc > .fcc-conc-readout {
   grid-column: 2;
   grid-row: 3 / span 2;
   position: relative;

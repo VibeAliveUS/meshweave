@@ -9,8 +9,8 @@
  * The info text stays on the left screen and stops 26pt before the crease. Its scrim is
  * the text block; the button scrim is the button group. Neither is a full-pane veil.
  *
- * The concordance view covers both screens. Its text and controls sit in the two panes,
- * 26pt clear of the crease. The S article under it stays on the left screen.
+ * The concordance view covers both screens on an opaque backing. Its text and controls
+ * sit in the two panes, 26pt clear of the crease. The S article is hidden beneath it.
  */
 import { FOLD_CLEAR, type Family } from "./routing.ts";
 import { packStack, STACK_GAP, STACK_MIN_BTN } from "./stack-wrap.ts";

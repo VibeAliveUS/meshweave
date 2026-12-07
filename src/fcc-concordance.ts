@@ -13,6 +13,7 @@
  *   associations (same docket, same group, shared secondary docket / band / topic, same day) right below the
  *   matrix. Another cell switches to it; the same cell again, the Reset by the timeline, or the global Reset clears it.
  */
+import { placeConcordance } from "./hud";
 import { RESET_ICON } from "./icons";
 import { publicUrl } from "./public-url";
 import { associations, densitySizes, loopsByReveal, nextStop, revealCount, sweepIndex, yearStops } from "./fcc-concordance-math";
@@ -581,6 +582,7 @@ export function mountConcordance(host: HTMLElement): void {
 
   host.querySelector<HTMLButtonElement>(".fcc-conc-back")?.addEventListener("click", () => {
     document.querySelector("#starlink-sheet")?.classList.add("conc-docked");
+    placeConcordance();
     requestAnimationFrame(() => relayout());
   });
 
@@ -625,7 +627,10 @@ export function mountConcordance(host: HTMLElement): void {
       tlBar.hidden = false;
       syncControls();
       new ResizeObserver(() => relayout()).observe(wrap);
-      window.addEventListener("mwlayout", () => relayout());
+      window.addEventListener("mwlayout", () => {
+        placeConcordance();
+        relayout();
+      });
       window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener?.("change", () => relayout());
       relayout();
       knownIds = new Set(d.nodes.map((nd) => nd.id));
