@@ -10,8 +10,9 @@
  * the text block; the button scrim is the button group. Neither is a full-pane veil.
  *
  * The concordance image covers both screens edge to edge on an opaque backing, and may
- * cross the crease. Back and the time slider sit in a slim bar along the bottom, under
- * that image. Caption text stays 26pt clear of the crease. The S article is hidden beneath.
+ * cross the crease. The intro text is a band above the chart, 26pt clear of the crease.
+ * Back and the time slider sit in a slim bar along the bottom, under that image.
+ * The S article is hidden beneath.
  */
 import { FOLD_CLEAR, type Family } from "./routing.ts";
 import { packStack, STACK_GAP, STACK_MIN_BTN } from "./stack-wrap.ts";

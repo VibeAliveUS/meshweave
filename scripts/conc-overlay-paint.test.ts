@@ -39,6 +39,12 @@ function contentCount(img: Rgba, pts: [number, number][]): number {
   return n;
 }
 
+type Box = { x: number; y: number; w: number; h: number };
+
+function overlaps(a: Box, b: Box): boolean {
+  return a.x < b.x + b.w - 0.5 && a.x + a.w > b.x + 0.5 && a.y < b.y + b.h - 0.5 && a.y + a.h > b.y + 0.5;
+}
+
 function ink(img: Rgba, box: { x: number; y: number; w: number; h: number }): number {
   let n = 0;
   const x0 = Math.max(0, Math.floor(box.x));
@@ -196,16 +202,35 @@ test(
       const img = await page.screenshotTo(`${ART}/conc-${posture}.png`);
       assert.equal(img.width, 951, posture);
       assert.equal(img.height, 669, posture);
-      const rightPts = points(540, 920, 160, 480, 16, 16);
-      const creasePts = points(456, 494, 180, 460, 8, 20);
+      const g = await geo(page);
+      const y0 = Math.ceil(g.canvas.y + 12);
+      const y1 = Math.floor(g.canvas.y + g.canvas.h - 12);
+      const rightPts = points(540, 920, y0, Math.max(y0, y1), 16, 16);
+      const creasePts = points(456, 494, y0, Math.max(y0, y1), 8, 20);
       const rightInk = contentCount(img, rightPts);
       const creaseInk = contentCount(img, creasePts);
-      const g = await geo(page);
+      const band = await page.eval<{ intro: Box; title: Box; note: Box; counts: Box }>(`(() => {
+        const b = (sel) => {
+          const e = document.querySelector(sel);
+          const r = e.getBoundingClientRect();
+          return { x: r.left, y: r.top, w: r.width, h: r.height };
+        };
+        return {
+          intro: b(".fcc-conc-intro"),
+          title: b(".fcc-conc-intro .fcc-sub"),
+          note: b(".fcc-conc-intro .fcc-note:not(.fcc-conc-counts)"),
+          counts: b(".fcc-conc-counts"),
+        };
+      })()`);
       report[posture] = {
         rightInk,
         rightSampled: rightPts.length,
         creaseInk,
         canvas: g.canvas,
+        intro: band.intro,
+        title: band.title,
+        note: band.note,
+        counts: band.counts,
         back: g.back,
         tl: g.tl,
         parent: g.parent,
@@ -237,6 +262,16 @@ test(
       assert.deepEqual(g.ancestors, [], posture);
       assert.ok(g.canvas.x <= 2, `${posture} canvas x ${g.canvas.x}`);
       assert.ok(g.canvas.x + g.canvas.w >= 948, `${posture} canvas right ${g.canvas.x + g.canvas.w}`);
+      assert.ok(band.intro.y >= g.overlayTop - 1, `${posture} intro y ${band.intro.y}`);
+      assert.ok(band.intro.y + band.intro.h <= g.canvas.y + 0.5, `${posture} intro overlaps canvas`);
+      assert.ok(g.canvas.y + g.canvas.h <= g.tl.y + 1, `${posture} canvas overlaps bar`);
+      for (const part of [band.intro, band.title, band.note, band.counts]) {
+        assert.equal(overlaps(part, g.canvas), false, `${posture} text overlaps chart`);
+      }
+      assert.ok(band.title.x >= 7 && band.title.x + band.title.w <= 429.5 + 1, `${posture} title ${band.title.x},${band.title.w}`);
+      assert.ok(band.note.x + band.note.w <= 429.5 + 1, `${posture} note right ${band.note.x + band.note.w}`);
+      assert.ok(band.counts.x >= 521.5 - 1, `${posture} counts x ${band.counts.x}`);
+      assert.ok(band.counts.x + band.counts.w <= 943 + 2, `${posture} counts right ${band.counts.x + band.counts.w}`);
       assert.ok(g.back.w >= 44 && g.back.h >= 44, posture);
       assert.ok(g.back.x < 24, `${posture} back x ${g.back.x}`);
       assert.ok(g.back.y > img.height - 70, `${posture} back y ${g.back.y}`);

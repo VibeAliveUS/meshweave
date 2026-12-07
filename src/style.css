@@ -2530,6 +2530,7 @@ html.pad-edge #ui-sheet .ui-scroll {
    the image (src/duo-landscape.ts). Caption text stays 26pt off the crease. Back docks the
    chart into the article. The S button still closes both. Portrait and every other family
    keep the in-flow chart. */
+.fcc-conc-intro { display: contents; }
 .fcc-conc-back { display: none; }
 #conc-overlay { display: none; }
 html.conc-full #conc-overlay {
@@ -2558,27 +2559,36 @@ html.conc-full #conc-overlay #fcc-conc {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   background: transparent;
   overflow: hidden;
 }
-html.conc-full #conc-overlay #fcc-conc > .fcc-sub,
-html.conc-full #conc-overlay #fcc-conc > .fcc-note {
-  position: relative;
-  z-index: 1;
+html.conc-full #conc-overlay #fcc-conc > .fcc-conc-intro {
+  display: grid;
+  order: 1;
+  flex: none;
+  grid-template-columns: calc(var(--fold-x0, 50%) - 26px - 8px) minmax(0, 1fr);
+  column-gap: calc(var(--fold-x1, 50%) - var(--fold-x0, 50%) + 52px);
+  align-items: start;
   box-sizing: border-box;
-  width: max-content;
-  max-width: calc(var(--fold-x0, 50%) - 26px - 8px);
-  margin: 6px 0 0 8px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 8px 8px 8px;
   background: #070708;
 }
+html.conc-full #conc-overlay .fcc-conc-intro > .fcc-sub { grid-column: 1; grid-row: 1; margin: 0; }
+html.conc-full #conc-overlay .fcc-conc-intro > .fcc-note:not(.fcc-conc-counts) { grid-column: 1; grid-row: 2; margin: 4px 0 0; }
+html.conc-full #conc-overlay .fcc-conc-intro > .fcc-conc-counts { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
 html.conc-full #conc-overlay #fcc-conc > .fcc-conc-wrap {
-  position: absolute;
-  z-index: 0;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: var(--conc-bar);
-  width: auto;
+  position: relative;
+  order: 2;
+  flex: 1 1 auto;
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  width: 100%;
   max-width: none;
   min-height: 0;
   margin: 0;
@@ -2614,11 +2624,14 @@ html.conc-full #conc-overlay #fcc-conc > .fcc-conc-back {
   cursor: pointer;
 }
 html.conc-full #conc-overlay #fcc-conc > .fcc-conc-tl {
-  position: absolute;
+  position: relative;
   z-index: 2;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  order: 4;
+  flex: none;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  width: 100%;
   height: var(--conc-bar);
   box-sizing: border-box;
   margin: 0;
@@ -2627,11 +2640,13 @@ html.conc-full #conc-overlay #fcc-conc > .fcc-conc-tl {
   background: #070708;
 }
 html.conc-full #conc-overlay #fcc-conc > .fcc-conc-readout {
-  position: absolute;
+  position: relative;
   z-index: 2;
-  left: 8px;
-  right: 8px;
-  bottom: var(--conc-bar);
+  flex: 0 1 auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  order: 3;
   max-height: 36%;
   margin: 0;
   overflow: auto;

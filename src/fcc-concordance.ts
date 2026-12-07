@@ -153,12 +153,14 @@ export function focusConcordance(id: string): void {
 export function mountConcordance(host: HTMLElement): void {
   host.innerHTML = `
     <button type="button" class="fcc-conc-back">Back</button>
+    <div class="fcc-conc-intro">
     <h3 class="fcc-sub">Concordance</h3>
     <p class="fcc-note">Every filing as a cell, oldest top-left, coloured by group (Unknown grey). Loops link related filings:
       <span class="fcc-conc-key k0"></span> same docket, chained to the nearest earlier filing ·
       <span class="fcc-conc-key k1"></span> same group, joining each docket thread ·
       <span class="fcc-conc-key k2"></span> loose: a shared secondary docket, band or topic, or the same day. Tap a filing to see all its links below; tap it again or Reset to clear.</p>
     <p class="fcc-note fcc-conc-counts">Loading…</p>
+    </div>
     <div class="fcc-conc-wrap"><canvas class="fcc-conc-canvas" role="img" aria-label="Loop diagram linking related SpaceX FCC filings"></canvas><div class="fcc-conc-mark" aria-hidden="true"></div></div>
     <div class="fcc-conc-tl" hidden>
       <button type="button" class="fcc-conc-play" aria-label="Play timeline">${ICON.play}</button>
