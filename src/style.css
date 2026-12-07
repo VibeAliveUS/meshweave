@@ -2524,14 +2524,16 @@ html.pad-edge #ui-sheet .ui-scroll {
   bottom: calc(env(safe-area-inset-bottom) + 24px);
 }
 
-/* Duo landscape: the FCC concordance fills both screens from #conc-overlay, a sibling of the
-   S sheet, so WebKit can paint the right half (a fixed descendant of the sheet's overflow was
-   clipped). Opaque #070708. Text and controls stay in the two panes, 26pt off the crease
-   (src/duo-landscape.ts). Back docks the chart into the article. The S button still closes both.
-   Portrait and every other family keep the in-flow chart. */
+/* Duo landscape: the FCC concordance image fills both screens from #conc-overlay, a sibling of
+   the S sheet, so WebKit paints the right half. Opaque #070708. The diagram runs edge to edge
+   and may cross the crease. Back and the time slider are a slim bar along the bottom, under
+   the image (src/duo-landscape.ts). Caption text stays 26pt off the crease. Back docks the
+   chart into the article. The S button still closes both. Portrait and every other family
+   keep the in-flow chart. */
 .fcc-conc-back { display: none; }
 #conc-overlay { display: none; }
 html.conc-full #conc-overlay {
+  --conc-bar: 52px;
   display: block;
   position: fixed;
   left: 0;
@@ -2554,37 +2556,47 @@ html.conc-full #conc-overlay #fcc-conc {
   position: absolute;
   inset: 0;
   margin: 0;
-  padding: 0 8px 12px 8px;
+  padding: 0;
   box-sizing: border-box;
   background: transparent;
   overflow: hidden;
-  display: grid;
-  grid-template-columns: calc(var(--fold-x0, 50%) - 26px - 8px) minmax(0, 1fr);
-  grid-template-rows: auto auto auto minmax(0, 1fr);
-  column-gap: calc(var(--fold-x1, 50%) - var(--fold-x0, 50%) + 52px);
-  row-gap: 8px;
-  align-content: start;
 }
-html.conc-full #conc-overlay #fcc-conc > * {
-  min-width: 0;
-  max-width: 100%;
+html.conc-full #conc-overlay #fcc-conc > .fcc-sub,
+html.conc-full #conc-overlay #fcc-conc > .fcc-note {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(var(--fold-x0, 50%) - 26px - 8px);
+  margin: 6px 0 0 8px;
+  background: #070708;
 }
-html.conc-full #conc-overlay #fcc-conc > .fcc-sub { grid-column: 1; grid-row: 1; margin-top: 0; }
-html.conc-full #conc-overlay #fcc-conc > .fcc-note:not(.fcc-conc-counts) { grid-column: 1; grid-row: 2; }
-html.conc-full #conc-overlay #fcc-conc > .fcc-conc-counts { grid-column: 1; grid-row: 3; }
 html.conc-full #conc-overlay #fcc-conc > .fcc-conc-wrap {
-  grid-column: 1;
-  grid-row: 4;
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: var(--conc-bar);
+  width: auto;
+  max-width: none;
   min-height: 0;
   margin: 0;
-  overflow: auto;
+  overflow: hidden;
+  background: #050506;
+}
+html.conc-full #conc-overlay #fcc-conc .fcc-conc-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
 }
 html.conc-full #conc-overlay #fcc-conc > .fcc-conc-back {
   display: inline-flex;
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: start;
-  align-self: start;
+  position: absolute;
+  z-index: 3;
+  left: 8px;
+  bottom: 4px;
   align-items: center;
   justify-content: center;
   min-width: 44px;
@@ -2595,26 +2607,35 @@ html.conc-full #conc-overlay #fcc-conc > .fcc-conc-back {
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--glass-line);
-  background: var(--glass);
+  background: #070708;
   color: var(--gold);
   font: inherit;
   font-size: 15px;
   cursor: pointer;
 }
 html.conc-full #conc-overlay #fcc-conc > .fcc-conc-tl {
-  grid-column: 2;
-  grid-row: 2;
-  align-self: start;
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--conc-bar);
+  box-sizing: border-box;
   margin: 0;
+  padding: 0 8px 0 72px;
+  align-items: center;
+  background: #070708;
 }
 html.conc-full #conc-overlay #fcc-conc > .fcc-conc-readout {
-  grid-column: 2;
-  grid-row: 3 / span 2;
-  position: relative;
-  max-height: none;
-  min-height: 0;
+  position: absolute;
+  z-index: 2;
+  left: 8px;
+  right: 8px;
+  bottom: var(--conc-bar);
+  max-height: 36%;
   margin: 0;
   overflow: auto;
+  background: #070708;
 }
 html.fold-v #fcc-conc .fcc-conc-item,
 html.fold-v #fcc-conc .fcc-conc-more {

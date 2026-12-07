@@ -29,6 +29,16 @@ function badBacking(img: Rgba, pts: [number, number][]): string[] {
   return bad;
 }
 
+/** Pixels clearly not the #070708 backing (the diagram's near-black field is within ±2, so this counts ink). */
+function contentCount(img: Rgba, pts: [number, number][]): number {
+  let n = 0;
+  for (const [x, y] of pts) {
+    const c = px(img, x, y);
+    if (Math.abs(c[0] - 7) > 8 || Math.abs(c[1] - 7) > 8 || Math.abs(c[2] - 8) > 8) n++;
+  }
+  return n;
+}
+
 function ink(img: Rgba, box: { x: number; y: number; w: number; h: number }): number {
   let n = 0;
   const x0 = Math.max(0, Math.floor(box.x));
@@ -186,17 +196,18 @@ test(
       const img = await page.screenshotTo(`${ART}/conc-${posture}.png`);
       assert.equal(img.width, 951, posture);
       assert.equal(img.height, 669, posture);
-      const right = badBacking(img, points(522, 940, 280, 640, 28, 30));
-      const crease = badBacking(img, points(455, 495, 80, 650, 8, 36));
-      const band = badBacking(img, points(430, 520, 80, 650, 10, 40));
-      const edge = badBacking(img, points(2, 6, 120, 620, 4, 100));
+      const rightPts = points(540, 920, 160, 480, 16, 16);
+      const creasePts = points(456, 494, 180, 460, 8, 20);
+      const rightInk = contentCount(img, rightPts);
+      const creaseInk = contentCount(img, creasePts);
       const g = await geo(page);
       report[posture] = {
-        right: right.length,
-        crease: crease.length,
-        band: band.length,
-        edge: edge.length,
-        rightSampled: points(522, 940, 280, 640, 28, 30).length,
+        rightInk,
+        rightSampled: rightPts.length,
+        creaseInk,
+        canvas: g.canvas,
+        back: g.back,
+        tl: g.tl,
         parent: g.parent,
         sheetVis: g.sheetVis,
         overlayZ: g.overlayZ,
@@ -205,10 +216,8 @@ test(
         backInk: ink(img, g.back),
         tlInk: ink(img, g.tl),
       };
-      assert.deepEqual(right.slice(0, 6), [], `${posture} right ${right.slice(0, 6).join(" ")}`);
-      assert.deepEqual(crease.slice(0, 6), [], `${posture} crease ${crease.slice(0, 6).join(" ")}`);
-      assert.deepEqual(band.slice(0, 6), [], `${posture} band ${band.slice(0, 6).join(" ")}`);
-      assert.deepEqual(edge.slice(0, 4), [], `${posture} left edge ${edge.slice(0, 4).join(" ")}`);
+      assert.ok(rightInk > 40, `${posture} right screen ink ${rightInk}/${rightPts.length}`);
+      assert.ok(creaseInk > 4, `${posture} crease ink ${creaseInk}`);
       assert.equal(g.parent, "conc-overlay", posture);
       assert.ok(g.cls.includes("conc-full"), posture);
       assert.equal(g.sheetVis, "hidden", posture);
@@ -226,10 +235,17 @@ test(
       assert.equal(g.hitLeft.overlay, true, posture);
       assert.equal(g.hitLeft.sheet, false, posture);
       assert.deepEqual(g.ancestors, [], posture);
+      assert.ok(g.canvas.x <= 2, `${posture} canvas x ${g.canvas.x}`);
+      assert.ok(g.canvas.x + g.canvas.w >= 948, `${posture} canvas right ${g.canvas.x + g.canvas.w}`);
       assert.ok(g.back.w >= 44 && g.back.h >= 44, posture);
-      assert.ok(g.back.x >= 521.5 - 1, `${posture} back x ${g.back.x}`);
-      assert.ok(g.tl.x >= 521.5 - 1, `${posture} timeline x ${g.tl.x}`);
-      assert.ok(g.canvas.x + g.canvas.w <= 429.5 + 2, `${posture} canvas ${g.canvas.x + g.canvas.w}`);
+      assert.ok(g.back.x < 24, `${posture} back x ${g.back.x}`);
+      assert.ok(g.back.y > img.height - 70, `${posture} back y ${g.back.y}`);
+      assert.ok(g.tl.x < 80, `${posture} timeline x ${g.tl.x}`);
+      assert.ok(g.tl.x + g.tl.w > 920, `${posture} timeline right ${g.tl.x + g.tl.w}`);
+      assert.ok(g.tl.y > img.height - 70, `${posture} timeline y ${g.tl.y}`);
+      const barBacking = points(120, 860, img.height - 20, img.height - 12, 40, 8).length;
+      const barMiss = badBacking(img, points(120, 860, img.height - 20, img.height - 12, 40, 8));
+      assert.ok(barMiss.length < barBacking / 2, `${posture} bottom bar not backing ${barMiss.slice(0, 4).join(" ")}`);
       assert.ok(g.noteSize >= 11, posture);
       assert.equal(g.globe, true, posture);
       assert.ok(ink(img, g.back) > 8, `${posture} back ink`);
@@ -255,7 +271,7 @@ test(
     await waitFor(page, `document.documentElement.classList.contains("conc-full") && document.getElementById("fcc-conc").parentElement.id === "conc-overlay"`);
     await sleep(1000);
     const reopened = await page.screenshot();
-    assert.deepEqual(badBacking(reopened, points(600, 900, 320, 600, 50, 40)).slice(0, 4), []);
+    assert.ok(contentCount(reopened, points(600, 900, 180, 420, 24, 24)) > 10, "reopened right screen");
 
     await page.click(".fcc-conc-back");
     await waitFor(page, `document.querySelector('#fcc-box a[href*="${FILING}"]')`);

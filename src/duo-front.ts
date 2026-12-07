@@ -11,8 +11,8 @@
  *   tabletop, held upright; owner 2026-12-06). The toolbar stays one row; hud.ts places the chips.
  * - fold-v / fold-h: a physical crease; the toolbar keeps FOLD_CLEAR (26pt) off it. CSS vars --fold-x0/x1/y0/y1.
  *   On fold-v the Ui page splits (text on the left screen, picks on the right screen) and the FCC
- *   concordance spans both screens on an opaque backing, with the S article hidden beneath
- *   (R-MW-Q11). fold-h is unchanged.
+ *   concordance image spans both screens on an opaque backing, with Back and the time slider
+ *   in a bar under it and the S article hidden beneath (R-MW-Q11). fold-h is unchanged.
  * - pad: iPad layout family (portrait, landscape, multitasking ≥ 600pt).
  * - pad-edge: every iPad window (also the narrow ones that use the iPhone layout): 20pt in from the rounded corners.
  *

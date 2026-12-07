@@ -89,24 +89,26 @@ test("a tall window keeps one pick column, still on the right screen and clear o
   assert.deepEqual(lay.buttonScrim, lay.buttons);
 });
 
-test("Duo landscape concordance spans both screens and keeps text and controls off the crease", () => {
+test("Duo landscape concordance image spans both screens and the controls sit in a bottom bar", () => {
   for (const fold of [crV, { x: 430, w: 48 }]) {
     const lay = concordanceLandscape(W, H, fold);
     assert.equal(lay.view.x, 0);
     assert.equal(lay.view.w, W);
-    assert.ok(lay.left.x >= 0);
-    assert.ok(lay.left.x + lay.left.w <= fold.x - FOLD_CLEAR + 1e-6);
-    assert.ok(lay.right.x >= fold.x + fold.w + FOLD_CLEAR - 1e-6);
-    assert.ok(lay.right.x + lay.right.w <= W + 1e-6);
-    assert.ok(!entersCrease(lay.left, lay.crease0, lay.crease1));
-    assert.ok(!entersCrease(lay.right, lay.crease0, lay.crease1));
-    assert.ok(!overlaps(lay.left, lay.right));
+    assert.equal(lay.image.x, 0);
+    assert.equal(lay.image.w, W);
+    assert.ok(lay.image.x < lay.crease0 && lay.image.x + lay.image.w > lay.crease1, "image crosses the crease");
+    assert.ok(lay.image.y + lay.image.h <= lay.bar.y + 1e-6);
+    assert.equal(lay.bar.x, 0);
+    assert.equal(lay.bar.w, W);
+    assert.ok(lay.bar.y + lay.bar.h <= lay.view.y + lay.view.h + 1e-6);
+    assert.equal(lay.bar.h, BACK_MIN);
+    assert.ok(lay.text.x + lay.text.w <= fold.x - FOLD_CLEAR + 1e-6);
+    assert.ok(!entersCrease(lay.text, lay.crease0, lay.crease1));
     assert.equal(lay.back.w, BACK_MIN);
     assert.equal(lay.back.h, BACK_MIN);
-    assert.ok(lay.back.x >= lay.right.x - 1e-6);
-    assert.ok(lay.back.x + lay.back.w <= lay.right.x + lay.right.w + 1e-6);
+    assert.ok(lay.back.x >= lay.bar.x - 1e-6);
+    assert.ok(lay.back.y >= lay.bar.y - 1e-6);
+    assert.ok(lay.back.x + lay.back.w < fold.x - FOLD_CLEAR);
     assert.equal(lay.labelPx, 11);
-    // The page background crosses the crease; the columns do not.
-    assert.ok(lay.view.x < lay.crease0 && lay.view.x + lay.view.w > lay.crease1);
   }
 });

@@ -444,8 +444,12 @@ export function mountConcordance(host: HTMLElement): void {
   }
 
   function placeMark(i: number) {
-    mark.style.left = `${pos[i].x - 22}px`;
-    mark.style.top = `${pos[i].y - 22}px`;
+    const l = L!;
+    /* Percent of the wrap, so the ring stays on the cell when the landscape view stretches the canvas. */
+    mark.style.left = `${((pos[i].x - 22) / l.w) * 100}%`;
+    mark.style.top = `${((pos[i].y - 22) / l.h) * 100}%`;
+    mark.style.width = `${(44 / l.w) * 100}%`;
+    mark.style.height = `${(44 / l.h) * 100}%`;
   }
 
   function item(j: number, note?: string): string {
