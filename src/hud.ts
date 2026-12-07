@@ -1427,9 +1427,14 @@ export function createHud(
     });
   };
   wireSheet(slToggle, slSheet);
+  /* Opening S on Duo landscape starts the concordance full screen (Back docks it into the article). */
+  slToggle.addEventListener("click", () => {
+    if (slSheet.classList.contains("open")) slSheet.classList.remove("conc-docked");
+  });
   /* A filing link anywhere selects that filing in the concordance (S opens at the top to show it). */
   const focusFiling = (id: string) => {
     if (!slSheet.classList.contains("open")) slToggle.click();
+    slSheet.classList.remove("conc-docked");
     slSheet.scrollTop = 0;
     focusConcordance(id);
   };
@@ -1509,6 +1514,7 @@ export function createHud(
     const clear = () => {
       uiSheet.classList.remove("ui-wrap");
       uiSheet.style.removeProperty("--ui-stack-w");
+      uiSheet.style.removeProperty("--ui-stack-h");
       uiSheet.style.removeProperty("--ui-btn");
       for (const b of uiStack.querySelectorAll<HTMLElement>(".ui-pick")) { b.style.removeProperty("top"); b.style.removeProperty("right"); }
     };
@@ -1536,6 +1542,11 @@ export function createHud(
       const b = p.btn;
       uiSheet.style.setProperty("--ui-btn", `${Math.max(btn, 44).toFixed(2)}px`);
       uiSheet.style.setProperty("--ui-stack-w", `${(p.cols * b + (p.cols - 1) * STACK_GAP).toFixed(1)}px`);
+      /* Duo landscape: the scrim hugs the packed group. Other families keep the stretched column. */
+      if (document.documentElement.classList.contains("fold-v")) {
+        const used = Math.max(...p.slots.map((s) => s.y)) + b;
+        uiSheet.style.setProperty("--ui-stack-h", `${used.toFixed(1)}px`);
+      }
       uiSheet.classList.add("ui-wrap");
       picks.forEach((el, i) => {
         const sl = p.slots[i];

@@ -81,20 +81,25 @@ const niceDate = (d: string) => {
 const url = (id: string) => `https://www.fcc.gov/ecfs/document/${encodeURIComponent(id)}/1`;
 const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
-type Layout = { w: number; h: number; dpr: number; cols: number; px: number; py: number; cell: number; x0: number; y0: number };
+type Layout = { w: number; h: number; dpr: number; cols: number; px: number; py: number; cell: number; x0: number; y0: number; label: number };
 type YearLabel = { i: number; x: number; y: number; text: string; w: number };
 
-function layoutFor(w: number, n: number, dpr: number): Layout {
+/** Year labels on the canvas. Duo landscape (fold-v) uses 11px; every other family stays at 8.5px. */
+function yearLabelPx(): number {
+  return document.documentElement.classList.contains("fold-v") ? 11 : 8.5;
+}
+
+function layoutFor(w: number, n: number, dpr: number, label = 8.5): Layout {
   const padX = 6;
   const cols = Math.max(12, Math.floor((w - padX * 2) / 18));
   const px = (w - padX * 2) / cols;
   const cell = Math.max(8, Math.min(13, px - 5)); // the largest cell; density sizes run MIN_CELL..cell
-  const py = cell + 15; // room under each row for a year label
+  const py = cell + (label > 8.5 ? 18 : 15); // room under each row for a year label
   const top = 34; // headroom so loops above the first row stay on the canvas
   const rows = Math.ceil(n / cols);
   const y0 = top + cell / 2;
-  const bottom = y0 + (rows - 1) * py + cell / 2 + 15;
-  return { w, h: Math.ceil(bottom + 30), dpr, cols, px, py, cell, x0: padX + px / 2, y0 };
+  const bottom = y0 + (rows - 1) * py + cell / 2 + (label > 8.5 ? 18 : 15);
+  return { w, h: Math.ceil(bottom + 30), dpr, cols, px, py, cell, x0: padX + px / 2, y0, label };
 }
 
 function rng(seed: number): () => number {
@@ -146,6 +151,7 @@ export function focusConcordance(id: string): void {
 
 export function mountConcordance(host: HTMLElement): void {
   host.innerHTML = `
+    <button type="button" class="fcc-conc-back">Back</button>
     <h3 class="fcc-sub">Concordance</h3>
     <p class="fcc-note">Every filing as a cell, oldest top-left, coloured by group (Unknown grey). Loops link related filings:
       <span class="fcc-conc-key k0"></span> same docket, chained to the nearest earlier filing ·
@@ -277,9 +283,10 @@ export function mountConcordance(host: HTMLElement): void {
   /** Year labels sit in the row gap under each year's first cell, shifted right when they would collide. */
   function placeYears(c: CanvasRenderingContext2D) {
     const d = data!, l = L!;
-    c.font = "600 8.5px ui-monospace, Menlo, monospace";
+    c.font = l.label > 8.5 ? "600 11px ui-monospace, Menlo, monospace" : "600 8.5px ui-monospace, Menlo, monospace";
     years = [];
     let lastRow = -1, lastRight = -1e9, prev = "";
+    const labelDy = l.label > 8.5 ? 13 : 10.5;
     d.nodes.forEach((n, i) => {
       const y = n.date.slice(0, 4);
       if (y === prev) return;
@@ -289,7 +296,7 @@ export function mountConcordance(host: HTMLElement): void {
       const w = c.measureText(text).width;
       let x = pos[i].x - l.cell / 2;
       if (row === lastRow && x < lastRight + 3) x = lastRight + 3;
-      years.push({ i, x, y: pos[i].y + l.cell / 2 + 10.5, text, w });
+      years.push({ i, x, y: pos[i].y + l.cell / 2 + labelDy, text, w });
       lastRow = row;
       lastRight = x + w;
     });
@@ -297,10 +304,11 @@ export function mountConcordance(host: HTMLElement): void {
 
   function drawYear(c: CanvasRenderingContext2D, y: YearLabel) {
     const l = L!;
-    c.font = "600 8.5px ui-monospace, Menlo, monospace";
+    c.font = l.label > 8.5 ? "600 11px ui-monospace, Menlo, monospace" : "600 8.5px ui-monospace, Menlo, monospace";
     c.textBaseline = "alphabetic";
     c.fillStyle = "rgba(5,5,6,0.82)";
-    c.fillRect(y.x - 1.5, y.y - 8, y.w + 3, 10);
+    if (l.label > 8.5) c.fillRect(y.x - 1.5, y.y - 11, y.w + 3, 13);
+    else c.fillRect(y.x - 1.5, y.y - 8, y.w + 3, 10);
     c.fillStyle = "#a8a397";
     c.fillText(y.text, y.x, y.y);
     c.fillRect(pos[y.i].x - l.cell / 2, pos[y.i].y + l.cell / 2 + 1.5, 1, 2.5);
@@ -400,8 +408,9 @@ export function mountConcordance(host: HTMLElement): void {
     if (!data) return;
     const w = Math.floor(wrap.clientWidth);
     const dpr = Math.min(3, window.devicePixelRatio || 1);
-    if (w < 120 || (L && L.w === w && L.dpr === dpr)) return;
-    L = layoutFor(w, data.nodes.length, dpr);
+    const label = yearLabelPx();
+    if (w < 120 || (L && L.w === w && L.dpr === dpr && L.label === label)) return;
+    L = layoutFor(w, data.nodes.length, dpr, label);
     pos = data.nodes.map((_, i) => ({ x: L!.x0 + (i % L!.cols) * L!.px, y: L!.y0 + Math.floor(i / L!.cols) * L!.py }));
     sizes = densitySizes(data.links, MIN_CELL, L.cell).sizes;
     loopCache = new Map();
@@ -570,6 +579,11 @@ export function mountConcordance(host: HTMLElement): void {
     setK(N());
   });
 
+  host.querySelector<HTMLButtonElement>(".fcc-conc-back")?.addEventListener("click", () => {
+    document.querySelector("#starlink-sheet")?.classList.add("conc-docked");
+    requestAnimationFrame(() => relayout());
+  });
+
   canvas.addEventListener("click", (e) => {
     if (!data || !L) return;
     const r = canvas.getBoundingClientRect();
@@ -611,6 +625,7 @@ export function mountConcordance(host: HTMLElement): void {
       tlBar.hidden = false;
       syncControls();
       new ResizeObserver(() => relayout()).observe(wrap);
+      window.addEventListener("mwlayout", () => relayout());
       window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener?.("change", () => relayout());
       relayout();
       knownIds = new Set(d.nodes.map((nd) => nd.id));
