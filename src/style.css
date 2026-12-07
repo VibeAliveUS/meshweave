@@ -2357,26 +2357,74 @@ html.fold-h .dock-sliders {
   max-height: var(--dock-fold-cut, none);
 }
 
-/* Duo, vertical crease: the Ui and Starlink pages take the left screen (under their buttons) and the globe
-   stays live on the right (core rule: a page is on one side or the other, never across the crease).
-   Horizontal crease: see the top-screen rule above. */
+/* Duo, vertical crease: the S article stays on the left screen and the globe stays live on the right.
+   The Ui page (R-MW-Q11) is the exception: no full-pane scrim. Text sits on the left screen and stops
+   26pt before the crease; its scrim is that text block. The pick buttons sit on the right screen,
+   one 8pt gap inboard of the Equipment column, with the same dark veil fitted to the group.
+   Numbers match src/duo-landscape.ts. Horizontal crease: the top-screen rule above, unchanged. */
 html.fold-v .data-sheet {
   right: calc(100% - var(--fold-x0, 50%));
   padding-right: 6px;
 }
-/* The Ui page's reference stack sits on the crease side of its screen: keep it 26pt off the crease. */
-html.fold-v #ui-sheet .ui-stack {
-  right: 26px;
+html.fold-v #ui-sheet {
+  right: 0;
+  padding-right: 0;
+  background: transparent;
+  border-top-color: transparent;
+  pointer-events: none;
 }
-html.fold-v #ui-sheet .ui-scroll {
-  right: calc(var(--dock-btn) + 34px);
-}
-html.fold-v #ui-sheet .ui-pick-desc {
-  right: calc(var(--dock-btn) + 34px);
-}
+html.fold-v #ui-sheet .ui-scroll,
+html.fold-v #ui-sheet .ui-pick-desc,
 html.fold-v #ui-sheet.ui-wrap .ui-scroll,
 html.fold-v #ui-sheet.ui-wrap .ui-pick-desc {
-  right: calc(var(--ui-stack-w) + 34px);
+  left: 8px;
+  right: auto;
+  width: calc(var(--fold-x0, 50%) - 26px - 8px);
+  pointer-events: auto;
+}
+html.fold-v #ui-sheet .ui-scroll {
+  top: 0;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  background: transparent;
+}
+html.fold-v #ui-sheet .ui-guide,
+html.fold-v #ui-sheet .ui-pick-desc {
+  padding-left: 0;
+  padding-right: 0;
+  /* Same veil as the Ui page today, cropped to this text block (not the pane). */
+  background:
+    linear-gradient(rgba(4, 5, 9, 0.7), rgba(4, 5, 9, 0.7)),
+    var(--ui-bg, none) center / cover no-repeat,
+    #070708;
+}
+html.fold-v #ui-sheet .ui-pick-desc {
+  bottom: auto;
+  height: auto;
+  max-height: calc(100% - 22px - env(safe-area-inset-bottom));
+  overflow: auto;
+}
+/* Unwrapped, the column is the stretched group (top/bottom). Wrapped, hud.ts sets the tight height. */
+html.fold-v #ui-sheet .ui-stack {
+  left: auto;
+  right: calc(8px + var(--dock-btn) + 8px + env(safe-area-inset-right));
+  top: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  width: var(--dock-btn);
+  pointer-events: auto;
+  background:
+    linear-gradient(rgba(4, 5, 9, 0.7), rgba(4, 5, 9, 0.7)),
+    #070708;
+}
+html.fold-v #ui-sheet.ui-wrap .ui-stack {
+  bottom: auto;
+  width: var(--ui-stack-w);
+  height: var(--ui-stack-h);
+}
+html.fold-v #ui-sheet .ui-bg-credit {
+  left: 8px;
+  right: auto;
+  width: max-content;
+  max-width: calc(var(--fold-x0, 50%) - 26px - 16px);
 }
 
 /* iPad, every window: the Ui and S pages keep their controls and text 20pt in from the side edges; the Ui pick
@@ -2474,4 +2522,89 @@ html.pad-edge #starlink-sheet {
 html.pad-edge #ui-sheet .ui-pick-desc,
 html.pad-edge #ui-sheet .ui-scroll {
   bottom: calc(env(safe-area-inset-bottom) + 24px);
+}
+
+/* Duo landscape: the FCC concordance fills both screens. Text and controls stay in the two panes,
+   26pt off the crease (src/duo-landscape.ts). Back returns to the S article on the left screen.
+   The S toolbar button still closes the sheet. Portrait and every other family keep the in-flow chart. */
+.fcc-conc-back { display: none; }
+html.fold-v #starlink-sheet.open:not(.conc-docked) {
+  pointer-events: none;
+}
+html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc {
+  position: fixed;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: calc(env(safe-area-inset-top) + 10px + var(--top-btn) + 8px);
+  bottom: 0;
+  margin: 0;
+  padding: 0 8px 12px 8px;
+  box-sizing: border-box;
+  pointer-events: auto;
+  overflow: hidden;
+  background: rgba(7, 7, 8, 0.94);
+  display: grid;
+  grid-template-columns: calc(var(--fold-x0, 50%) - 26px - 8px) minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  column-gap: calc(var(--fold-x1, 50%) - var(--fold-x0, 50%) + 52px);
+  row-gap: 8px;
+  align-content: start;
+}
+html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > * {
+  min-width: 0;
+  max-width: 100%;
+}
+html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-sub { grid-column: 1; grid-row: 1; margin-top: 0; }
+html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-note:not(.fcc-conc-counts) { grid-column: 1; grid-row: 2; }
+html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-conc-counts { grid-column: 1; grid-row: 3; }
+html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-conc-wrap {
+  grid-column: 1;
+  grid-row: 4;
+  min-height: 0;
+  margin: 0;
+  overflow: auto;
+}
+html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-conc-back {
+  display: inline-flex;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  color: var(--gold);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-conc-tl {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0;
+}
+html.fold-v #starlink-sheet.open:not(.conc-docked) #fcc-conc > .fcc-conc-readout {
+  grid-column: 2;
+  grid-row: 3 / span 2;
+  position: relative;
+  max-height: none;
+  min-height: 0;
+  margin: 0;
+  overflow: auto;
+}
+html.fold-v #fcc-conc .fcc-conc-item,
+html.fold-v #fcc-conc .fcc-conc-more {
+  min-height: 44px;
+}
+html.fold-v #fcc-conc .fcc-conc-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

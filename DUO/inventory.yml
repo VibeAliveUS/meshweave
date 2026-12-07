@@ -39,12 +39,12 @@ screens:
     confidence: 0.85
     file: src/hud.ts:618, 714-760
   - id: starlink
-    what: "S page: capacity, shells, FCC concordance chart + filings (full cover below the toolbar)"
+    what: "S page: capacity, shells, FCC concordance chart + filings (full cover below the toolbar). On Duo landscape (duoOpenV, duoBook) the concordance fills both screens, text and controls 26pt off the crease, with Back to this article (R-MW-Q11-LANDSCAPE-UI-SPLIT)"
     archetype: A5   # contains A7 charts (fcc-conc canvas, sparklines)
     confidence: 0.8
     file: src/hud.ts:375-437, src/fcc-concordance.ts, src/fcc.ts
   - id: ui
-    what: "Ui page: gestures and controls guide + 16-icon grid; reference stack of 17 pick buttons on the right; Webb Chamaeleon I backdrop"
+    what: "Ui page: gestures and controls guide + 16-icon grid; reference stack of 16 pick buttons on the right; Webb Chamaeleon I backdrop. On Duo landscape (duoOpenV, duoBook) the text stays on the left screen with a scrim fitted to the text, and the picks sit on the right screen inboard of the Equipment column with the veil fitted to the group (R-MW-Q11-LANDSCAPE-UI-SPLIT)"
     archetype: A5   # contains A1 text and an A6 picker column
     confidence: 0.8
     file: src/hud.ts:200-230, 439-531, src/style.css #ui-sheet

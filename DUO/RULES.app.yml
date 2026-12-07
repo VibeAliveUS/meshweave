@@ -5,6 +5,7 @@
 # Round 3 (2026-11-26): Mo answered Q6-Q8 at 7:34 PM Central (all option A), scope this app.
 # Round 3 (2026-11-26): Mo answered Q9 at 9:00 PM Central (option A), scope this app.
 # Owner (2026-12-06): Q10 portrait Equipment split for duoOpenH and duoTabletop.
+# Owner (2026-12-06): Q11 landscape Ui split and full-screen concordance for duoOpenV and duoBook.
 # /workspace/duo-adaptation/GLOBAL_RULES.yml does not exist, so there are no all-apps rules. Q2 matches Mo's
 # EarthquakeRadar answer (2 apps): a promotion candidate for all apps, NOT promoted (needs Mo's tick).
 app: MeshWeave
@@ -184,5 +185,15 @@ rules:
     decided_at: 2026-12-06
     source: "owner request 2026-12-06"
     supersedes: [R-MW-STACK-RIGHT-EDGE, R-MW-Q1-STACK-WRAP]
+    confidence: signed
+  - id: R-MW-Q11-LANDSCAPE-UI-SPLIT
+    question: Q-LAY-01
+    answer: "Duo held sideways, fully open (duoOpenV) or partly open (duoBook): the Ui page splits. Info text stays on the left screen and stops 26pt before the vertical crease; its occlusion is the text block, using the text's left and right edges, not a full-pane scrim. The Ui pick buttons move to the right screen, one 8pt gap inboard of the right Equipment column (so they neither overlap that column nor sit within 26pt of the crease), with today's dark veil fitted tightly to the button group. The globe stays live on the rest of the right screen. The FCC concordance, opened from the S page, fills both screens edge to edge; its text and controls sit in the left and right panes, 26pt clear of the crease, with a Back control to the S article (the S toolbar button still closes the sheet). Text stays at least 11pt and buttons at least 44pt with 8pt gaps. Overrides, for these two poses only, the left-screen-only clause of R-MW-DEFAULT-PAGE-ONE-SIDE for the Ui pick column and the concordance. The S article, portrait, closed front, iPad and iPhone are unchanged."
+    scope: app
+    applies_to: {archetype: [A5, A6], poses: [DF-L, DP-L]}
+    decided_by: owner
+    decided_at: 2026-12-06
+    source: "owner request 2026-12-06 10:35 PM CT; concordance full screen 10:36 PM CT"
+    supersedes: []
     confidence: signed
 pending_cards: []
