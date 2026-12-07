@@ -1136,9 +1136,11 @@ export function createHud(
   for (const id of FLEET_LAYERS) mountTile(tiles, id);
   for (const id of GLOBE_LAYERS) mountTile(globeTiles, id);
 
-  /* Duo fully open or book held sideways, and iPad sideways: the first half of the equipment stack moves to a matching
-     column on the left screen edge; the rest stays on the right as before. Layout only: the same buttons
-     (and handlers) are moved, never copied. Posture comes from the native shell (html[data-duo-posture]). */
+  /* Duo fully open or book held sideways, and iPad sideways (duo-split): the first half of the equipment
+     stack moves to a matching column on the left screen edge; the rest stays on the right.
+     Duo held upright, fully open or tabletop (duo-split-h): the same move. wrap() then places each
+     column around the horizontal crease. Layout only: the same buttons (and handlers) are moved, never copied.
+     The family comes from src/routing.ts. duo-split-h must not turn on duo-split. */
   {
     const icons = root.querySelector<HTMLElement>(".dock-icons")!;
     const left = document.createElement("div");
@@ -1151,11 +1153,11 @@ export function createHud(
     let split = false;
     const apply = () => {
       const html = document.documentElement;
-      /* Hinge: the family comes from src/routing.ts (Duo fully open landscape, or iPad landscape; never an iPhone). */
-      const on = html.classList.contains("duo-split");
+      const vertical = html.classList.contains("duo-split");
+      const on = vertical || html.classList.contains("duo-split-h");
       if (on === split) return;
       split = on;
-      html.classList.toggle("duo-split", on);
+      html.classList.toggle("duo-split", vertical);
       /* One button pitch in both columns: flex weights follow the button counts. */
       const rightFleet = FLEET_LAYERS.length - LEFT.length;
       html.style.setProperty("--split-left", String(LEFT.length));
@@ -1173,11 +1175,12 @@ export function createHud(
     window.addEventListener("orientationchange", () => window.setTimeout(apply, 350));
   }
 
-  /* Hinge (Mo, card Q1): when one Equipment column can't hold 17 buttons at 44pt with 8pt gaps (iPhone held
-     sideways or upright, small iPad windows), or a horizontal crease runs through it (Duo held upright, open
-     or tabletop), the same buttons are placed in more columns inboard of the edge column, skipping the crease.
-     Layout only: the buttons are positioned, never moved or copied. Off whenever one column fits, and off in
-     the two-edge split (Duo held sideways, iPad sideways). */
+  /* Hinge (Mo, card Q1): when one Equipment column can't hold 16 buttons at 44pt with 8pt gaps (iPhone held
+     sideways or upright, small iPad windows), the same buttons are placed in more columns inboard of the
+     edge column. Layout only: the buttons are positioned, never copied. Off whenever one column fits, and
+     off in the vertical two-edge split (Duo held sideways, iPad sideways).
+     Duo held upright (duo-split-h, fully open or tabletop) does not bail: the two 8-chip groups are packed
+     separately, one column on the left edge and one on the right, skipping 26pt either side of the crease. */
   {
     const trayEl = root.querySelector<HTMLElement>("#tray")!;
     let key = "";
@@ -1186,27 +1189,66 @@ export function createHud(
         c.classList.remove("wrapped");
         c.style.removeProperty("top");
         c.style.removeProperty("right");
+        c.style.removeProperty("left");
       }
       document.documentElement.classList.remove("stack-wrap");
       chromeEl.style.removeProperty("--stack-extra");
     };
+    const chipGroups = () => {
+      const left = [...dock.querySelectorAll<HTMLElement>(".dock-left .chip")];
+      const right = [...tiles.querySelectorAll<HTMLElement>(":scope > .chip"), ...globeTiles.querySelectorAll<HTMLElement>(":scope > .chip")];
+      return { left, right, all: [...right, ...left] };
+    };
     const wrap = () => {
       const html = document.documentElement;
-      if (html.classList.contains("duo-split") || !trayEl.classList.contains("open")) {
+      const splitH = html.classList.contains("duo-split-h");
+      /* Vertical duo-split keeps its flex columns. duo-split-h is packed below, not bailed. */
+      if ((html.classList.contains("duo-split") && !splitH) || !trayEl.classList.contains("open")) {
         if (key) { clear(); key = ""; }
         return;
       }
-      const d = dock.getBoundingClientRect();
+      const d = (splitH ? trayEl : dock).getBoundingClientRect();
       if (d.height < 1) return;
       const btn = dock.querySelector<HTMLElement>(".dock-icons")!.getBoundingClientRect().width || 45.35;
       const fb = foldBandY();
       const band = fb ? { y0: fb.y0 - d.top, y1: fb.y1 - d.top } : null;
       if (band) dock.style.setProperty("--dock-fold-cut", `${Math.max(0, band.y0).toFixed(1)}px`);
       else dock.style.removeProperty("--dock-fold-cut");
-      const list = [...tiles.querySelectorAll<HTMLElement>(":scope > .chip"), ...globeTiles.querySelectorAll<HTMLElement>(":scope > .chip")];
-      const k0 = `${d.height}|${btn}|${band ? band.y0 + "," + band.y1 : ""}|${list.length}`;
+      const { left, right, all } = chipGroups();
+      /* The first 8 chips move on the same events, just before this. If they are still on the right, wait. */
+      if (splitH && left.length === 0) return;
+      const k0 = `${splitH ? "h" : ""}|${d.height}|${btn}|${band ? band.y0 + "," + band.y1 : ""}|${all.length}|${left.length}`;
       if (key && k0 === key) return;
       clear();
+      if (splitH) {
+        const place = (group: HTMLElement[], edge: "left" | "right") => {
+          if (!group.length) return false;
+          const p = packStack(group.length, 0, d.height, btn, band);
+          if (!p) return false;
+          group.forEach((c, i) => {
+            const sl = p.slots[i];
+            c.classList.add("wrapped");
+            c.style.top = `${sl.y.toFixed(1)}px`;
+            if (edge === "left") {
+              c.style.left = "0px";
+              c.style.removeProperty("right");
+            } else {
+              c.style.right = "0px";
+              c.style.removeProperty("left");
+            }
+          });
+          return true;
+        };
+        const placedL = place(left, "left");
+        const placedR = place(right, "right");
+        if (!placedL && !placedR) { key = ""; return; }
+        key = k0;
+        html.classList.add("stack-wrap");
+        chromeEl.style.setProperty("--stack-extra", "0");
+        placeCopyPane();
+        return;
+      }
+      const list = all;
       const force = breaksFloor(list.map((c) => c.querySelector<HTMLElement>(".layer") ?? c));
       const p = packStack(list.length, 0, d.height, btn, band, STACK_GAP, force);
       const k = p ? k0 : "";
@@ -1217,6 +1259,7 @@ export function createHud(
         const sl = p.slots[i];
         c.classList.add("wrapped");
         c.style.top = `${sl.y.toFixed(1)}px`;
+        c.style.removeProperty("left");
         c.style.right = sl.col === 0 ? "0px" : `calc(100% + ${((sl.col - 1) * (p.btn + STACK_GAP) + STACK_GAP).toFixed(1)}px)`;
       });
       chromeEl.style.setProperty("--stack-extra", `${((p.cols - 1) * (p.btn + STACK_GAP)).toFixed(1)}px`);

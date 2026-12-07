@@ -4,6 +4,7 @@
 # Round 2 (2026-11-26): Mo answered Q1-Q5 at 4:15 PM Central (all recommended options), scope this app.
 # Round 3 (2026-11-26): Mo answered Q6-Q8 at 7:34 PM Central (all option A), scope this app.
 # Round 3 (2026-11-26): Mo answered Q9 at 9:00 PM Central (option A), scope this app.
+# Owner (2026-12-06): Q10 portrait Equipment split for duoOpenH and duoTabletop.
 # /workspace/duo-adaptation/GLOBAL_RULES.yml does not exist, so there are no all-apps rules. Q2 matches Mo's
 # EarthquakeRadar answer (2 apps): a promotion candidate for all apps, NOT promoted (needs Mo's tick).
 app: MeshWeave
@@ -173,5 +174,15 @@ rules:
     decided_at: 2026-11-26T21:00-06:00
     source: "Hinge round-3 card Q9, option A"
     supersedes: []
+    confidence: signed
+  - id: R-MW-Q10-PORTRAIT-SPLIT
+    question: Q-LAY-02
+    answer: "Duo held upright, fully open (duoOpenH) or tabletop (duoTabletop): the 16 Equipment chips split 8 on the left edge and 8 on the right edge, one column each, skipping 26pt either side of the horizontal crease (7 above, 1 below). Supersedes the inboard-right wrap for those two families."
+    scope: app
+    applies_to: {archetype: A6, poses: [DF-P, DP-P]}
+    decided_by: owner
+    decided_at: 2026-12-06
+    source: "owner request 2026-12-06"
+    supersedes: [R-MW-STACK-RIGHT-EDGE, R-MW-Q1-STACK-WRAP]
     confidence: signed
 pending_cards: []
