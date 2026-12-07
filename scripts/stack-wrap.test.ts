@@ -43,6 +43,23 @@ test("a horizontal crease is skipped: nothing within the band, column continues 
   assert.ok(p.slots.some((s) => s.y >= band.y1), "continues below the crease");
 });
 
+test("two 8-chip groups on a horizontal crease: one column each, nothing within 26pt of the crease", () => {
+  const band = { y0: 455.5 - 26, y1: 495.5 + 26 };
+  for (const edge of ["left", "right"]) {
+    const p = packStack(8, 62, 920, BTN, band)!;
+    assert.equal(p.cols, 1, edge);
+    assert.equal(p.slots.length, 8, edge);
+    assert.ok(p.slots.every((s) => s.col === 0), edge);
+    assert.ok(p.btn >= STACK_MIN_BTN, edge);
+    for (const s of p.slots) assert.ok(s.y + p.btn <= band.y0 + 0.01 || s.y >= band.y1 - 0.01, `${edge} slot at ${s.y}`);
+    const above = p.slots.filter((s) => s.y + p.btn <= band.y0 + 0.01);
+    const below = p.slots.filter((s) => s.y >= band.y1 - 0.01);
+    assert.equal(above.length, 7, edge);
+    assert.equal(below.length, 1, edge);
+    for (let i = 1; i < above.length; i++) assert.ok(above[i].y - above[i - 1].y >= p.btn + STACK_GAP - 0.01, edge);
+  }
+});
+
 test("a band outside the column changes nothing", () => {
   assert.equal(packStack(17, 0, 1100, BTN, { y0: 1200, y1: 1300 }), null);
   assert.deepEqual(columnTops(0, 100, 44, 8, null), [0, 52]);

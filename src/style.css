@@ -2195,14 +2195,18 @@ html.web #ui-sheet .ui-guide {
 #starlink-sheet .tn-year { color: var(--tn-year, #9FE0DA); }
 
 /* Duo fully open, landscape: half the equipment stack on the left edge, the rest on the right (hud.ts).
-   Both columns keep one button pitch (flex weights set from the button counts in hud.ts). */
+   Both columns keep one button pitch (flex weights set from the button counts in hud.ts).
+   Duo held upright (fully open or tabletop, duo-split-h): the same left column, without those flex
+   weights. hud.ts places one column on each edge around the horizontal crease. */
 .dock-left {
   display: none;
 }
-html.duo-split .tray {
+html.duo-split .tray,
+html.duo-split-h .tray {
   position: relative;
 }
-html.duo-split .dock-left {
+html.duo-split .dock-left,
+html.duo-split-h .dock-left {
   display: flex;
   flex-direction: column;
   position: absolute;
@@ -2225,7 +2229,8 @@ html.duo-split .dock-icons > .dock-tiles {
 html.duo-split .dock-globe {
   flex: var(--split-globe, 4) 1 0;
 }
-html.duo-split #hud .copy-pane .layer-info {
+html.duo-split #hud .copy-pane .layer-info,
+html.duo-split-h .copy-pane .layer-info {
   padding-left: calc(var(--dock-btn) + 16px + env(safe-area-inset-left));
 }
 
@@ -2307,6 +2312,11 @@ html.fold-v .toolbar > :nth-child(7) { grid-column: 8; }
    of the edge column (top/right inline), skipping 26pt either side of the crease. One column whenever it fits. */
 html.stack-wrap .dock {
   position: relative;
+}
+/* The horizontal split positions the left column against the tray. stack-wrap would make the narrow
+   right dock the containing block and pull that column inboard of the right edge. */
+html.duo-split-h.stack-wrap .dock {
+  position: static;
 }
 html.stack-wrap .dock .chip.wrapped {
   position: absolute;

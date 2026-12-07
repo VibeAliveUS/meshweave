@@ -7,6 +7,8 @@
  *   Duo only: an iPad Stage Manager window of the same size keeps its controls.
  * - duo-split: the Equipment stack in two edge columns (Duo fully open or book held sideways, Mo aaa8a98 + Hinge Q5;
  *   iPad landscape, Mo Hinge Q4).
+ * - duo-split-h: the same 8 | 8 split on a horizontal crease, one column on each edge (Duo fully open or
+ *   tabletop, held upright; owner 2026-12-06). The toolbar stays one row; hud.ts places the chips.
  * - fold-v / fold-h: a physical crease; the toolbar keeps FOLD_CLEAR (26pt) off it. CSS vars --fold-x0/x1/y0/y1.
  * - pad: iPad layout family (portrait, landscape, multitasking ≥ 600pt).
  * - pad-edge: every iPad window (also the narrow ones that use the iPhone layout): 20pt in from the rounded corners.

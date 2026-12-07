@@ -47,6 +47,29 @@ test("Duo postures", () => {
   assert.equal(family({ w: 669, h: 951, device: "duo", posture: "single", regular: true }), "phone");
 });
 
+test("Duo upright open and tabletop get duo-split-h; landscape families stay duo-split", () => {
+  for (const fam of ["duoOpenH", "duoTabletop"] as const) {
+    const c = classesFor(fam, "duo");
+    assert.equal(c["duo-split-h"], true, fam);
+    assert.equal(c["fold-h"], true, fam);
+    assert.equal(c["duo-split"], false, fam);
+    assert.equal(c["fold-v"], false, fam);
+  }
+  for (const fam of ["duoOpenV", "duoBook"] as const) {
+    const c = classesFor(fam, "duo");
+    assert.equal(c["duo-split"], true, fam);
+    assert.equal(c["duo-split-h"], false, fam);
+    assert.equal(c["fold-v"], true, fam);
+    assert.equal(c["fold-h"], false, fam);
+  }
+  assert.equal(classesFor("padSplit", "pad")["duo-split"], true);
+  assert.equal(classesFor("padSplit", "pad")["duo-split-h"], false);
+  assert.equal(classesFor("padPortrait", "pad")["duo-split-h"], false);
+  assert.equal(classesFor("phone", "phone")["duo-split-h"], false);
+  assert.equal(classesFor("duoClosed", "duo")["duo-split-h"], false);
+  assert.equal(classesFor("web")["duo-split-h"], false);
+});
+
 test("Duo-only classes need the Duo; iPad landscape split is not a hinge", () => {
   assert.equal(classesFor("duoOpenV")["fold-v"], true);
   assert.equal(classesFor("padSplit")["duo-split"], true);

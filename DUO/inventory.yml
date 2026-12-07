@@ -19,7 +19,7 @@ screens:
     confidence: 0.95
     file: src/hud.ts:354-373, src/style.css .toolbar (space-evenly)
   - id: equipment
-    what: "Equipment tray: icon column on the right edge, 13 fleet/network tiles + 4 globe tiles (Earth, Continents, FCC shells, Galactic center); look sliders (hue / opacity / luminosity, SgrA* scale) open inboard; Duo fully open landscape splits the column to both edges (aaa8a98)"
+    what: "Equipment tray: icon column on the right edge, 13 fleet/network tiles + 4 globe tiles (Earth, Continents, FCC shells, Galactic center); look sliders (hue / opacity / luminosity, SgrA* scale) open inboard; Duo fully open landscape splits the column to both edges (aaa8a98); Duo upright open and tabletop put 8 chips on each edge, skipping the horizontal crease (R-MW-Q10-PORTRAIT-SPLIT)"
     archetype: A6
     confidence: 0.9
     file: src/hud.ts:534-612, 1080-1140

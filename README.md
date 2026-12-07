@@ -51,7 +51,7 @@ Positions are SGP4 in ECEF, then mapped onto a sphere of radius 6378.137 km.
 - Top tools (circles): Stargazer, Ui, Information, Location (this dish), Equipment, Scintillate (twinkle; still under Reduce Motion), Capture
 - Zoom: pinch on touch; trackpad pinch and two-finger / wheel scroll on Mac, the Simulator, and iPad trackpads
 - One-finger drag: polar rotation and polar tilt (the globe stays centered). Pinch zooms; pinch out of a close limb view to leave horizon roll-in. Two-finger drag rolls the horizon. Location flies to a nadir shot over the terminal.
-- Equipment is an icon column hanging in space (no panel). Polar, 53°, 43°, then VLEO sit at the top. Earth, Continents, and Galactic center sit in a three-tile stack at the bottom. Hue / luminosity float beside a selected tile (Laser mesh is luminosity only). Notes on the right scroll vertically only.
+- Equipment is an icon column hanging in space (no panel). Polar, 53°, 43°, then VLEO sit at the top. Earth, Continents, and Galactic center sit in a three-tile stack at the bottom. Hue / luminosity float beside a selected tile (Laser mesh is luminosity only). On iPhone Duo held upright (fully open or tabletop), the 16 chips split into one column on the left edge and one on the right, skipping the crease. Notes on the right scroll vertically only.
 - Laser mesh luminosity can paint the 53°, 43°, and VLEO shells; a shell you adjust or save keeps its own color.
 - Tap a satellite for NORAD id, altitude, and a ~96 minute trail. Tap the card to dismiss. Globe taps pick spacecraft only. Location’s third tap drops the dish lock and its birds.
 - Information and Ui cover the globe to the bottom of the screen.
