@@ -13,6 +13,7 @@
  *   associations (same docket, same group, shared secondary docket / band / topic, same day) right below the
  *   matrix. Another cell switches to it; the same cell again, the Reset by the timeline, or the global Reset clears it.
  */
+import { placeConcordance } from "./hud";
 import { RESET_ICON } from "./icons";
 import { publicUrl } from "./public-url";
 import { associations, densitySizes, loopsByReveal, nextStop, revealCount, sweepIndex, yearStops } from "./fcc-concordance-math";
@@ -152,12 +153,14 @@ export function focusConcordance(id: string): void {
 export function mountConcordance(host: HTMLElement): void {
   host.innerHTML = `
     <button type="button" class="fcc-conc-back">Back</button>
+    <div class="fcc-conc-intro">
     <h3 class="fcc-sub">Concordance</h3>
     <p class="fcc-note">Every filing as a cell, oldest top-left, coloured by group (Unknown grey). Loops link related filings:
       <span class="fcc-conc-key k0"></span> same docket, chained to the nearest earlier filing ·
       <span class="fcc-conc-key k1"></span> same group, joining each docket thread ·
       <span class="fcc-conc-key k2"></span> loose: a shared secondary docket, band or topic, or the same day. Tap a filing to see all its links below; tap it again or Reset to clear.</p>
     <p class="fcc-note fcc-conc-counts">Loading…</p>
+    </div>
     <div class="fcc-conc-wrap"><canvas class="fcc-conc-canvas" role="img" aria-label="Loop diagram linking related SpaceX FCC filings"></canvas><div class="fcc-conc-mark" aria-hidden="true"></div></div>
     <div class="fcc-conc-tl" hidden>
       <button type="button" class="fcc-conc-play" aria-label="Play timeline">${ICON.play}</button>
@@ -443,8 +446,12 @@ export function mountConcordance(host: HTMLElement): void {
   }
 
   function placeMark(i: number) {
-    mark.style.left = `${pos[i].x - 22}px`;
-    mark.style.top = `${pos[i].y - 22}px`;
+    const l = L!;
+    /* Percent of the wrap, so the ring stays on the cell when the landscape view stretches the canvas. */
+    mark.style.left = `${((pos[i].x - 22) / l.w) * 100}%`;
+    mark.style.top = `${((pos[i].y - 22) / l.h) * 100}%`;
+    mark.style.width = `${(44 / l.w) * 100}%`;
+    mark.style.height = `${(44 / l.h) * 100}%`;
   }
 
   function item(j: number, note?: string): string {
@@ -581,6 +588,7 @@ export function mountConcordance(host: HTMLElement): void {
 
   host.querySelector<HTMLButtonElement>(".fcc-conc-back")?.addEventListener("click", () => {
     document.querySelector("#starlink-sheet")?.classList.add("conc-docked");
+    placeConcordance();
     requestAnimationFrame(() => relayout());
   });
 
@@ -625,7 +633,10 @@ export function mountConcordance(host: HTMLElement): void {
       tlBar.hidden = false;
       syncControls();
       new ResizeObserver(() => relayout()).observe(wrap);
-      window.addEventListener("mwlayout", () => relayout());
+      window.addEventListener("mwlayout", () => {
+        placeConcordance();
+        relayout();
+      });
       window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener?.("change", () => relayout());
       relayout();
       knownIds = new Set(d.nodes.map((nd) => nd.id));

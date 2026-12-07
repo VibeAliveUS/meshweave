@@ -5,6 +5,8 @@ import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
 import { tintStarlinkPage } from "./s-tint";
 import { factoryState } from "./factory-reset";
 import { clearConcordanceSelection, concordanceMayHave, ecfsFilingId, focusConcordance, mountConcordance } from "./fcc-concordance";
+import { isLandscapeDuoSplit } from "./duo-landscape";
+import { layoutFamily } from "./duo-front";
 import { RESET_ICON } from "./icons";
 import { FOLD_CLEAR } from "./routing";
 import { packStack, STACK_GAP, type Band } from "./stack-wrap";
@@ -20,7 +22,7 @@ import {
   type LayerId,
 } from "./types";
 
-/** One satellite glyph for every shell; a small badge tells the shells apart. */
+/** Satellite glyph for highlights that are not an orbital shell. Shell chips use the Ui page marks. */
 const SAT_BODY = `<g stroke-linejoin="round" stroke-linecap="round">
     <rect x="10.4" y="10.4" width="5.2" height="5.2" rx="1.1" fill="currentColor" fill-opacity="0.35"/>
     <path d="M10.4 13H8.6M15.6 13h1.8"/>
@@ -172,7 +174,7 @@ const GRID_SVG = (body: string, extra = "") =>
 const DOT = (x: number, y: number, r = 1.9, o = 1) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"${o < 1 ? ` opacity="${o}"` : ""}/>`;
 const DISH_MARK = `<path d="M5.2 13.2a7 7 0 0 0 9.9 0Z" fill="currentColor" fill-opacity="0.22"/><path d="M10.15 15.2v4.6M6.6 19.8h7.1"/><path d="M14.4 8.6a3.6 3.6 0 0 1 2.4 2.4M15.6 5.6a6.6 6.6 0 0 1 4.4 4.4"/>`;
-const UI_GRID_ICONS: Record<LayerId, string> = {
+export const UI_GRID_ICONS: Record<LayerId, string> = {
   /* A fresh train: a tight row of dots, fading as it spreads. */
   newest: GRID_SVG(DOT(4.6, 15.6, 1.7) + DOT(8.9, 13.5, 1.7, 0.85) + DOT(13.2, 11.4, 1.7, 0.7) + DOT(17.5, 9.3, 1.7, 0.55) + `<path d="M19.6 3.2 20.3 5.1 22.2 5.8 20.3 6.5 19.6 8.4 18.9 6.5 17 5.8 18.9 5.1Z" fill="currentColor" stroke="none"/>`),
   /* Near-polar plane: a tall thin orbit with two satellites on it. */
@@ -207,6 +209,18 @@ const UI_GRID_ICONS: Record<LayerId, string> = {
   galaxy: GRID_SVG(`<circle cx="12" cy="12" r="7.6" stroke-width="2.2"/><circle cx="12" cy="12" r="5.6" fill="#000" stroke="none"/><circle cx="12" cy="12" r="10.4" stroke-width="0.8" opacity="0.4"/><path d="M1.6 12h3M19.4 12h3" stroke-width="0.8" opacity="0.5"/>`),
 };
 
+/** Equipment chips that toggle an orbital shell. Highlights, gateways and globe layers are not shells. */
+export const SHELL_LAYERS: readonly LayerId[] = ["polar", "leo53", "leo43", "vleo", "raising", "deorbit"];
+
+export function isShellLayer(id: LayerId): boolean {
+  return SHELL_LAYERS.includes(id);
+}
+
+/** Shell buttons reuse the Ui page's left-side mark. Every other layer keeps its own icon. */
+export function equipmentIcon(id: LayerId): string {
+  return isShellLayer(id) ? UI_GRID_ICONS[id] : ICONS[id];
+}
+
 /** Hinge: does a column of buttons, as laid out now, break the 44pt size or 8pt gap floor? */
 function breaksFloor(els: HTMLElement[]): boolean {
   const rs = els.map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0.5);
@@ -235,7 +249,7 @@ function uiGridHtml(lit: LayerId): string {
 
 function uiPickerHtml(): string {
   const btn = (id: LayerId) =>
-    `<button type="button" class="ui-pick" data-pick="${id}" aria-label="${LAYER_LABEL[id]}" style="color:${LAYER_SWATCH[id]}">${ICONS[id]}</button>`;
+    `<button type="button" class="ui-pick" data-pick="${id}" aria-label="${LAYER_LABEL[id]}" style="color:${LAYER_SWATCH[id]}">${equipmentIcon(id)}</button>`;
   return `
     <nav class="ui-stack" id="ui-stack" aria-label="Equipment stack reference">
       <div class="ui-stack-fleet">${FLEET_LAYERS.map(btn).join("")}</div>
@@ -350,6 +364,35 @@ function loadLook(): Record<LayerId, LayerLook> {
   return out;
 }
 
+/**
+ * Duo landscape (duoBook, duoOpenV) with S open and not docked: the same #fcc-conc node
+ * moves into #conc-overlay, which has no overflow, transform, or contain ancestor.
+ * Every other case puts it back at the top of the S article.
+ */
+export function placeConcordance(): void {
+  const html = document.documentElement;
+  const sheet = document.querySelector<HTMLElement>("#starlink-sheet");
+  const conc = document.getElementById("fcc-conc");
+  const overlay = document.getElementById("conc-overlay");
+  const home = sheet?.querySelector<HTMLElement>(".info-body") ?? null;
+  if (!sheet || !conc || !overlay || !home) {
+    html.classList.remove("conc-full");
+    return;
+  }
+  const full = isLandscapeDuoSplit(layoutFamily()) && sheet.classList.contains("open") && !sheet.classList.contains("conc-docked");
+  if (full) {
+    if (conc.parentElement !== overlay) overlay.appendChild(conc);
+    html.classList.add("conc-full");
+    return;
+  }
+  if (conc.parentElement !== home) {
+    const brand = home.querySelector(":scope > p.brand");
+    if (brand) home.insertBefore(conc, brand);
+    else home.prepend(conc);
+  }
+  html.classList.remove("conc-full");
+}
+
 function persistLook(map: Record<LayerId, LayerLook>): void {
   try {
     localStorage.setItem(LOOK_STORE, JSON.stringify(map));
@@ -459,6 +502,7 @@ export function createHud(
           </details>` : ""}
         </article>
       </section>
+      <div id="conc-overlay" data-notint></div>
       <section class="data-sheet" id="ui-sheet">
         <div class="ui-scroll" id="ui-scroll">
           <article class="info-body ui-guide">
@@ -689,6 +733,8 @@ export function createHud(
   /* Concordance first on the S page: its text, the matrix with playback, then (when a filing is selected)
      its associations, then the rest of the page in its usual order. Mounted after the tint, as before. */
   mountConcordance(slSheet.querySelector<HTMLElement>("#fcc-conc")!);
+  /* Posture changes before the concordance data arrives still have to park the same node. */
+  window.addEventListener("mwlayout", () => placeConcordance());
   const slToggle = root.querySelector<HTMLButtonElement>("#starlink-toggle")!;
   const uiSheet = root.querySelector<HTMLElement>("#ui-sheet")!;
   /* Ui page backdrop: Webb Chamaeleon I (NASA, ESA, CSA), resolved against the page like other public files. */
@@ -835,6 +881,7 @@ export function createHud(
     slToggle.classList.remove("on");
     slToggle.setAttribute("aria-expanded", "false");
     syncSheets();
+    placeConcordance();
   };
 
   const closeUi = () => {
@@ -1046,7 +1093,7 @@ export function createHud(
           <button type="button" class="half half-on" aria-label="${onLabel}"></button>
         </div>`;
     layerHold.innerHTML =
-      split("sheet-mark", ICONS[id], LAYER_LABEL[id], `${LAYER_LABEL[id]} off`, `${LAYER_LABEL[id]} on`, ` style="color:${css}"`) +
+      split("sheet-mark", equipmentIcon(id), LAYER_LABEL[id], `${LAYER_LABEL[id]} off`, `${LAYER_LABEL[id]} on`, ` style="color:${css}"`) +
       `<button type="button" class="sheet-btn sheet-save hold-solo" id="bright-save" title="Save">${SAVE_ICON}<span class="sr">Save</span></button>` +
       `<button type="button" class="sheet-btn sheet-reset hold-solo" id="bright-reset" title="Reset everything to factory defaults">${RESET_ICON}<span class="sr">Reset everything</span></button>`;
     layerInfo.innerHTML = `<section class="sheet">
@@ -1117,7 +1164,7 @@ export function createHud(
     chip.className = "chip";
     chip.innerHTML = `
       <button type="button" class="layer tile" data-layer="${id}" aria-pressed="true" aria-label="${LAYER_LABEL[id]}" title="${LAYER_HINT[id]}" style="color:${LAYER_SWATCH[id]}">
-        ${ICONS[id]}<span class="sr" data-count>0</span>
+        ${equipmentIcon(id)}<span class="sr" data-count>0</span>
       </button>
     `;
     host.appendChild(chip);
@@ -1430,11 +1477,13 @@ export function createHud(
   /* Opening S on Duo landscape starts the concordance full screen (Back docks it into the article). */
   slToggle.addEventListener("click", () => {
     if (slSheet.classList.contains("open")) slSheet.classList.remove("conc-docked");
+    placeConcordance();
   });
   /* A filing link anywhere selects that filing in the concordance (S opens at the top to show it). */
   const focusFiling = (id: string) => {
     if (!slSheet.classList.contains("open")) slToggle.click();
     slSheet.classList.remove("conc-docked");
+    placeConcordance();
     slSheet.scrollTop = 0;
     focusConcordance(id);
   };

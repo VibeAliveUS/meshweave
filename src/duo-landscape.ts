@@ -9,8 +9,10 @@
  * The info text stays on the left screen and stops 26pt before the crease. Its scrim is
  * the text block; the button scrim is the button group. Neither is a full-pane veil.
  *
- * The concordance view covers both screens. Its text and controls sit in the two panes,
- * 26pt clear of the crease. The S article under it stays on the left screen.
+ * The concordance image covers both screens edge to edge on an opaque backing, and may
+ * cross the crease. The intro text is a band above the chart, 26pt clear of the crease.
+ * Back and the time slider sit in a slim bar along the bottom, under that image.
+ * The S article is hidden beneath.
  */
 import { FOLD_CLEAR, type Family } from "./routing.ts";
 import { packStack, STACK_GAP, STACK_MIN_BTN } from "./stack-wrap.ts";
@@ -116,15 +118,20 @@ export function uiLandscapeLayout(
 
 export interface ConcSplit {
   view: Rect;
+  /** Diagram, edge to edge, crossing the crease, above the bottom bar. */
+  image: Rect;
+  /** Back and the time slider. */
+  bar: Rect;
+  /** Caption, left screen, 26pt clear of the crease. */
+  text: Rect;
   left: Rect;
-  right: Rect;
   back: Rect;
   crease0: number;
   crease1: number;
   labelPx: number;
 }
 
-/** Concordance page edge to edge; text and controls in the two panes, off the crease. */
+/** Concordance image edge to edge across both screens; Back and the slider in a bottom bar. */
 export function concordanceLandscape(
   W: number,
   H: number,
@@ -137,12 +144,16 @@ export function concordanceLandscape(
   const crease0 = fold.x;
   const crease1 = fold.x + fold.w;
   const view: Rect = { x: 0, y: top, w: W, h: Math.max(0, H - safeBottom - top) };
-  const rightX = crease1 + FOLD_CLEAR;
+  const bar: Rect = { x: 0, y: top + Math.max(0, view.h - BACK_MIN), w: W, h: Math.min(BACK_MIN, view.h) };
+  const image: Rect = { x: 0, y: top, w: W, h: Math.max(0, bar.y - top) };
+  const text: Rect = { x: EDGE, y: top, w: Math.max(0, crease0 - FOLD_CLEAR - EDGE), h: image.h };
   return {
     view,
-    left: { x: EDGE, y: top, w: crease0 - FOLD_CLEAR - EDGE, h: view.h },
-    right: { x: rightX, y: top, w: Math.max(0, W - EDGE - rightX), h: view.h },
-    back: { x: rightX, y: top, w: BACK_MIN, h: BACK_MIN },
+    image,
+    bar,
+    text,
+    left: text,
+    back: { x: EDGE, y: bar.y, w: BACK_MIN, h: BACK_MIN },
     crease0,
     crease1,
     labelPx: CONC_LABEL_PX,
