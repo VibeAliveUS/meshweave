@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T13:28:06.472Z",
+ "generatedAt": "2026-12-07T13:24:46.281Z",
  "filers": [
   "Space Exploration Technologies Corp.",
   "Space Exploration Holdings, LLC",
@@ -86,10 +86,6 @@
  ],
  "months": [
   {
-   "month": "2025-12",
-   "count": 5
-  },
-  {
    "month": "2026-01",
    "count": 9
   },
@@ -132,6 +128,10 @@
   {
    "month": "2026-11",
    "count": 7
+  },
+  {
+   "month": "2026-12",
+   "count": 0
   }
  ],
  "recent": [
