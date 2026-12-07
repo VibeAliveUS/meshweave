@@ -3,6 +3,7 @@
  * Chrome's screenshot is the paint, not a layout box.
  */
 import { spawn, type ChildProcess } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdtemp, rm, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -148,6 +149,8 @@ export class Page {
   }
 
   async setViewport(width: number, height: number): Promise<void> {
+    const cur = await this.eval<{ w: number; h: number }>(`({ w: window.innerWidth, h: window.innerHeight })`).catch(() => null);
+    if (cur && cur.w === width && cur.h === height) return;
     await this.cdp.send(
       "Emulation.setDeviceMetricsOverride",
       { width, height, deviceScaleFactor: 1, mobile: false, screenWidth: width, screenHeight: height },
@@ -263,8 +266,12 @@ export class BrowserSession {
     const url = `http://127.0.0.1:${port}/`;
 
     const userDir = await mkdtemp(join(tmpdir(), "mw-chrome-"));
+    const bin = [process.env.CHROME_BIN, "/usr/bin/google-chrome-stable", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(
+      (p) => p && existsSync(p),
+    );
+    if (!bin) throw new Error("Chrome not found. Set CHROME_BIN.");
     const chrome = spawn(
-      "/usr/bin/google-chrome",
+      bin,
       [
         "--headless=new",
         "--no-sandbox",
@@ -273,11 +280,11 @@ export class BrowserSession {
         "--remote-allow-origins=*",
         "--force-device-scale-factor=1",
         "--hide-scrollbars",
-        "--use-angle=swiftshader",
         "--enable-unsafe-swiftshader",
         "--ignore-gpu-blocklist",
         "--no-first-run",
         "--disable-sync",
+        "--disable-extensions",
         `--user-data-dir=${userDir}`,
         "--window-size=951,669",
         "about:blank",
