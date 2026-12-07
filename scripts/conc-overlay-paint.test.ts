@@ -399,7 +399,11 @@ test("duo landscape concordance paints both screens", { timeout: 180_000 }, asyn
     })()`);
     assert.equal(hit, true);
 
-    await writeFile(`${ART}/conc-pixel-report.json`, JSON.stringify(report, null, 2));
+    try {
+      await writeFile(`${ART}/conc-pixel-report.json`, JSON.stringify(report, null, 2));
+    } catch {
+      /* the log line below is the record CI keeps */
+    }
     console.log(JSON.stringify(report));
   } finally {
     await session.close();
