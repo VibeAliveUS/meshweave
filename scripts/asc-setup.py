@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import tempfile
 import time
@@ -21,7 +22,8 @@ PRIVACY = "https://vibealive.us/privacy/meshweave.html"
 SUPPORT = "https://vibealive.us/support.html"
 MARKETING = "https://vibealive.us"
 COPYRIGHT = "© 2026 Anthony Taves"
-PHONE = "+1 913-705-0371"
+# Review contact phone is not stored in the repo. Set ASC_REVIEW_PHONE to send one.
+PHONE = os.environ.get("ASC_REVIEW_PHONE", "").strip()
 EMAIL = "support@vibealive.us"
 FIRST = "Anthony"
 LAST = "Taves"
@@ -320,10 +322,11 @@ def fill_review(version_id: str):
         "contactFirstName": FIRST,
         "contactLastName": LAST,
         "contactEmail": EMAIL,
-        "contactPhone": PHONE,
         "demoAccountRequired": False,
         "notes": REVIEW,
     }
+    if PHONE:
+        attrs["contactPhone"] = PHONE
     if detail:
         st, data = req(
             "PATCH",
