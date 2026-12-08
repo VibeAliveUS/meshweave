@@ -15,7 +15,6 @@
 | Support URL (required) | https://vibealive.us/support.html |
 | Marketing | https://vibealive.us |
 | Public / review email | support@vibealive.us |
-| Review phone | +1 913-705-0371 |
 | Copyright | © 2026 Anthony Taves |
 | Price | Free. No in-app purchases. |
 

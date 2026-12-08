@@ -13,3 +13,15 @@ build/
 *.ipa
 *.dSYM
 *.dSYM.zip
+
+# Secrets and local-only files
+.env*
+.qa/
+*.p8
+*.p12
+*.mobileprovision
+
+# Local tooling files kept on Max but not published (Hinge rules, umbrella intake queue)
+DUO/RULES.app.yml
+DUO/inventory.yml
+public/data/umbrella-intake.json
