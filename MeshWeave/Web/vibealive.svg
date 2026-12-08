@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <defs>
+    <linearGradient id="rainbow" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0.0000" stop-color="#ff3b3b"/>
+    <stop offset="0.1667" stop-color="#ff9f1a"/>
+    <stop offset="0.3333" stop-color="#ffe14a"/>
+    <stop offset="0.5000" stop-color="#3ee07a"/>
+    <stop offset="0.6667" stop-color="#2fb8ff"/>
+    <stop offset="0.8333" stop-color="#5b6cff"/>
+    <stop offset="1.0000" stop-color="#b14bff"/>
+    </linearGradient>
+  </defs>
+  <rect x="2.045" y="2.045" width="175.909" height="175.909" rx="31.435" ry="31.435" fill="#0c0b0a" stroke="#52504e" stroke-width="4.091"/>
+  <path d="M494.99810791015625 0 28.33343505859375 1443H411.33935546875L707.3352661132812 340.0037841796875H714.0020141601562L1009.9979248046875 1443H1393.0038452148438L926.3391723632812 0Z" transform="translate(51.0482 129.5455) scale(0.054810 -0.054810)" fill="url(#rainbow)"/>
+</svg>
