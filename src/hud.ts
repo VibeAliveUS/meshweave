@@ -1,6 +1,6 @@
 import { publicUrl } from "./public-url";
 import { lookCss } from "./color";
-import { factoryLookFor, type LayerLook } from "./factory-look";
+import { factoryLookFor, migrateRetiredHue, type LayerLook } from "./factory-look";
 import { CLASS_SPECS, FCC_SHELLS, solarKw } from "./capacity";
 import { tintStarlinkPage } from "./s-tint";
 import { factoryState } from "./factory-reset";
@@ -354,7 +354,7 @@ function loadLook(): Record<LayerId, LayerLook> {
         const hue = Number(row.hue);
         const opacity = Number(row.opacity);
         if (Number.isFinite(lum)) out[id].lum = clampBright(lum);
-        if (Number.isFinite(hue)) out[id].hue = clampHue(hue);
+        if (Number.isFinite(hue)) out[id].hue = migrateRetiredHue(id, clampHue(hue));
         if (Number.isFinite(opacity)) out[id].opacity = clampOpacity(opacity);
       }
     }
