@@ -23,14 +23,48 @@ async function center(page: Page, sel: string): Promise<Box> {
   return page.eval<Box>(`(() => { const r = document.querySelector(` + JSON.stringify(sel) + `).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
 }
 
+/**
+ * Press and hold inside the page with pointer events, so the hold lasts exactly holdMs of page time.
+ * Headless Chrome on the CI runner can deliver CDP mouse input late or drop it, which turned the
+ * 800 ms hold into a tap ("long press hides" saw aria-pressed still "true"). The events go straight to the
+ * button, so nothing depends on what is painted over that spot.
+ */
 async function press(page: Page, sel: string, holdMs: number): Promise<void> {
-  const { x, y } = await center(page, sel);
-  const base = { x, y, button: "left", clickCount: 1 };
-  const cdp = (page as unknown as { cdp: { send: (m: string, p: Record<string, unknown>, s?: string) => Promise<unknown> }; sessionId: string });
-  await cdp.cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", ...base }, cdp.sessionId);
-  await sleep(holdMs);
-  await cdp.cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...base }, cdp.sessionId);
+  const size = await page.eval<number>(`(() => { const b = document.querySelector(` + JSON.stringify(sel) + `); return b ? b.getBoundingClientRect().width : 0; })()`);
+  assert.ok(size > 0, "equipment button is laid out");
+  await page.eval(`(async () => {
+    const b = document.querySelector(` + JSON.stringify(sel) + `);
+    const r = b.getBoundingClientRect();
+    const o = { bubbles: true, cancelable: true, composed: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0 };
+    b.dispatchEvent(new PointerEvent("pointerdown", { ...o, buttons: 1 }));
+    await new Promise((res) => setTimeout(res, ` + String(holdMs) + `));
+    b.dispatchEvent(new PointerEvent("pointerup", { ...o, buttons: 0 }));
+    b.dispatchEvent(new MouseEvent("click", { ...o, detail: 1 }));
+  })()`);
   await sleep(150);
+}
+
+/** Poll until the expression is true (slow runners update a little later); the assertion after still decides. */
+async function waitUntil(page: Page, expr: string, ms = 5000): Promise<void> {
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) {
+    if (await page.eval<boolean>(`!!(` + expr + `)`).catch(() => false)) return;
+    await sleep(100);
+  }
+}
+
+/** Open a browser session; on CI, Chrome sometimes closes the page while it boots. Retry that boot only. */
+async function openSession(): Promise<BrowserSession> {
+  let last: unknown;
+  for (let i = 0; i < 3; i++) {
+    try {
+      return await BrowserSession.open();
+    } catch (e) {
+      last = e;
+      await sleep(500);
+    }
+  }
+  throw last;
 }
 
 type State = { pressed: string | null; label: string | null; desc: string | null; slash: string; sheet: string; picked: boolean; pill: boolean; hold: string[] };
@@ -58,15 +92,17 @@ const LAYOUTS = [
 ] as const;
 
 for (const layout of LAYOUTS) {
-  test(`long press toggles equipment visibility, tap still opens notes (` + layout.name + `)`, { timeout: 120000 }, async () => {
-    const session = await BrowserSession.open();
+  test(`long press toggles equipment visibility, tap still opens notes (` + layout.name + `)`, { timeout: 180000 }, async () => {
+    const session = await openSession();
     const page = session.page;
     try {
       await page.setShell(layout.shell as never);
       await waitFor(page, `document.querySelector("#net-toggle")`);
+      await waitFor(page, `(() => { const l = document.querySelector("#load"); return !l || l.classList.contains("hide") || l.classList.contains("done") || getComputedStyle(l).display === "none"; })()`, 40000);
       await sleep(1500);
       if (!(await page.eval<boolean>(`!!document.querySelector("#tray")?.classList.contains("open")`))) await page.click("#net-toggle");
-      await sleep(500);
+      await waitFor(page, `document.querySelector("#tray")?.classList.contains("open")`);
+      await waitFor(page, `(() => { const b = document.querySelector('.dock .layer[data-layer="leo53"]'); if (!b) return false; const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.width > 0 && !!e && b.contains(e); })()`);
       const id = "leo53";
       const sel = `.dock .layer[data-layer="` + id + `"]`;
 
@@ -75,7 +111,8 @@ for (const layout of LAYOUTS) {
       assert.equal(start.desc, "Long press to show or hide");
 
       // Long press hides the layer and does not open its notes.
-      await press(page, sel, 800);
+      await press(page, sel, 1000);
+      await waitUntil(page, `document.querySelector('.dock .layer[data-layer="leo53"]')?.getAttribute("aria-pressed") === "false"`);
       let s = await state(page, id);
       assert.equal(s.pressed, "false", "long press hides");
       assert.equal(s.label, "53° shell, hidden");
@@ -84,7 +121,7 @@ for (const layout of LAYOUTS) {
 
       // A normal tap still opens the notes; the holding area has no pill, only Save and Reset.
       await page.click(sel);
-      await sleep(400);
+      await waitUntil(page, `document.querySelector("#layer-info")?.classList.contains("open")`);
       s = await state(page, id);
       assert.equal(s.sheet, id, "tap opens the notes");
       assert.equal(s.pressed, "false", "tap leaves visibility alone");
@@ -92,7 +129,8 @@ for (const layout of LAYOUTS) {
       assert.deepEqual(s.hold, ["bright-save", "bright-reset"]);
 
       // Long press while the notes are open shows it again.
-      await press(page, sel, 800);
+      await press(page, sel, 1000);
+      await waitUntil(page, `document.querySelector('.dock .layer[data-layer="leo53"]')?.getAttribute("aria-pressed") === "true"`);
       s = await state(page, id);
       assert.equal(s.pressed, "true", "long press shows again");
       assert.equal(s.slash, "none");
@@ -100,14 +138,15 @@ for (const layout of LAYOUTS) {
 
       // Tapping the open layer's button still closes the notes.
       await page.click(sel);
-      await sleep(400);
+      await waitUntil(page, `!document.querySelector("#layer-info")?.classList.contains("open")`);
       s = await state(page, id);
       assert.equal(s.sheet, "", "second tap closes the notes");
       assert.equal(s.pressed, "true");
 
       // A short press is still a tap.
-      await press(page, sel, 120);
-      await sleep(300);
+      // Well under the 500 ms long-press threshold.
+      await press(page, sel, 100);
+      await waitUntil(page, `document.querySelector("#layer-info")?.classList.contains("open")`);
       s = await state(page, id);
       assert.equal(s.sheet, id, "short press opens the notes");
       assert.equal(s.pressed, "true");

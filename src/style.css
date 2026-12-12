@@ -2359,14 +2359,10 @@ html.stack-wrap .dock .chip.wrapped {
   right: calc(var(--ui-stack-w) + 16px + env(safe-area-inset-right));
 }
 
-/* Duo, horizontal crease (held upright, fully open or tabletop): the Ui and S pages take the top screen and end
-   26pt above the crease; the globe stays live on the bottom screen (core rule: a page is on one side or the
-   other, never across). The Ui pick column wraps to fit the top screen (card Q1). */
-html.fold-h .data-sheet,
-html.fold-h #ui-sheet,
-html.fold-h #starlink-sheet {
-  bottom: calc(100% - var(--fold-y0, 50%) + 26px);
-}
+/* Duo, horizontal crease (held upright, fully open or tabletop): Mo, 2026-12-12: the Ui page and the S page
+   (Concordance) fill the whole screen, edge to edge, from under the top row to the bottom edge, the same as
+   iPhone; they used to stop 26pt above the crease (top screen only). The Ui and S buttons in the top row
+   close them again. The Equipment columns' rails still stop 26pt above the crease (below). */
 /* ...and a held layer's hue / opacity / brightness rails stop 26pt above the crease (hud.ts sets the cut). */
 html.fold-h .dock-sliders {
   max-height: var(--dock-fold-cut, none);
