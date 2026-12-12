@@ -440,15 +440,21 @@ test(
     await page.setShell({ device: "phone", posture: null, fold: null, regular: false, width: 390, height: 844 });
     if (!(await page.eval<boolean>(`document.querySelector("#tray")?.classList.contains("open")`))) await page.click("#net-toggle");
     await page.click('.dock .layer[data-layer="leo53"]');
-    await waitFor(page, `document.querySelector(".hold-split.sheet-mark svg")`);
-    const held = await page.eval<{ same: boolean; w: number; h: number }>(`(() => {
-      const sig = (el) => (el?.querySelector("svg")?.innerHTML || "").replace(/\\s+/g, "");
-      const mark = document.querySelector(".hold-split.sheet-mark");
-      const r = mark.getBoundingClientRect();
-      return { same: sig(mark) === sig(document.querySelector('.dock .layer[data-layer="leo53"]')), w: r.width, h: r.height };
+    await waitFor(page, `document.querySelector("#layer-hold.open #bright-save")`);
+    const held = await page.eval<{ pill: boolean; buttons: string[]; saveTop: number; holdTop: number }>(`(() => {
+      const hold = document.querySelector("#layer-hold");
+      const save = document.querySelector("#bright-save").getBoundingClientRect();
+      return {
+        pill: !!document.querySelector(".hold-split, .sheet-mark"),
+        buttons: [...hold.querySelectorAll("button")].map((b) => b.id),
+        saveTop: save.top,
+        holdTop: hold.getBoundingClientRect().top,
+      };
     })()`);
-    assert.equal(held.same, true);
-    assert.ok(held.w >= 96 - 1 && held.h >= 44 - 1, `${held.w}x${held.h}`);
+    /* The split off | on pill is gone (Mo, 2026-12-12); the holding area keeps Save and Reset only. */
+    assert.equal(held.pill, false);
+    assert.deepEqual(held.buttons, ["bright-save", "bright-reset"]);
+    assert.ok(Math.abs(held.saveTop - held.holdTop) <= 1, "Save starts the holding column");
 
     const hit = await page.eval<boolean>(`(() => {
       const b = document.querySelector('.dock .layer[data-layer="gateway"]');

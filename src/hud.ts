@@ -834,10 +834,14 @@ export function createHud(
     const el = (ev.target as Element).closest<HTMLElement>("button[title], a[title], .hold-split[title]");
     if (!el || !chromeEl.contains(el) || !el.getAttribute("title")) return;
     pressAt = { x: ev.clientX, y: ev.clientY };
+    const tileId = el.matches(".dock .layer.tile[data-layer]") ? (el.dataset.layer as LayerId) : null;
     pressTimer = window.setTimeout(() => {
       pressTimer = 0;
       longFired = true;
-      showHoldCard(el);
+      /* Mo, 2026-12-12: a long press on an equipment button shows or hides that equipment's network
+         objects (what the split off | on pill in the holding area used to do). No tooltip card. */
+      if (tileId) toggleLayerVisible(tileId);
+      else showHoldCard(el);
     }, LONG_PRESS_MS);
   });
   chromeEl.addEventListener("pointermove", (ev) => {
@@ -907,8 +911,6 @@ export function createHud(
       brightPanel.style.setProperty("--look-base", lookCss(LAYER_SWATCH[id], lookMap[id].hue, 1));
       layerInfo.style.setProperty("--look", css);
       layerHold.style.setProperty("--look", css);
-      const mark = layerHold.querySelector<HTMLElement>(".sheet-mark");
-      if (mark) mark.style.color = css;
     }
     for (const card of root.querySelectorAll<HTMLElement>(`.inspect-card[data-layer="${id}"]`)) {
       card.style.color = css;
@@ -954,15 +956,6 @@ export function createHud(
   const showSgrScale = (on: boolean) => {
     sgrScale.classList.toggle("open", on);
     dock.classList.toggle("sgr-locked", on);
-  };
-
-  const syncPower = (on: boolean) => {
-    const mark = layerHold.querySelector<HTMLElement>(".sheet-mark");
-    if (!mark) return;
-    mark.classList.toggle("is-on", on);
-    mark.classList.toggle("is-off", !on);
-    mark.querySelector(".half-on")?.setAttribute("aria-pressed", String(on));
-    mark.querySelector(".half-off")?.setAttribute("aria-pressed", String(!on));
   };
 
   const setOpacity = (id: LayerId, v: number, persist: boolean) => {
@@ -1084,16 +1077,9 @@ export function createHud(
     paintHue(look.hue);
     paintOpacity(look.opacity);
     paintLum(look.lum);
-    const pressed = layerOn[id];
-    /* Split held buttons: right half = on, left half = off. Save and Reset stay whole, each on its own. */
-    const split = (cls: string, icon: string, title: string, offLabel: string, onLabel: string, style = "") => `
-        <div class="sheet-btn hold-split ${cls}"${style} title="${title}">
-          ${icon}
-          <button type="button" class="half half-off" aria-label="${offLabel}"></button>
-          <button type="button" class="half half-on" aria-label="${onLabel}"></button>
-        </div>`;
+    /* The split off | on pill (layer mark) is gone (Mo, 2026-12-12): a long press on the equipment
+       button toggles that layer instead. Save and Reset stay whole, each on its own. */
     layerHold.innerHTML =
-      split("sheet-mark", equipmentIcon(id), LAYER_LABEL[id], `${LAYER_LABEL[id]} off`, `${LAYER_LABEL[id]} on`, ` style="color:${css}"`) +
       `<button type="button" class="sheet-btn sheet-save hold-solo" id="bright-save" title="Save">${SAVE_ICON}<span class="sr">Save</span></button>` +
       `<button type="button" class="sheet-btn sheet-reset hold-solo" id="bright-reset" title="Reset everything to factory defaults">${RESET_ICON}<span class="sr">Reset everything</span></button>`;
     layerInfo.innerHTML = `<section class="sheet">
@@ -1104,28 +1090,11 @@ export function createHud(
           : `<p class="sheet-detail">${LAYER_HINT[id]}</p>`
       }
     </section>`;
-    syncPower(pressed);
     const flash = (el: Element | null | undefined, ms: number) => {
       if (!el) return;
       el.classList.add("flash");
       window.setTimeout(() => el.classList.remove("flash"), ms);
     };
-    layerHold.querySelector(".sheet-mark .half-on")?.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      onVisible(id, true);
-      if (id === "galaxy") {
-        showSgrScale(true);
-        onFrameGalaxy();
-      }
-    });
-    layerHold.querySelector(".sheet-mark .half-off")?.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      onVisible(id, false);
-      if (id === "galaxy") {
-        showSgrScale(false);
-        onReleaseGalaxy();
-      }
-    });
     layerHold.querySelector("#bright-save")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
       persistLook(lookMap);
@@ -1149,7 +1118,6 @@ export function createHud(
       persistLook(lookMap);
       onRestoreAll();
       clearConcordanceSelection();
-      syncPower(layerOn[id]);
       if (id === "galaxy") showSgrScale(true);
       paintSgrScale(fresh.sgrScale);
       onSgrScale(fresh.sgrScale);
@@ -1159,11 +1127,42 @@ export function createHud(
     syncCopyPane();
   };
 
+  const hapticLight = () => {
+    try {
+      const wk = (window as unknown as { webkit?: { messageHandlers?: Record<string, { postMessage: (v: unknown) => void }> } }).webkit;
+      (wk?.messageHandlers?.meshweave ?? wk?.messageHandlers?.globalweave ?? wk?.messageHandlers?.orbitweave)?.postMessage({ type: "haptic" });
+    } catch {
+      /* no native bridge (web) */
+    }
+    try {
+      navigator.vibrate?.(10);
+    } catch {
+      /* unsupported */
+    }
+  };
+
+  /** Long press on an equipment button: flip that layer's visibility (the old pill's off | on). */
+  const toggleLayerVisible = (id: LayerId) => {
+    const on = !layerOn[id];
+    onVisible(id, on);
+    const sheetOpen = layerInfo.classList.contains("open") && layerInfo.dataset.layer === id;
+    if (id === "galaxy") {
+      if (on) {
+        if (sheetOpen) showSgrScale(true);
+        onFrameGalaxy();
+      } else {
+        if (sheetOpen) showSgrScale(false);
+        onReleaseGalaxy();
+      }
+    }
+    hapticLight();
+  };
+
   const mountTile = (host: HTMLElement, id: LayerId) => {
     const chip = document.createElement("div");
     chip.className = "chip";
     chip.innerHTML = `
-      <button type="button" class="layer tile" data-layer="${id}" aria-pressed="true" aria-label="${LAYER_LABEL[id]}" title="${LAYER_HINT[id]}" style="color:${LAYER_SWATCH[id]}">
+      <button type="button" class="layer tile" data-layer="${id}" aria-pressed="true" aria-label="${LAYER_LABEL[id]}" aria-description="Long press to show or hide" title="${LAYER_HINT[id]}" style="color:${LAYER_SWATCH[id]}">
         ${equipmentIcon(id)}<span class="sr" data-count>0</span>
       </button>
     `;
@@ -1809,8 +1808,9 @@ export function createHud(
     },
     setPressed(id: LayerId, on: boolean) {
       layerOn[id] = on;
-      root.querySelector(`.dock .layer[data-layer="${id}"]`)?.setAttribute("aria-pressed", String(on));
-      if (brightId === id) syncPower(on);
+      const tile = root.querySelector(`.dock .layer[data-layer="${id}"]`);
+      tile?.setAttribute("aria-pressed", String(on));
+      tile?.setAttribute("aria-label", on ? LAYER_LABEL[id] : `${LAYER_LABEL[id]}, hidden`);
       const anyOn = anyLayerOn();
       const net = root.querySelector("#net-toggle");
       net?.classList.toggle("on", anyOn);

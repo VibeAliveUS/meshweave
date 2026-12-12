@@ -249,6 +249,9 @@ struct GlobeWebView: UIViewRepresentable {
         private func handleNative(_ body: Any) {
             guard let payload = body as? [String: Any], let type = payload["type"] as? String else { return }
             switch type {
+            case "haptic":
+                // Light tap when a long press on an equipment button shows or hides that layer.
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
             case "capture":
                 if let dataUrl = payload["dataUrl"] as? String, let data = Self.imageData(from: dataUrl) {
                     shareCapture(

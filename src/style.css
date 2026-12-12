@@ -2676,3 +2676,23 @@ html.fold-v #fcc-conc .fcc-conc-link {
   align-items: center;
   min-height: 44px;
 }
+
+/* Hidden equipment (Mo, 2026-12-12: long press on the button shows or hides it, replacing the split pill):
+   the chip goes grey and dim (rules above) and gets a diagonal slash across its icon, also while picked. */
+.dock .layer.tile {
+  position: relative;
+}
+.dock .layer.tile[aria-pressed="false"]:not(.on)::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: #c9ccd3;
+  box-shadow: 0 0 0 1px rgba(7, 7, 8, 0.75);
+  transform: rotate(-45deg);
+  pointer-events: none;
+}
